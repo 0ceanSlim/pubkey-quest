@@ -429,10 +429,10 @@ func handleBookShowDialogue(state *types.SaveFile, session SessionProvider, npcI
 	bookingDeadline := int(showConfig["booking_deadline"].(float64))
 	showTime := int(showConfig["show_time"].(float64))
 
-	if state.TimeOfDay >= bookingDeadline && state.TimeOfDay < showTime {
+	if msg := BookingClosed(state.TimeOfDay, bookingDeadline); msg != "" {
 		return &types.GameActionResponse{
 			Success: false,
-			Message: fmt.Sprintf("Too late to book! Booking closes at %d:%02d.", bookingDeadline/60, bookingDeadline%60),
+			Message: msg,
 			Color:   "red",
 			Delta: map[string]interface{}{
 				"npc_dialogue": map[string]interface{}{

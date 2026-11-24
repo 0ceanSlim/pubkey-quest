@@ -1438,8 +1438,9 @@ export async function selectDialogueOption(npcId, choice) {
             showMessage(result.error || 'Dialogue option failed', 'error');
         }
     } catch (error) {
+        // A refusal ("Too late to book…") throws with the server's reason.
         logger.error('Error selecting dialogue option:', error);
-        showMessage('❌ Failed to process dialogue', 'error');
+        showMessage(error?.message || '❌ Failed to process dialogue', 'warning');
     }
 }
 
@@ -1692,7 +1693,7 @@ async function bookShow(showId, npcId) {
         }
     } catch (error) {
         logger.error('Error booking show:', error);
-        showMessage('❌ Failed to book show', 'error');
+        showMessage(error?.message || '❌ Failed to book show', 'warning');
     }
 }
 

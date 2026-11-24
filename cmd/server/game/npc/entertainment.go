@@ -93,13 +93,8 @@ func HandleBookShowAction(state *types.SaveFile, session SessionProvider, params
 	showTime := int(showConfig["show_time"].(float64))
 	bookingDeadline := int(showConfig["booking_deadline"].(float64))
 
-	// Check if current time is past the booking deadline
-	if state.TimeOfDay >= bookingDeadline && state.TimeOfDay < showTime {
-		return &types.GameActionResponse{
-			Success: false,
-			Message: fmt.Sprintf("Too late to book! Booking closes at %d:%02d.", bookingDeadline/60, bookingDeadline%60),
-			Color:   "red",
-		}, nil
+	if msg := BookingClosed(state.TimeOfDay, bookingDeadline); msg != "" {
+		return &types.GameActionResponse{Success: false, Message: msg, Color: "red"}, nil
 	}
 
 	// No instrument needed to book: you need it at show time, and a booking you
@@ -473,6 +468,16 @@ func InstrumentList(ids []string) string {
 		return names[0]
 	}
 	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
+}
+
+// BookingClosed is why tonight's show can't be booked now, or "": from the
+// deadline to midnight it's too late (after show time too, or a player could book
+// a show that has started and be fined for missing it).
+func BookingClosed(timeOfDay, deadline int) string {
+	if timeOfDay < deadline {
+		return ""
+	}
+	return fmt.Sprintf("Too late to book tonight: bookings close at %s. Come back tomorrow before then.", ShowClock(deadline))
 }
 
 // ShowClock says a time of day the way innkeepers do: "9 PM", "8:30 PM".
