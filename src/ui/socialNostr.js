@@ -16,6 +16,7 @@ import { createWrap } from 'nostr-tools/nip59';
 import { logger } from '../lib/logger.js';
 import { gameAPI } from '../lib/api.js';
 import { getActiveSigner, requireSigner } from '../systems/millLogin.js';
+import { CLIENT_TAG } from '../systems/nostrIdentity.js';
 import { socialHooks, appendChatLine, startWhisper, noteWhisperFrom, playerRow, openPlayerMenu } from './socialUI.js';
 import { crestSVG } from './crest.js';
 
@@ -211,7 +212,9 @@ async function sendWhisper(to, text) {
     const me = myHex(), toHex = hexOf(to.npub);
     if (!me || !toHex) return;
     try {
-        const rumor = { kind: 14, pubkey: me, created_at: Math.floor(Date.now() / 1000), tags: [['p', toHex]], content: text };
+        // The client tag (inside the encryption) marks a whisper as the game's,
+        // so the inbox shows these and not the player's other private messages.
+        const rumor = { kind: 14, pubkey: me, created_at: Math.floor(Date.now() / 1000), tags: [['p', toHex], CLIENT_TAG], content: text };
         rumor.id = getEventHash(rumor);
         _sentRumors.add(rumor.id);
         const wraps = [await sealAndWrap(signer, rumor, toHex), await sealAndWrap(signer, rumor, me)];
@@ -367,6 +370,8 @@ async function pollInbox() {
             }
             _seenWraps.add(wrap.id);
             if (!verifyEvent(seal) || rumor.pubkey !== seal.pubkey || rumor.kind !== 14) continue;
+            // Only whispers sent from the game: a player's other DMs stay out of chat.
+            if (!(rumor.tags ?? []).some(t => t[0] === CLIENT_TAG[0] && t[1] === CLIENT_TAG[1])) continue;
             if (_seenRumors.has(rumor.id) || _sentRumors.has(rumor.id)) continue;
             _seenRumors.add(rumor.id);
             // Show what's new since you last saw your whispers (including ones

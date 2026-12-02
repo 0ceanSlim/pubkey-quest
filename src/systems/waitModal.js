@@ -225,6 +225,9 @@ export function updateWaitDisplay(minutes) {
 export async function confirmWait() {
     logger.debug(`Confirming wait for ${currentWaitMinutes} minutes`);
 
+    // Waiting on the road keeps you walking: you can arrive mid-wait.
+    const before = getGameStateSync();
+    const wasAt = `${before?.location}|${before?.district}`;
     try {
         // Send minutes directly - backend now supports granular waiting
         const result = await gameAPI.sendAction('wait', {
@@ -250,6 +253,14 @@ export async function confirmWait() {
 
             showMessage(result.message || `You waited ${formatDuration(currentWaitMinutes)}.`, 'warning');
             closeWaitModal();
+
+            // Arrived somewhere while waiting: the screen is for the road you
+            // left, so draw where you are.
+            await refreshGameState(true);
+            const now = getGameStateSync();
+            if (`${now?.location}|${now?.district}` !== wasAt) {
+                await updateAllDisplays();
+            }
 
             // NOTE: Don't call displayCurrentLocation() here!
             // The delta system already updated buildings/NPCs surgically.

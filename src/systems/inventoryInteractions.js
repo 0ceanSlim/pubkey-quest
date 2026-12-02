@@ -130,10 +130,13 @@ export function getItemActions(itemData, isEquipped) {
     if (itemField(itemData, 'use_on')) {
         actions.push({ action: 'tool', label: toolLabel(itemData) });
     }
-    // Cooking (food-system §5): a tinderbox's fire cooks every raw food you
-    // carry; a raw food cooks, or salts with salt (the server checks the fire).
-    if ((itemData.id === 'tinderbox' || itemField(itemData, 'cook')) && carries('tinderbox') && carriesRawFood()) {
+    // Cooking (food-system §5): a raw food cooks on its own, the tinderbox's
+    // fire cooks every raw food you carry; salt preserves one (the server
+    // checks the fire).
+    if (itemField(itemData, 'cook') && carries('tinderbox')) {
         actions.push({ action: 'cook', label: 'Cook' });
+    } else if (itemData.id === 'tinderbox' && carriesRawFood()) {
+        actions.push({ action: 'cook_all', label: 'Cook all' });
     }
     if (itemField(itemData, 'salt') && carries('salt')) {
         actions.push({ action: 'salt', label: 'Salt' });
@@ -307,6 +310,10 @@ export async function performAction(action, itemId, fromSlot, toSlotOrType, from
         return;
     }
     if (action === 'cook') {
+        await simpleAction('cook', slotRef(fromSlot, fromSlotType));
+        return;
+    }
+    if (action === 'cook_all') {
         await simpleAction('cook', {});
         return;
     }

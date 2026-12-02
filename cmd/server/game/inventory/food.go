@@ -45,9 +45,11 @@ func FoodOf(itemID string) *Food {
 }
 
 // WhyCantEat is the reason a food can't be eaten right now ("" when it can):
-// you're full, or food poisoning won't let you keep it down.
+// you're full (or so nearly that most of it would go to waste), or food
+// poisoning won't let you keep it down.
 func WhyCantEat(state *types.SaveFile, itemID string) string {
-	if FoodOf(itemID) == nil {
+	food := FoodOf(itemID)
+	if food == nil {
 		return ""
 	}
 	if effects.HasActiveEffect(state, FoodPoisoning) {
@@ -55,6 +57,9 @@ func WhyCantEat(state *types.SaveFile, itemID string) string {
 	}
 	if status.IsFull(state) {
 		return "You couldn't manage another bite."
+	}
+	if room := status.MaxFullness() - status.Fullness(state); room*2 < int(food.Hours*60) {
+		return fmt.Sprintf("You're too full for that: most of it would go to waste. You've room for %s.", hoursLabel(room))
 	}
 	return ""
 }

@@ -30,6 +30,7 @@ class SmoothClock {
         this.lastSyncTime = 720;       // Last backend-confirmed time
         this.lastSyncRealTime = 0;     // Real timestamp (ms) of last sync
         this.lastSyncDay = 1;
+        this.floor = null;             // A shown time not to tick back past
 
         // Animation state. The clock ticks only while the player's play/pause
         // choice is "running" (mirrored from the server's clock_running) and
@@ -114,10 +115,15 @@ class SmoothClock {
         // 3. Drift is significant (>1 minute)
         const DRIFT_THRESHOLD = 1; // 1 in-game minute
         if (forceSync || dayChanged || drift > DRIFT_THRESHOLD) {
+            // Running a little ahead of the server: take its time, but hold the
+            // shown minute until it catches up rather than ticking backwards.
+            const behind = timeOfDay < currentInterpolated && drift <= 3;
+            this.floor = !forceSync && !dayChanged && behind
+                ? { time: currentInterpolated, day: currentDay_interpolated } : null;
             this.lastSyncTime = timeOfDay;
             this.lastSyncRealTime = performance.now();
             this.lastSyncDay = currentDay;
-            this.gameTime = timeOfDay;
+            this.gameTime = this.floor ? this.floor.time : timeOfDay;
             this.gameDay = currentDay;
 
             if (forceSync || dayChanged || drift > 2) {
@@ -153,6 +159,15 @@ class SmoothClock {
             while (newTime >= MINUTES_PER_DAY) {
                 newTime -= MINUTES_PER_DAY;
                 newDay++;
+            }
+
+            // Not back past a minute already shown (see syncFromBackend).
+            if (this.floor) {
+                if (newDay === this.floor.day && newTime < this.floor.time) {
+                    newTime = this.floor.time;
+                } else {
+                    this.floor = null;
+                }
             }
 
             this.gameTime = newTime;

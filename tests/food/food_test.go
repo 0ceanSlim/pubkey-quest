@@ -138,6 +138,12 @@ func TestEatingRulesThroughUseItem(t *testing.T) {
 		t.Errorf("a ration gave %d minutes, want 360", got)
 	}
 
+	// Nearly full: a 6h ration with 2h of room would mostly go to waste.
+	status.Feed(s, status.MaxFullness()-status.Fullness(s)-120)
+	if r, _ := inventory.HandleUseItemAction(s, map[string]interface{}{"item_id": "rations"}); r == nil || r.Success {
+		t.Error("eating a ration with 2h of room should be refused")
+	}
+
 	status.Feed(s, 24*60)
 	if r, _ := inventory.HandleUseItemAction(s, map[string]interface{}{"item_id": "rations"}); r == nil || r.Success {
 		t.Error("eating when full should be refused")

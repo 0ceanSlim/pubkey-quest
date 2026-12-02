@@ -17,9 +17,10 @@ import (
 
 // Cooking and salting (food-system §1, §5): simple transforms, one item in and
 // one out. A raw food's "cook" names what it cooks into and its "salt" what one
-// salt preserves it as. Out in the wild, a tinderbox makes a fire: Cook cooks
-// every raw food you carry in one go (30 minutes), and salt is used on one raw
-// food at a time at the same fire. In town an innkeeper cooks for you.
+// salt preserves it as. Out in the wild, a tinderbox makes a fire (30
+// minutes): Cook on a raw food cooks that one, Cook all on the tinderbox every
+// raw food you carry, and salt is used on one raw food at a time at the same
+// fire. In town an innkeeper cooks for you.
 
 // CookMinutes is how long a cooking fire takes.
 const CookMinutes = 30
@@ -100,18 +101,24 @@ func transform(state *types.SaveFile, slot map[string]interface{}, into string) 
 	condition.ApplyState(slot, condition.NewState(into, condition.Now(state)))
 }
 
-// CookAll cooks every raw food you carry, over a fire you make here.
-func CookAll(state *types.SaveFile) *types.GameActionResponse {
+// CookAll cooks every raw food you carry (or, given a slot, just that one)
+// over a fire you make here.
+func CookAll(state *types.SaveFile, only *SlotRef) *types.GameActionResponse {
 	if why := FireHere(state); why != "" {
 		return refuse(why)
 	}
 	cooked := map[string]int{}
 	var slots []map[string]interface{}
 	var into []string
-	eachRaw(state, false, func(_ SlotRef, slot map[string]interface{}, to string) {
-		slots, into = append(slots, slot), append(into, to)
+	eachRaw(state, false, func(ref SlotRef, slot map[string]interface{}, to string) {
+		if only == nil || ref == *only {
+			slots, into = append(slots, slot), append(into, to)
+		}
 	})
 	if len(slots) == 0 {
+		if only != nil {
+			return refuse("That doesn't cook.")
+		}
 		return refuse("You've nothing raw to cook.")
 	}
 	gametime.AdvanceTime(state, CookMinutes, true)

@@ -2,6 +2,14 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-02-beta-fixes",
+      "when": "December 2, 2026",
+      "icon": "🛠️",
+      "size": "minor",
+      "title": "Fixes from your bug reports",
+      "summary": "Thank you for the reports! A shop that won't buy something now says so before you hand it over, and a refused sale gives everything back (no more vanishing items); the price you're quoted is the price you get. Fishing in town no longer drops you mid-cast, and a conversation can always be left. Arriving somewhere while you wait now shows where you are, and running from a fight inside a place no longer stops time. Jewelry from the jeweller or enchanter and fresh jerky behave right away. You can pick things up off the ground again. Cook on one raw food cooks just that one (the tinderbox has Cook all). You won't eat food that would mostly go to waste. Paused music stays paused when you travel. The clock no longer ticks back a minute. Hovering an item says what a click will do: Sell, Store, Deposit. Talking to someone by the road asks you to stop first. Only whispers sent from the game show in chat, not your other private messages."
+    },
+    {
       "id": "2026-11-24-show-bookings",
       "when": "November 24, 2026",
       "icon": "🎵",

@@ -338,16 +338,18 @@ func runGameAction(session *GameSession, action GameAction) (*GameActionResponse
 		}
 	}
 
-	// Doing anything else walks away from a lock you were picking.
-	if session.LockSession != nil && action.Type != "lock_act" && action.Type != "lock_begin" {
+	// Doing anything else walks away from a lock you were picking (the clock
+	// ticking on isn't doing something).
+	clockOnly := action.Type == "update_time" || action.Type == "set_clock" || action.Type == "reset_idle_timer"
+	if session.LockSession != nil && !clockOnly && action.Type != "lock_act" && action.Type != "lock_begin" {
 		session.LockSession = nil
 	}
 	// ...and from a rock face.
-	if session.MineSession != nil && action.Type != "mine_act" && action.Type != "mine_begin" {
+	if session.MineSession != nil && !clockOnly && action.Type != "mine_act" && action.Type != "mine_begin" {
 		session.MineSession = nil
 	}
 	// ...and from the water.
-	if session.FishSession != nil && !fishActions[action.Type] {
+	if session.FishSession != nil && !clockOnly && !fishActions[action.Type] {
 		session.FishSession = nil
 	}
 
@@ -950,7 +952,12 @@ func processActionSwitch(session *GameSession, state *SaveFile, action GameActio
 		toolID, _ := action.Params["item_id"].(string)
 		return inventory.UseOn(state, toolID, slotRefFrom(action.Params))
 	case "cook":
-		return inventory.CookAll(state), nil
+		// On a raw food, that one; on the tinderbox (no slot), all of them.
+		if _, one := action.Params["slot_type"]; one {
+			ref := slotRefFrom(action.Params)
+			return inventory.CookAll(state, &ref), nil
+		}
+		return inventory.CookAll(state, nil), nil
 	case "blow_whistle":
 		return handleBlowWhistle(session)
 	case "drink":
@@ -1671,6 +1678,11 @@ func handleTalkToNPCAction(session *GameSession, params map[string]any) (*GameAc
 		paramsIface[k] = v
 	}
 	npcID, _ := params["npc_id"].(string)
+	// Someone met by the road stays where you met them: walking on leaves them
+	// behind until you stop (or turn back).
+	if session.POINPCs[npcID] && !metInPOI(session, npcID) && !state.TravelStopped {
+		return &GameActionResponse{Success: false, Message: "Stop walking first to talk to them.", Color: "yellow"}, nil
+	}
 	resp, err := npc.HandleTalkToNPC(state, paramsIface, metInPOI(session, npcID))
 	if resp != nil && resp.Success {
 		if npcID, ok := params["npc_id"].(string); ok && npcID != "" {

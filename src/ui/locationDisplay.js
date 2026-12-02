@@ -1201,8 +1201,9 @@ export async function talkToNPC(npcId) {
             showMessage('❌ Failed to talk to NPC', 'error');
         }
     } catch (error) {
+        // A refusal ("Stop walking first…", "…is busy right now.") carries why.
         logger.error('Error talking to NPC:', error);
-        showMessage('❌ Failed to talk to NPC', 'error');
+        showMessage(error?.message || '❌ Failed to talk to NPC', 'warning');
     }
 }
 
@@ -1438,8 +1439,12 @@ export async function selectDialogueOption(npcId, choice) {
             showMessage(result.error || 'Dialogue option failed', 'error');
         }
     } catch (error) {
-        // A refusal ("Too late to book…") throws with the server's reason.
+        // A refusal ("Too late to book…") throws with the server's reason. The
+        // conversation is over either way (one the server already ended, say by
+        // going fishing, answers every choice with a refusal): close it, so
+        // there's never a Goodbye that can't be said.
         logger.error('Error selecting dialogue option:', error);
+        closeNPCDialogue();
         showMessage(error?.message || '❌ Failed to process dialogue', 'warning');
     }
 }

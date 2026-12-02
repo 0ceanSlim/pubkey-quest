@@ -15,6 +15,7 @@
  */
 
 import { gameAPI } from '../lib/api.js';
+import { smoothClock } from '../systems/smoothClock.js';
 import { logger } from '../lib/logger.js';
 
 // ─── Pixel icons (drawn from string art so they stay crisp and swappable) ────
@@ -100,10 +101,14 @@ let open = null; // { el, view, picks, kit, selected, busy, lines, resolve, last
  */
 export async function openLockpicking({ kind, roomId = '', node = '' }) {
     if (open) return { status: 'busy', opened: false, data: null };
+    // The window keeps its own time: the world clock waits (a clock tick is
+    // another action, and walked you away from the lock).
+    smoothClock.hold('lockpick');
     let result;
     try {
         result = await gameAPI.sendAction('lock_begin', { kind, room_id: roomId, node, style: 'tumblers' });
     } catch (err) {
+        smoothClock.release('lockpick');
         return { status: 'refused', opened: false, data: null, message: err.message };
     }
     const data = result.data || {};
@@ -351,6 +356,7 @@ function close() {
     document.removeEventListener('keydown', onKey, true);
     el.remove();
     open = null;
+    smoothClock.release('lockpick');
     try { prevFocus?.focus?.(); } catch { /* ignore */ }
     resolve({ status: view.status, opened: view.status === 'opened', data: lastData });
 }

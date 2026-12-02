@@ -596,15 +596,6 @@ function renderSellTab() {
  * Add item to sell staging
  */
 function addToSellStaging(itemID, name, quantity, value, slotIndex, slotType) {
-    // Validate merchant has gold
-    const totalValue = value * quantity;
-    const merchantGold = currentShopData.current_gold || currentShopData.starting_gold || 0;
-
-    if (merchantGold < totalValue) {
-        showMessage("Merchant doesn't have enough gold", 'error');
-        return;
-    }
-
     sellStaging.push({ itemID, name, quantity, value, slotIndex, slotType });
     renderSellStaging();
     // Note: sell-staging div is always visible now, no need to show/hide
@@ -759,8 +750,11 @@ async function confirmSellTransaction() {
         return;
     }
 
-    // Process each staged item
-    for (const item of sellStaging) {
+    // Sell each staged item; one the merchant refuses (and everything after
+    // it) goes back in the pack, so a refusal never costs the item.
+    let refused = null;
+    while (sellStaging.length > 0) {
+        const item = sellStaging[0];
         try {
             const response = await fetch('/api/shop/sell', {
                 method: 'POST',
@@ -774,27 +768,28 @@ async function confirmSellTransaction() {
                     action: 'sell'
                 })
             });
-
             const result = await response.json();
-
             if (!response.ok || !result.success) {
-                showMessage(result.error || result.message || 'Sale failed', 'error');
+                refused = result.error || result.message || 'Sale failed';
                 break;
             }
         } catch (error) {
             logger.error('Sell transaction error:', error);
-            showMessage('Failed to sell items', 'error');
+            refused = 'Failed to sell items';
             break;
         }
+        sellStaging.shift();
     }
 
-    // Clear staging and refresh
-    sellStaging = [];
-    clearSellStaging();
+    await clearSellStaging();
     await refreshGameState();
     await openShop(currentMerchantID);
     updateAllDisplays();
-    showMessage('Sale complete!', 'success');
+    if (refused) {
+        showMessage(`${refused}. Unsold items are back in your pack.`, 'error');
+    } else {
+        showMessage('Sale complete!', 'success');
+    }
 }
 
 /**
@@ -857,42 +852,14 @@ export async function addItemToSell(itemId, slotIndex, slotType) {
         return;
     }
 
-    // Calculate sell value (what merchant pays player). Base worth is the
-    // canonical "value" field (legacy "price" kept as a fallback).
-    const basePrice = itemData.value ?? itemData.properties?.value
-        ?? itemData.price ?? itemData.properties?.price ?? 0;
-
-    // Get player charisma for pricing calculation
-    const playerCharisma = state.stats?.charisma || 10;
-    const shopType = currentShopData.shop_type || 'general';
-
-    // Apply shop pricing formula from shop-pricing.json
-    // Formula: base_value × (base_multiplier + (CHA - 10) × charisma_rate)
-    let baseMultiplier, charismaRate;
-    if (shopType === 'specialty') {
-        baseMultiplier = 0.5;
-        charismaRate = 0.05;
-    } else {
-        baseMultiplier = 0.3875;
-        charismaRate = 0.05625;
-    }
-
-    const charismaBonus = (playerCharisma - 10) * charismaRate;
-    const finalMultiplier = baseMultiplier + charismaBonus;
-    const sellValue = Math.floor(basePrice * finalMultiplier);
-
-    // Validate merchant has gold
-    const merchantGold = currentShopData.current_gold || currentShopData.starting_gold || 0;
-    if (merchantGold < sellValue) {
-        showMessage("Merchant doesn't have enough gold", 'error');
-        return;
-    }
-
     // Remove 1 item from inventory immediately via backend
     try {
         // The server takes it onto the sell counter (only counter items can be sold).
+        // Given the merchant, it refuses what they won't buy (leaving the item
+        // in the pack) and answers with their price.
         const result = await gameAPI.sendAction('stage_sell', {
             item_id: itemId,
+            merchant_id: currentMerchantID,
             from_slot: slotIndex,
             from_slot_type: slotType,
             quantity: 1
@@ -908,11 +875,12 @@ export async function addItemToSell(itemId, slotIndex, slotType) {
         await updateAllDisplays();
 
         // Add to staging list
-        addToSellStaging(itemId, itemData.name, 1, sellValue, slotIndex, slotType);
+        addToSellStaging(itemId, itemData.name, 1, result.data?.price ?? 0, slotIndex, slotType);
 
     } catch (error) {
+        // A refusal ("doesn't buy that kind of item") throws with the reason.
         logger.error('Error removing item from inventory:', error);
-        showMessage('Failed to add item to sell', 'error');
+        showMessage(error?.message || 'Failed to add item to sell', 'error');
     }
 }
 

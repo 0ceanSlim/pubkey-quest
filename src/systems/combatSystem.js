@@ -1063,13 +1063,14 @@ export async function endCombat() {
 
         // If this fight happened inside a POI walk, reopen the exploration overlay
         // at the node past the monster (server resumed it on victory).
-        if (result.poi_resumed) {
-            try {
-                const m = await import('../ui/poiExplore.js');
-                await m.resumeFromCombat(result.poi_resumed);
-            } catch (err) {
-                logger.error('POI resume after combat failed:', err);
-            }
+        // Otherwise a walk this fight was part of is over (you ran, or it got
+        // away): let go of its hold on the clock, or travel never moves again.
+        try {
+            const m = await import('../ui/poiExplore.js');
+            if (result.poi_resumed) await m.resumeFromCombat(result.poi_resumed);
+            else await m.walkEndedByCombat();
+        } catch (err) {
+            logger.error('POI resume after combat failed:', err);
         }
     } catch (err) {
         logger.error('endCombat error:', err);

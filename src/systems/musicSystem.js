@@ -183,12 +183,13 @@ export function playTrack(track, forcePlay = false) {
         return;
     }
 
-    // If manually paused and not forcing, only block if it's the SAME track
-    // Allow new tracks to play even if manually paused
+    // Paused by the player and not chosen by them: keep the same track paused.
     if (manuallyPaused && !forcePlay && !isDifferentTrack) {
         logger.debug('Manually paused, not auto-playing same track');
         return;
     }
+    // A new place's track is cued but stays paused until they press play.
+    const stayPaused = manuallyPaused && !forcePlay;
 
     // The old track fades out as the new one fades in (no hard cut).
     const previous = currentAudio;
@@ -202,14 +203,18 @@ export function playTrack(track, forcePlay = false) {
     currentAudio.volume = 0;
     currentTrack = track;
 
-    // Clear manual pause flag when starting a new track
-    manuallyPaused = false;
+    if (stayPaused) {
+        logger.debug('Manually paused, cueing without playing:', track.title);
+    } else {
+        // Clear manual pause flag when starting a new track
+        manuallyPaused = false;
 
-    // Play
-    currentAudio.play().catch(err => {
-        logger.debug('Music autoplay prevented:', err);
-    });
-    fadeIn(currentAudio);
+        // Play
+        currentAudio.play().catch(err => {
+            logger.debug('Music autoplay prevented:', err);
+        });
+        fadeIn(currentAudio);
+    }
 
     logger.debug('Playing track:', track.title);
 
@@ -286,6 +291,8 @@ export function resumeMusic() {
         currentAudio.play().catch(err => {
             logger.debug('Music play prevented:', err);
         });
+        // A track cued while paused starts silent: bring it up.
+        if (currentAudio.volume === 0) fadeIn(currentAudio);
         manuallyPaused = false; // Clear manual pause flag
     }
 }

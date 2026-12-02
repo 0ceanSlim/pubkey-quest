@@ -27,7 +27,7 @@ func TestCookAtAFire(t *testing.T) {
 	setup(t)
 	s := camper("tinderbox", "raw-fish", "raw-meat")
 	before := s.TimeOfDay
-	resp := inventory.CookAll(s)
+	resp := inventory.CookAll(s, nil)
 	if !resp.Success {
 		t.Fatalf("cook: %s", resp.Message)
 	}
@@ -48,9 +48,25 @@ func TestCookAtAFire(t *testing.T) {
 		"walking":      func() *types.SaveFile { s := camper("tinderbox", "raw-fish"); s.TravelStopped = false; return s }(),
 		"nothing raw":  camper("tinderbox", "bread"),
 	} {
-		if resp := inventory.CookAll(s); resp.Success {
+		if resp := inventory.CookAll(s, nil); resp.Success {
 			t.Errorf("%s: cooked anyway (%s)", name, resp.Message)
 		}
+	}
+}
+
+// Cook on one raw food cooks that one and leaves the rest raw.
+func TestCookOne(t *testing.T) {
+	setup(t)
+	s := camper("tinderbox", "raw-fish", "raw-fish")
+	_, ref := find(s, "raw-fish")
+	if resp := inventory.CookAll(s, &ref); !resp.Success {
+		t.Fatalf("cook one: %s", resp.Message)
+	}
+	if gameutil.CountItem(s, "cooked-fish") != 1 || gameutil.CountItem(s, "raw-fish") != 1 {
+		t.Errorf("cooked %d, raw %d left", gameutil.CountItem(s, "cooked-fish"), gameutil.CountItem(s, "raw-fish"))
+	}
+	if resp := inventory.CookAll(s, &inventory.SlotRef{Type: ref.Type, Index: 0}); resp.Success {
+		t.Errorf("cooked the tinderbox: %s", resp.Message)
 	}
 }
 

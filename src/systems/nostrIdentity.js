@@ -17,7 +17,7 @@ import { API_BASE_URL } from '../config/constants.js';
 import { requireSigner } from './millLogin.js';
 
 /** NIP-89: tells other clients what published an event. */
-const CLIENT_TAG = ['client', 'Pubkey Quest'];
+export const CLIENT_TAG = ['client', 'Pubkey Quest'];
 
 /** The kind-0 fields the in-game editor owns. */
 export const PROFILE_FIELDS = ['display_name', 'name', 'picture', 'about', 'nip05', 'lud16', 'website'];

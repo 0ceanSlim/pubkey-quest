@@ -489,13 +489,24 @@ function onHoverMove(e) {
         : getDefaultAction(itemData, desc.surface === 'equipment');
     let label = ACTION_LABELS[action] || 'Info';
     let color = ACTION_COLORS[action] || '#ff8c00';
-    if (vaultOpen && desc.surface === 'equipment') {
+    // The same precedence a click follows (routeClick): an open pouch, the vault,
+    // the shop.
+    const packSlot = desc.surface === 'general' || desc.surface === 'inventory';
+    if (getOpenContainer() && packSlot) {
+        label = 'Store';
+        color = '#facc15';
+    } else if (vaultOpen && desc.surface === 'equipment') {
         label = 'Deposit';
         color = '#facc15';
     } else if (vaultOpen && (desc.surface === 'vault' || desc.surface === 'general' || desc.surface === 'inventory')) {
         const available = desc.surface === 'vault' ? vaultEntryQuantity(desc) : readSlotQuantity(desc);
         const n = leftClickAmount(available);
         label = `${desc.surface === 'vault' ? 'Withdraw' : 'Deposit'}-${n >= available ? 'All' : n}`;
+        color = '#facc15';
+    } else if (isShopOpen() && desc.surface !== 'container') {
+        // Selling: a pack item goes on the counter; anything else does nothing.
+        if (getCurrentTab() !== 'sell' || !packSlot) { hideTip(); return; }
+        label = 'Sell';
         color = '#facc15';
     }
 

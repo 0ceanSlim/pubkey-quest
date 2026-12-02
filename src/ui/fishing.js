@@ -18,6 +18,7 @@
  */
 
 import { gameAPI } from '../lib/api.js';
+import { smoothClock } from '../systems/smoothClock.js';
 import { eventBus } from '../lib/events.js';
 import { logger } from '../lib/logger.js';
 import { refreshGameState } from '../state/gameState.js';
@@ -105,10 +106,14 @@ let open = null;
  */
 export async function openFishing({ kind, node = '' }) {
     if (open) return { status: 'busy', data: null };
+    // The window keeps its own time: the world clock waits (a clock tick is
+    // another action, and walked you away from the water).
+    smoothClock.hold('fishing');
     let result;
     try {
         result = await gameAPI.sendAction('fish_open', { kind, node });
     } catch (err) {
+        smoothClock.release('fishing');
         return { status: 'refused', data: null, message: err.message };
     }
     const win = result.data?.window || {};
@@ -423,6 +428,7 @@ function close() {
     document.removeEventListener('keydown', onKey, true);
     el.remove();
     open = null;
+    smoothClock.release('fishing');
     try { prevFocus?.focus?.(); } catch { /* ignore */ }
     resolve({ status: view?.phase || 'closed', data: lastData });
 }

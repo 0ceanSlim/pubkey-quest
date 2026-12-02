@@ -298,9 +298,12 @@ class DeltaApplier {
      * @param {object} slotDelta - Slot changes
      */
     updateInventorySlot(type, slotIndex, slotDelta) {
+        // Both grids number their slots with data-item-slot: look in the right
+        // one (an unscoped lookup wrote a general slot's item onto backpack slot
+        // N, and backpack changes never landed).
         const selector = type === 'general'
-            ? `[data-item-slot="${slotIndex}"]`
-            : `[data-backpack-slot="${slotIndex}"]`;
+            ? `#general-slots [data-item-slot="${slotIndex}"]`
+            : `#backpack-slots [data-item-slot="${slotIndex}"]`;
 
         const slotDiv = document.querySelector(selector);
         if (!slotDiv) return;

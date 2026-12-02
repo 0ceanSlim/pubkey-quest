@@ -8,6 +8,7 @@
  */
 
 import { logger } from '../lib/logger.js';
+import { gameAPI } from '../lib/api.js';
 import { eventBus } from '../lib/events.js';
 import { refreshGameState, getGroundItems, setGroundItems } from '../state/gameState.js';
 import { showMessage, showActionText } from './messaging.js';
@@ -192,7 +193,9 @@ export function refreshGroundModal() {
  * @param {string} [pileId] - The pile to take it from (several may hold the same item)
  */
 export async function pickupGroundItem(itemId, pileId) {
-    if (!window.gameAPI || !window.gameAPI.initialized) {
+    // The shared API instance (nothing ever set a window.gameAPI, so this
+    // always said "not initialized").
+    if (!gameAPI.initialized) {
         logger.error('Game API not initialized');
         showMessage('❌ Game not initialized', 'error');
         return;
@@ -204,7 +207,7 @@ export async function pickupGroundItem(itemId, pileId) {
         // Server-authoritative pickup: the backend validates the item is actually on
         // the ground here and moves it into the inventory (no quantity → the whole
         // pile). Nothing is removed client-side until the server confirms.
-        const result = await window.gameAPI.sendAction('pickup_item', pileId ? { item_id: itemId, pile: pileId } : { item_id: itemId });
+        const result = await gameAPI.sendAction('pickup_item', pileId ? { item_id: itemId, pile: pileId } : { item_id: itemId });
 
         if (result.success) {
             showActionText(result.message || `Picked up ${itemData?.name || itemId}`, 'green');
@@ -222,7 +225,9 @@ export async function pickupGroundItem(itemId, pileId) {
             }
         }
     } catch (error) {
-        showMessage('Error picking up item: ' + error.message, 'error');
+        // A refusal (pack full, someone else took it) throws with the reason.
+        showMessage(error?.message || 'Failed to pick up item', 'error');
+        refreshGroundModal();
     }
 }
 

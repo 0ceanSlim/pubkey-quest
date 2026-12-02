@@ -571,7 +571,7 @@ export async function updateCharacterDisplay() {
 
                 // Create image container
                 const imgDiv = document.createElement('div');
-                imgDiv.className = 'w-full h-full flex items-center justify-center p-1';
+                imgDiv.className = 'item-image-container w-full h-full flex items-center justify-center p-1';
                 const img = document.createElement('img');
                 img.src = `/res/img/items/${slot.item}.png`;
                 img.alt = slot.item;
@@ -589,7 +589,7 @@ export async function updateCharacterDisplay() {
                 // Add quantity label if > 1
                 if (slot.quantity > 1) {
                     const quantityLabel = document.createElement('div');
-                    quantityLabel.className = 'absolute bottom-0 right-0 text-white';
+                    quantityLabel.className = 'quantity-label absolute bottom-0 right-0 text-white';
                     quantityLabel.style.fontSize = '10px';
                     quantityLabel.textContent = `${slot.quantity}`;
                     slotDiv.appendChild(quantityLabel);
@@ -667,7 +667,7 @@ export async function updateCharacterDisplay() {
 
                     // Create image container
                     const imgDiv = document.createElement('div');
-                    imgDiv.className = 'w-full h-full flex items-center justify-center p-1';
+                    imgDiv.className = 'item-image-container w-full h-full flex items-center justify-center p-1';
                     const img = document.createElement('img');
                     img.src = `/res/img/items/${slot.item}.png`;
                     img.alt = slot.item;
@@ -685,7 +685,7 @@ export async function updateCharacterDisplay() {
                     // Add quantity label if > 1
                     if (slot.quantity > 1) {
                         const quantityLabel = document.createElement('div');
-                        quantityLabel.className = 'absolute bottom-0 right-0 text-white';
+                        quantityLabel.className = 'quantity-label absolute bottom-0 right-0 text-white';
                         quantityLabel.style.fontSize = '10px';
                         quantityLabel.textContent = `${slot.quantity}`;
                         slotDiv.appendChild(quantityLabel);

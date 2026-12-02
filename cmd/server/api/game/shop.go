@@ -602,31 +602,14 @@ func handleSellToShop(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Specialty shops only buy items they stock
-	if shopConfig.ShopType == "specialty" {
-		itemInStock := false
-		for _, invItem := range shopConfig.Inventory {
-			if invItem.ItemID == transaction.ItemID {
-				itemInStock = true
-				break
-			}
-		}
-		if !itemInStock && len(shopConfig.BuysTags) > 0 {
-			if it, err := db.GetItemByID(transaction.ItemID); err == nil && it != nil {
-				var tags []string
-				_ = json.Unmarshal([]byte(it.Tags), &tags)
-				itemInStock = slices.ContainsFunc(shopConfig.BuysTags, func(t string) bool { return slices.Contains(tags, t) })
-			}
-		}
-		if !itemInStock {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]any{
-				"success": false,
-				"error":   "This specialty shop doesn't buy that type of item",
-			})
-			return
-		}
+	if !shopBuys(shopConfig, transaction.ItemID) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]any{
+			"success": false,
+			"error":   "This specialty shop doesn't buy that type of item",
+		})
+		return
 	}
 
 	// Get item data for price
@@ -779,12 +762,58 @@ func canTrade(sess *session.GameSession, merchantID string) bool {
 
 // ─── The sell counter ────────────────────────────────────────────────────────
 
-// handleStageSell takes an item out of the pack onto the sell counter.
+// shopBuys reports whether a shop will buy an item: a specialty shop only buys
+// what it stocks or carries one of its buys_tags.
+func shopBuys(shopConfig types.ShopConfig, itemID string) bool {
+	if shopConfig.ShopType != "specialty" {
+		return true
+	}
+	for _, invItem := range shopConfig.Inventory {
+		if invItem.ItemID == itemID {
+			return true
+		}
+	}
+	if len(shopConfig.BuysTags) == 0 {
+		return false
+	}
+	it, err := db.GetItemByID(itemID)
+	if err != nil || it == nil {
+		return false
+	}
+	var tags []string
+	_ = json.Unmarshal([]byte(it.Tags), &tags)
+	return slices.ContainsFunc(shopConfig.BuysTags, func(t string) bool { return slices.Contains(tags, t) })
+}
+
+// handleStageSell takes an item out of the pack onto the sell counter. Given the
+// merchant, it first refuses what they won't buy (the item stays in the pack)
+// and answers with what they'll pay for it, the price the sale itself uses.
 func handleStageSell(sess *session.GameSession, params map[string]any) (*types.GameActionResponse, error) {
 	itemID, _ := params["item_id"].(string)
 	qty := 1
 	if q, ok := params["quantity"].(float64); ok && q > 0 {
 		qty = int(q)
+	}
+	price := -1
+	if merchantID, _ := params["merchant_id"].(string); merchantID != "" {
+		npcData, err := db.GetNPCByID(merchantID)
+		if err != nil || npcData == nil {
+			return &types.GameActionResponse{Success: false, Message: "Merchant not found"}, nil
+		}
+		configJSON, _ := json.Marshal(npcData.ShopConfig)
+		var shopConfig types.ShopConfig
+		json.Unmarshal(configJSON, &shopConfig)
+		if !shopConfig.BuysItems {
+			return &types.GameActionResponse{Success: false, Message: "This merchant doesn't buy items", Color: "yellow"}, nil
+		}
+		if !shopBuys(shopConfig, itemID) {
+			return &types.GameActionResponse{Success: false, Message: "This shop doesn't buy that kind of item.", Color: "yellow"}, nil
+		}
+		it, err := db.GetItemByID(itemID)
+		if err != nil || it == nil {
+			return &types.GameActionResponse{Success: false, Message: "Item not found"}, nil
+		}
+		price = calculateSellPrice(it.Value, shopConfig, effects.Ability(&sess.SaveData, "charisma"))
 	}
 	paramsIface := make(map[string]interface{}, len(params))
 	for k, v := range params {
@@ -808,6 +837,9 @@ func handleStageSell(sess *session.GameSession, params map[string]any) (*types.G
 		sess.SellStagedState[itemID] = append(sess.SellStagedState[itemID], st)
 	}
 	resp.Data = nil
+	if price >= 0 {
+		resp.Data = map[string]interface{}{"price": price}
+	}
 	return resp, nil
 }
 

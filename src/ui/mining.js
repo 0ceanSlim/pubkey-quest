@@ -18,6 +18,7 @@
  */
 
 import { gameAPI } from '../lib/api.js';
+import { smoothClock } from '../systems/smoothClock.js';
 import { logger } from '../lib/logger.js';
 
 // Ore chunk colours by item id (anything else gets the default).
@@ -43,10 +44,14 @@ let open = null; // { el, view, tool, busy, lines, resolve, lastData, prevFocus 
  */
 export async function openMining({ node }) {
     if (open) return { status: 'busy', data: null };
+    // The window keeps its own time: the world clock waits (a clock tick is
+    // another action, and walked you away from the rock).
+    smoothClock.hold('mining');
     let result;
     try {
         result = await gameAPI.sendAction('mine_begin', { node });
     } catch (err) {
+        smoothClock.release('mining');
         return { status: 'refused', data: null, message: err.message };
     }
     const data = result.data || {};
@@ -290,6 +295,7 @@ function close() {
     document.removeEventListener('keydown', onKey, true);
     el.remove();
     open = null;
+    smoothClock.release('mining');
     try { prevFocus?.focus?.(); } catch { /* ignore */ }
     resolve({ status: view.status, data: lastData });
 }

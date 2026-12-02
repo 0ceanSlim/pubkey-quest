@@ -274,6 +274,11 @@ function hideOverlay() {
     hideSceneSpeech();
 }
 
+/** A fight ended the walk (you ran, or it got away): close it if it was open. */
+export async function walkEndedByCombat() {
+    if (smoothClock.holds?.has('poi')) await closeOverlay();
+}
+
 async function closeOverlay() {
     hideSceneSpeech();
     smoothClock.release('poi'); // back to the player's play/pause choice
