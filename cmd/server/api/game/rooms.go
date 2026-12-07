@@ -27,6 +27,9 @@ type RoomView struct {
 	// jammed today. Jammed: a pick jammed it today (only the key works).
 	Pickable bool `json:"pickable,omitempty"`
 	Jammed   bool `json:"jammed,omitempty"`
+	// KeepCost: standing in your rented room, the coming night isn't paid for
+	// yet and the innkeeper is at the desk: "Keep the room" for this much gold.
+	KeepCost int `json:"keep_cost,omitempty"`
 }
 
 // RoomsResponse lists the rooms in the player's current building.
@@ -96,6 +99,11 @@ func GetRoomsHandler(w http.ResponseWriter, r *http.Request) {
 					Pickable:     !unlocked && lock != nil && lock.DC > 0 && !jammed,
 					Jammed:       !unlocked && jammed,
 				})
+				if room.ID == save.Room && isRented && room.Access != nil && room.Access.State == "rented" {
+					if _, cost, ok := keepRoomOffer(save); ok {
+						resp.Rooms[len(resp.Rooms)-1].KeepCost = cost
+					}
+				}
 			}
 		}
 	}

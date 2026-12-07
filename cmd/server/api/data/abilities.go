@@ -41,6 +41,9 @@ type Ability struct {
 type AbilityResponse struct {
 	Ability
 	IsUnlocked  bool          `json:"is_unlocked" example:"true"`
+	// Works: the game has this ability's mechanics (a combat button, or a
+	// passive that fires). The rest are listed but not in the game yet.
+	Works bool `json:"works" example:"true"`
 	CurrentTier *AbilityTier  `json:"current_tier"`
 	NextTier    *AbilityTier  `json:"next_tier"`
 	AllTiers    []AbilityTier `json:"all_tiers"`
@@ -54,6 +57,10 @@ type AbilitiesListResponse struct {
 	Level     int               `json:"level" example:"3"`
 	Abilities []AbilityResponse `json:"abilities"`
 }
+
+// AbilityWorks reports whether the game implements an ability. The combat
+// package sets it (it imports this one, so this can't import it).
+var AbilityWorks = func(id string) bool { return false }
 
 // Valid martial classes that have abilities
 var validMartialClasses = map[string]bool{
@@ -130,6 +137,7 @@ func AbilitiesHandler(w http.ResponseWriter, r *http.Request) {
 		resp := AbilityResponse{
 			Ability:    ability,
 			IsUnlocked: level >= ability.UnlockLevel,
+			Works:      AbilityWorks(ability.ID),
 			AllTiers:   ability.ScalingTiers,
 		}
 

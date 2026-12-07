@@ -934,6 +934,8 @@ func processActionSwitch(session *GameSession, state *SaveFile, action GameActio
 		return handleOpenVaultAction(state, action.Params)
 	case "sleep":
 		return handleSleepAction(session, action.Params)
+	case "keep_room":
+		return handleKeepRoom(state)
 	case "wait":
 		return handleWaitAction(session, action.Params)
 	case "use_targets":
@@ -1432,7 +1434,7 @@ func handleVaultWithdrawAction(state *SaveFile, params map[string]any) (*GameAct
 		return nil, fmt.Errorf("missing item_id")
 	}
 
-	resp, err := inventory.HandleVaultWithdraw(state, itemID, paramIntOr(params["quantity"], 1))
+	resp, err := inventory.HandleVaultWithdrawAt(state, itemID, paramIntOr(params["quantity"], 1), paramIntOr(params["entry"], -1))
 	if err != nil {
 		return nil, err
 	}

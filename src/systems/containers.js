@@ -15,6 +15,7 @@ import { showMessage, showActionText } from '../ui/messaging.js';
 import { updateAllDisplays } from '../ui/displayCoordinator.js';
 import { inventoryDragState } from './inventoryInteractions.js';
 import { wikiEnabled, openWiki, WIKI_LABEL } from '../lib/wiki.js';
+import { attachConditionBar, attachLightBar, attachWearBar, attachChargeBar } from '../ui/conditionBar.js';
 
 let currentOpenContainer = null;
 
@@ -84,7 +85,8 @@ export async function openContainer(itemId, fromSlot, fromSlotType = 'general') 
     // Find the container in inventory and get its contents
     let containerData = null;
     if (inventory && inventory.general_slots) {
-        const slot = inventory.general_slots.find(s => s && s.slot === fromSlot && s.item === itemId);
+        let slot = inventory.general_slots[fromSlot]; // positional, like the server
+        if (slot && slot.item !== itemId) slot = null;
         if (slot && slot.contents) {
             containerData = slot.contents;
         }
@@ -191,6 +193,12 @@ async function renderContainerSlots(grid, totalSlots, contents) {
                     qty.textContent = slotItem.quantity;
                     slot.appendChild(qty);
                 }
+
+                // Freshness / burn time / wear / charges, as on the belt and in the pack.
+                attachConditionBar(slot, slotItem.item, slotItem.t);
+                attachLightBar(slot, slotItem.item, slotItem);
+                attachWearBar(slot, slotItem.item, slotItem);
+                attachChargeBar(slot, slotItem.item, slotItem);
 
                 // Click (remove) and drag in/out are handled by the unified
                 // pointer core (slotInteractions.js) via the data-container-slot
@@ -326,7 +334,7 @@ export async function addToOpenContainer(itemId, fromSlot, fromSlotType, toConta
         }
     } catch (error) {
         logger.error('Failed to add item to container:', error);
-        showActionText('Failed to add item to container', 'red');
+        showActionText(error?.message || 'Failed to add item to container', 'red');
     }
 }
 

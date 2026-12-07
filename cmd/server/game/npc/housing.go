@@ -31,8 +31,13 @@ func HandleRentRoomAction(state *types.SaveFile, _ SessionProvider, params map[s
 		cost = int(c)
 	}
 
-	if gameutil.HasActiveRental(state, buildingID) {
-		return &types.GameActionResponse{Success: false, Message: "You already have a room rented here.", Color: "yellow"}, nil
+	// A rent pays for the coming night, through the next morning's check-out.
+	// Renting again while you hold the room (say at 6 AM, after a night's
+	// sleep) carries it on to the night after; only a night already paid for
+	// is refused.
+	endDay, endMin := NextCheckout(state)
+	if RentalCovers(state, buildingID, endDay, endMin) {
+		return &types.GameActionResponse{Success: false, Message: "Tonight is already paid for: your room is yours through check-out at 10 AM.", Color: "yellow"}, nil
 	}
 
 	goldAmount := gameutil.GetGoldQuantity(state)
@@ -47,16 +52,18 @@ func HandleRentRoomAction(state *types.SaveFile, _ SessionProvider, params map[s
 		return &types.GameActionResponse{Success: false, Message: "Failed to deduct gold for room rental", Color: "red"}, nil
 	}
 
-	// Rental holds through the end of the next day.
-	expiresDay := state.CurrentDay + 1
-	expiresMin := 1439 // 23:59
-	gameutil.AddRental(state, buildingID, expiresDay, expiresMin)
+	extending := gameutil.HasActiveRental(state, buildingID)
+	gameutil.AddRental(state, buildingID, endDay, endMin)
 
-	log.Printf("🏠 Rented room at %s for %d gold (expires day %d)", buildingID, cost, expiresDay)
+	log.Printf("🏠 Rented room at %s for %d gold (through day %d %02d:%02d, extended=%v)", buildingID, cost, endDay, endMin/60, endMin%60, extending)
 
+	msg := fmt.Sprintf("Rented a room for %d gold: one night, with breakfast. Head to your room — you can sleep there after 9 PM.", cost)
+	if extending {
+		msg = fmt.Sprintf("Paid %d gold: the room is yours another night, with breakfast. Check-out is 10 AM after.", cost)
+	}
 	return &types.GameActionResponse{
 		Success: true,
-		Message: fmt.Sprintf("Rented a room for %d gold: one night, with breakfast. Head to your room — you can sleep there after 9 PM.", cost),
+		Message: msg,
 		Color:   "green",
 		Data: map[string]interface{}{
 			"rentals": state.Rentals,
@@ -74,6 +81,27 @@ type SleepSessionProvider interface {
 
 // CheckoutTime is when a slept-in room's rental ends the next morning (10 AM).
 const CheckoutTime = 600
+
+// NextCheckout is when a room rented now runs out: the check-out after the
+// coming night. Before the 6 AM wake time the night in progress is the one
+// paid for (check-out this morning); from then on it's tonight's (check-out
+// tomorrow morning).
+func NextCheckout(state *types.SaveFile) (day, minute int) {
+	if state.TimeOfDay < sleepWakeTime {
+		return state.CurrentDay, CheckoutTime
+	}
+	return state.CurrentDay + 1, CheckoutTime
+}
+
+// RentalCovers reports whether the building's rental already runs to day/minute.
+func RentalCovers(state *types.SaveFile, buildingID string, day, minute int) bool {
+	for _, r := range state.Rentals {
+		if r.Building == buildingID && (r.ExpiresDay > day || (r.ExpiresDay == day && r.ExpiresMin >= minute)) {
+			return true
+		}
+	}
+	return false
+}
 
 // Sleep window: a night activity, no daytime naps.
 const (

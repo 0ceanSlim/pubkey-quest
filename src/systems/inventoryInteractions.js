@@ -642,48 +642,18 @@ async function handleSplitStack(itemId, fromSlot, fromSlotType, showMessage, sho
     let emptySlotIndex = -1;
     let emptySlotType = '';
 
-    // Check backpack first (more space)
-    if (state.character.inventory?.gear_slots?.bag?.contents) {
-        const backpackSlots = state.character.inventory.gear_slots.bag.contents;
-
-        // Build a set of used slot numbers by checking the 'slot' field of each item
-        const usedSlots = new Set();
-        backpackSlots.forEach(slot => {
-            if (slot && slot.slot !== undefined && slot.item !== null && slot.item !== '') {
-                usedSlots.add(slot.slot);
-            }
-        });
-
-        // Find first unused slot number (0-19)
-        for (let i = 0; i < 20; i++) {
-            if (!usedSlots.has(i)) {
-                emptySlotIndex = i;
-                emptySlotType = 'inventory';
-                break;
-            }
-        }
+    // Find an empty slot by position (the array index IS the slot; a slot's own
+    // "slot" field can be missing): backpack first (more space), then the belt.
+    const isEmpty = (sl) => !sl || !sl.item;
+    const backpackSlots = state.character.inventory?.gear_slots?.bag?.contents;
+    if (Array.isArray(backpackSlots)) {
+        emptySlotIndex = backpackSlots.findIndex(isEmpty);
+        if (emptySlotIndex !== -1) emptySlotType = 'inventory';
     }
-
-    // If no empty backpack slot, check general slots
-    if (emptySlotIndex === -1 && state.character.inventory?.general_slots) {
-        const generalSlots = state.character.inventory.general_slots;
-
-        // Build a set of used slot numbers
-        const usedSlots = new Set();
-        generalSlots.forEach(slot => {
-            if (slot && slot.slot !== undefined && slot.item !== null && slot.item !== '') {
-                usedSlots.add(slot.slot);
-            }
-        });
-
-        // Find first unused slot number (0-3)
-        for (let i = 0; i < 4; i++) {
-            if (!usedSlots.has(i)) {
-                emptySlotIndex = i;
-                emptySlotType = 'general';
-                break;
-            }
-        }
+    const beltSlots = state.character.inventory?.general_slots;
+    if (emptySlotIndex === -1 && Array.isArray(beltSlots)) {
+        emptySlotIndex = beltSlots.findIndex(isEmpty);
+        if (emptySlotIndex !== -1) emptySlotType = 'general';
     }
 
     // If no empty slot, show error
@@ -1126,10 +1096,12 @@ export async function depositInventory() {
  * Carrying room still applies, so the server may hand back only part of it and
  * say so; the rest stays banked.
  */
-export async function withdrawFromVault(itemId, quantity = 1) {
+export async function withdrawFromVault(itemId, quantity = 1, entry = -1) {
+    // entry: the cell clicked, so two fish banked apart come out as clicked.
     await vaultTransfer('vault_withdraw', {
         item_id: itemId,
         quantity,
+        entry: Number.isInteger(entry) ? entry : -1,
     }, 'Failed to withdraw item');
 }
 
@@ -1160,7 +1132,7 @@ async function vaultTransfer(action, params, failureText) {
         }
     } catch (error) {
         logger.error(`${action} failed:`, error);
-        showMessage(failureText, 'error');
+        showMessage(error?.message || failureText, 'error');
     }
 }
 

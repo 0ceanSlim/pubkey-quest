@@ -430,7 +430,11 @@ function createAbilityCard(ability, level, resourceConfig, options = {}) {
         infoRow.style.cssText = 'margin-top: 2px; font-size: 6px;';
 
         const costText = isPassive ? 'Passive' : `${ability.resource_cost} ${resourceConfig.short_label}`;
-        const tierSummary = ability.current_tier?.summary || '';
+        // Listed, but the game doesn't run it yet: say so rather than leave
+        // players hunting for it in the fight menu.
+        const tierSummary = ability.works === false
+            ? 'Coming soon: not usable yet'
+            : (ability.current_tier?.summary || '');
 
         infoRow.innerHTML = `
             <span style="color: ${resourceConfig.color};">${costText}</span>

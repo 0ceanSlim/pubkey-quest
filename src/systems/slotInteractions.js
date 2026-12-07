@@ -267,7 +267,7 @@ async function routeClick(src) {
             return;
         }
         if (src.surface === 'vault') {
-            await withdrawFromVault(src.itemId, leftClickAmount(vaultEntryQuantity(src)));
+            await withdrawFromVault(src.itemId, leftClickAmount(vaultEntryQuantity(src)), src.index);
         } else if (src.surface === 'general' || src.surface === 'inventory') {
             const held = readSlotQuantity(src);
             const n = leftClickAmount(held);
@@ -335,7 +335,7 @@ async function routeDrop(src, tgt) {
         if (src.surface === 'general' || src.surface === 'inventory') await storeInVault(src.index, src.surface);
         return;
     }
-    if (src.surface === 'vault') { await withdrawFromVault(src.itemId); return; }
+    if (src.surface === 'vault') { await withdrawFromVault(src.itemId, 1, src.index); return; }
 
     // Unequip by dropping equipment onto an inventory slot.
     if (src.surface === 'equipment') {
@@ -379,7 +379,7 @@ async function addToClosedContainer(src, tgt) {
         }
     } catch (err) {
         logger.error('addToClosedContainer failed:', err);
-        showMessage('Cannot add to container', 'error');
+        showMessage(err?.message || 'Cannot add to container', 'error');
     }
 }
 
@@ -393,7 +393,7 @@ function openContextMenu(desc, x, y, ev) {
     // At the vault, right-click offers every amount (OSRS bank style).
     if (vaultOpen && desc.surface === 'vault') {
         showVaultMenu(x, y, 'Withdraw', desc.itemId, vaultEntryQuantity(desc),
-            (n) => withdrawFromVault(desc.itemId, n));
+            (n) => withdrawFromVault(desc.itemId, n, desc.index));
         return;
     }
     if (vaultOpen && (desc.surface === 'general' || desc.surface === 'inventory')) {
@@ -419,7 +419,8 @@ function openContextMenu(desc, x, y, ev) {
 
 /** How many of a vault entry are stored (from the cell the player clicked). */
 function vaultEntryQuantity(desc) {
-    const cell = document.querySelector(`#vault-entries-grid [data-item-id="${CSS.escape(desc.itemId)}"]`);
+    // The cell itself (two entries of one item can hold different amounts).
+    const cell = desc.el || document.querySelector(`#vault-entries-grid [data-item-id="${CSS.escape(desc.itemId)}"]`);
     return parseInt(cell?.getAttribute('data-quantity'), 10) || 1;
 }
 

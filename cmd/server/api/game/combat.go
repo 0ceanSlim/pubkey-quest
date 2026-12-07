@@ -299,6 +299,22 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 			b := &state.SpellBuffs[i]
 			player.Buffs = append(player.Buffs, CombatBuffView{Name: b.Name, Rounds: b.Rounds, Summary: combat.DescribeBuff(cs, b)})
 		}
+		// Class abilities in effect show beside the spell buffs (the combat HUD
+		// and the Stats tab's Active Effects).
+		if state.RageTurnsLeft > 0 {
+			rounds := state.RageTurnsLeft
+			if rounds > 50 {
+				rounds = 0 // Blood Frenzy at 20: the rest of the fight
+			}
+			player.Buffs = append(player.Buffs, CombatBuffView{Name: "Rage", Rounds: rounds,
+				Summary: fmt.Sprintf("+%d%% weapon damage, %d%% less damage taken", state.RageDamageBonusPct, state.RageResistPct)})
+		}
+		if state.PendingSneakDice != "" {
+			player.Buffs = append(player.Buffs, CombatBuffView{Name: "Sneak Attack", Rounds: 1, Summary: "+" + state.PendingSneakDice + " on your next hit"})
+		}
+		if state.ExtraActions > 0 {
+			player.Buffs = append(player.Buffs, CombatBuffView{Name: "Extra action", Rounds: 1, Summary: fmt.Sprintf("%d more attack action(s) this turn", state.ExtraActions)})
+		}
 		if c := combat.Actor(cs).Concentration; c != nil {
 			player.Concentration = c.SpellName
 		}
@@ -1727,9 +1743,13 @@ func placeInEmpty(slots []interface{}, itemID string, qty, stackLimit int) int {
 		if stackLimit > 0 && take > stackLimit {
 			take = stackLimit
 		}
-		slots[i] = map[string]interface{}{
-			"item":     itemID,
-			"quantity": take,
+		// Keep the slot's own map (and its "slot" number): code elsewhere
+		// edits slots in place, and the client counts them by index.
+		if slotMap, ok := slot.(map[string]interface{}); ok {
+			condition.ClearState(slotMap)
+			slotMap["item"], slotMap["quantity"] = itemID, take
+		} else {
+			slots[i] = map[string]interface{}{"slot": i, "item": itemID, "quantity": take}
 		}
 		qty -= take
 	}

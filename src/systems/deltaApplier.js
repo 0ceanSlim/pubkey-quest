@@ -382,29 +382,30 @@ class DeltaApplier {
             const slotDiv = document.querySelector(`[data-slot="${slotName}"]`);
             if (!slotDiv) continue;
 
-            const existingImg = slotDiv.querySelector('img');
+            // The slot's markup: [data-slot] > .equip-icon > (svg.placeholder-icon | img).
+            // Only ever touch what's inside .equip-icon, so the full render
+            // (characterDisplay) can still draw the slot afterwards.
+            const icon = slotDiv.querySelector('.equip-icon');
+            if (!icon) continue;
+            const placeholder = icon.querySelector('.placeholder-icon');
+            const existingImg = icon.querySelector('img');
 
             if (!itemId) {
-                // Remove equipment
-                existingImg?.parentElement?.remove();
-                delete slotDiv.dataset.itemId;
+                existingImg?.remove();
+                if (placeholder) placeholder.style.display = 'block';
+                slotDiv.removeAttribute('data-item-id');
             } else {
-                // Add/update equipment
                 const newSrc = `/res/img/items/${itemId}.png`;
-
                 if (existingImg) {
                     existingImg.src = newSrc;
                 } else {
-                    const imgDiv = document.createElement('div');
-                    imgDiv.className = 'w-full h-full flex items-center justify-center p-1';
                     const img = document.createElement('img');
                     img.src = newSrc;
                     img.className = 'w-full h-full object-contain';
                     img.style.imageRendering = 'pixelated';
-                    imgDiv.appendChild(img);
-                    slotDiv.appendChild(imgDiv);
+                    icon.appendChild(img);
                 }
-
+                if (placeholder) placeholder.style.display = 'none';
                 slotDiv.dataset.itemId = itemId;
             }
         }

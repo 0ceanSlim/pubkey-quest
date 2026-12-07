@@ -180,3 +180,22 @@ func TestPouchRejectsDisallowedType(t *testing.T) {
 		t.Error("expected a non-component item to be rejected by the component pouch")
 	}
 }
+
+// Regression (beta, Dec 3): combat loot wrote slots with no "slot" key, and
+// container adds matched the source and the pouch by that key ("item not found
+// in source inventory", "container not found") until the item was moved once.
+// Slots are positional: the array index is the slot.
+func TestAddFromKeylessSlots(t *testing.T) {
+	setup(t)
+	s := newSave(4, 20)
+	pouch := pouchSlot(1, 0)
+	delete(pouch, "slot")
+	general(s)[1] = pouch
+	general(s)[0] = map[string]interface{}{"item": "arcane-powder", "quantity": float64(1)} // loot-shaped
+	if err := addToContainer(s, "arcane-powder", 0, 1); err != nil {
+		t.Fatalf("add from a keyless slot into a keyless pouch: %v", err)
+	}
+	if got, _ := pouchContents(s, 1)[0].(map[string]interface{})["item"].(string); got != "arcane-powder" {
+		t.Errorf("pouch contents[0] = %q, want arcane-powder", got)
+	}
+}

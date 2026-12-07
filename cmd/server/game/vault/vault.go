@@ -124,6 +124,36 @@ func TakeStateful(state *types.SaveFile, itemID string) (types.VaultEntry, bool)
 	return types.VaultEntry{}, false
 }
 
+// TakeAt removes the entry shown at position idx (in Contents order, the
+// order the vault is drawn in) when it is itemID with condition: withdrawing
+// the fish you clicked, not the first one banked. ok false otherwise. at is
+// where it sat, for PutBackAt.
+func TakeAt(state *types.SaveFile, idx int, itemID string) (e types.VaultEntry, at int, ok bool) {
+	n := 0
+	for i, v := range state.Vault {
+		if v.ItemID == "" || v.Quantity <= 0 {
+			continue
+		}
+		if n == idx {
+			if v.ItemID != itemID || len(v.State) == 0 {
+				return types.VaultEntry{}, 0, false
+			}
+			state.Vault = slices.Delete(state.Vault, i, i+1)
+			return v, i, true
+		}
+		n++
+	}
+	return types.VaultEntry{}, 0, false
+}
+
+// PutBackAt returns an entry taken with TakeAt to where it was.
+func PutBackAt(state *types.SaveFile, e types.VaultEntry, at int) {
+	if at < 0 || at > len(state.Vault) {
+		at = len(state.Vault)
+	}
+	state.Vault = slices.Insert(state.Vault, at, e)
+}
+
 // PutBack returns an entry taken with TakeStateful (when it didn't fit).
 func PutBack(state *types.SaveFile, e types.VaultEntry) {
 	state.Vault = append(state.Vault, e)

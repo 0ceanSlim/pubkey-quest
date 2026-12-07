@@ -79,3 +79,27 @@ func TestEndRentalBy(t *testing.T) {
 		}
 	}
 }
+
+// A rent pays for the coming night: from 6 AM on that's tonight (check-out
+// tomorrow 10 AM); before 6 AM it's the night in progress. A room kept after a
+// night's sleep (rental ending 10 AM today) still needs tonight paid.
+func TestNextCheckoutAndCover(t *testing.T) {
+	morning := &types.SaveFile{CurrentDay: 6, TimeOfDay: 360}
+	if d, m := npc.NextCheckout(morning); d != 7 || m != npc.CheckoutTime {
+		t.Errorf("6 AM rent runs to day %d %d, want day 7 10 AM", d, m)
+	}
+	late := &types.SaveFile{CurrentDay: 6, TimeOfDay: 120}
+	if d, _ := npc.NextCheckout(late); d != 6 {
+		t.Errorf("2 AM rent runs to day %d, want this morning (6)", d)
+	}
+
+	gameutil.AddRental(morning, "inn", 6, npc.CheckoutTime) // slept last night
+	d, m := npc.NextCheckout(morning)
+	if npc.RentalCovers(morning, "inn", d, m) {
+		t.Error("this morning's check-out doesn't cover tonight")
+	}
+	gameutil.AddRental(morning, "inn", d, m)
+	if !npc.RentalCovers(morning, "inn", d, m) || !gameutil.HasActiveRental(morning, "inn") {
+		t.Error("tonight should now be paid for")
+	}
+}

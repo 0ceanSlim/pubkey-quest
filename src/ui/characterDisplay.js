@@ -458,7 +458,10 @@ export async function updateCharacterDisplay() {
                                     this.src = '/res/img/items/unknown.png';
                                 }
                             };
-                            imageContainer.innerHTML = '';
+                            // Keep the placeholder silhouette (hidden) for when the slot empties.
+                            imageContainer.querySelectorAll('img').forEach(el => el.remove());
+                            const placeholder = imageContainer.querySelector('.placeholder-icon');
+                            if (placeholder) placeholder.style.display = 'none';
                             imageContainer.appendChild(img);
                         }
 
@@ -542,14 +545,12 @@ export async function updateCharacterDisplay() {
             character.inventory.general_slots = [];
         }
 
-        // Map items to slots. The array index IS the slot; an explicit "slot"
-        // field wins when present, but items the server places WITHOUT one
-        // (combat loot, death-kept items) fall back to their array index so they
-        // render instead of silently vanishing.
+        // Map items to slots. The array index IS the slot (a slot's own "slot"
+        // field can be missing, e.g. on combat loot, so it isn't trusted).
         const slotMap = {};
         character.inventory.general_slots.forEach((item, index) => {
             if (item && item.item) {
-                const slotIndex = typeof item.slot === 'number' ? item.slot : index;
+                const slotIndex = index; // the array index IS the slot (the server looks slots up by index)
                 if (slotIndex >= 0 && slotIndex < 4) {
                     slotMap[slotIndex] = item;
                 }
@@ -642,7 +643,7 @@ export async function updateCharacterDisplay() {
             const bagSlotMap = {};
             contents.forEach((item, index) => {
                 if (item && item.item) {
-                    const slotIndex = typeof item.slot === 'number' ? item.slot : index;
+                    const slotIndex = index; // the array index IS the slot (the server looks slots up by index)
                     if (slotIndex >= 0 && slotIndex < 20) {
                         bagSlotMap[slotIndex] = item;
                     }
@@ -827,8 +828,18 @@ function renderStatsEffectsList(activeEffects) {
         'hunger-accumulation-hungry'
     ];
 
+    // In a fight: the buffs that last only the fight (Rage, Bless, a readied
+    // Sneak Attack, …) come first. They live in the combat state, not the save.
+    const fightBuffs = (window.getGameStateSync?.()?.character?.combat_buffs || []).map(b => ({
+        effect_id: `combat-${b.name}`,
+        name: b.name,
+        category: 'buff',
+        description: b.summary,
+        rounds_label: b.rounds > 0 ? `${b.rounds} round${b.rounds === 1 ? '' : 's'} left` : 'Rest of the fight',
+    }));
+
     // Filter and deduplicate effects
-    const visibleEffects = (activeEffects || []).filter(e => !HIDDEN_EFFECTS.includes(e.effect_id));
+    const visibleEffects = [...fightBuffs, ...(activeEffects || [])].filter(e => !HIDDEN_EFFECTS.includes(e.effect_id));
     const uniqueEffects = [];
     const seenIds = new Set();
     for (const effect of visibleEffects) {
@@ -886,7 +897,9 @@ function renderStatsEffectsList(activeEffects) {
         }
 
         // Duration info if applicable
-        if (effect.duration_remaining > 0) {
+        if (effect.rounds_label) {
+            html += `<div style="color: #f59e0b; font-size: 6px;">${effect.rounds_label}</div>`;
+        } else if (effect.duration_remaining > 0) {
             const hours = Math.floor(effect.duration_remaining / 60);
             const mins = Math.round(effect.duration_remaining % 60);
             let timeStr = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;

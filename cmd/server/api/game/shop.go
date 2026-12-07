@@ -219,13 +219,16 @@ func handleGetShop(w http.ResponseWriter, r *http.Request, merchantID string) {
 	shopper, _ := session.GetSessionManager().GetSession(npub, saveID)
 	for _, invItem := range shopConfig.Inventory {
 		// A Homeward Stone is only for those its keeper will attune one to,
-		// and not while they already hold one.
-		if city := teleport.StoneCity(invItem.ItemID); city != "" {
+		// and not while they already hold one: it stays on the shelf, greyed
+		// out with the reason. You can only ever hold one, so it shows 1.
+		unavailable := ""
+		isStone := teleport.StoneCity(invItem.ItemID) != ""
+		if isStone {
 			if shopper == nil {
 				continue
 			}
-			if ok, _ := teleport.StoneForSale(&shopper.SaveData, city); !ok {
-				continue
+			if ok, why := teleport.StoneForSale(&shopper.SaveData, teleport.StoneCity(invItem.ItemID)); !ok {
+				unavailable = why
 			}
 		}
 		item, err := db.GetItemByID(invItem.ItemID)
@@ -245,7 +248,11 @@ func handleGetShop(w http.ResponseWriter, r *http.Request, merchantID string) {
 		buyPrice := calculateBuyPrice(basePrice, shopConfig, playerCharisma)   // Player pays this (affected by shop type + charisma)
 		sellPrice := calculateSellPrice(basePrice, shopConfig, playerCharisma) // Merchant pays player this (affected by charisma only)
 
-		itemsWithPrices = append(itemsWithPrices, map[string]any{
+		if isStone && currentStock > 1 {
+			currentStock = 1
+		}
+
+		listed := map[string]any{
 			"item_id":     invItem.ItemID,
 			"name":        item.Name,
 			"description": item.Description,
@@ -255,7 +262,11 @@ func handleGetShop(w http.ResponseWriter, r *http.Request, merchantID string) {
 			"sell_price":  sellPrice,    // What player gets when selling
 			"stock":       currentStock, // Current stock from merchant state
 			"max_stock":   invItem.MaxStock,
-		})
+		}
+		if unavailable != "" {
+			listed["unavailable"] = unavailable
+		}
+		itemsWithPrices = append(itemsWithPrices, listed)
 	}
 
 	// Calculate time until next restock
@@ -374,6 +385,12 @@ func handleBuyFromShop(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
 			json.NewEncoder(w).Encode(map[string]any{"success": false, "error": why})
+			return
+		}
+		if transaction.Quantity > 1 {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]any{"success": false, "error": "You can only carry one of each Homeward Stone."})
 			return
 		}
 	}

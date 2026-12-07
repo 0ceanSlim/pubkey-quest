@@ -121,78 +121,59 @@ func HandleUseItemAction(state *types.SaveFile, params map[string]interface{}) (
 		return &types.GameActionResponse{Success: false, Message: why, Color: "yellow"}, nil
 	}
 
-	slot := -1
+	// The slot clicked (from_slot/from_slot_type, as the client sends; "slot"
+	// from older callers): two of the same food can differ in freshness, so
+	// use that one. With no slot, or a stale one, the first match does.
+	slot, slotType := -1, ""
 	if s, ok := params["slot"].(float64); ok {
 		slot = int(s)
 	}
+	if s, ok := params["from_slot"].(float64); ok && s >= 0 {
+		slot = int(s)
+		slotType, _ = params["from_slot_type"].(string)
+	}
 
-	// Find and remove item from inventory (check both general and backpack)
 	var itemFound bool
 	var effects []string
 
-	// Check general slots
-	generalSlots, ok := state.Inventory["general_slots"].([]interface{})
-	if ok {
-		for i, slotData := range generalSlots {
-			slotMap, ok := slotData.(map[string]interface{})
-			if !ok {
-				continue
-			}
-
-			if slotMap["item"] == itemID && (slot < 0 || i == slot) {
-				itemFound = true
-
-				// Apply item effects based on item ID (food reads the slot's freshness)
-				effects = ApplyItemEffectsFromSlot(state, itemID, slotMap)
-
-				// Remove/reduce item quantity (a reusable tool, like a whetstone, stays)
-				if !reusable {
-					qty := slotQuantity(slotMap)
-					if qty > 1 {
-						slotMap["quantity"] = qty - 1
-					} else {
-						slotMap["item"] = nil
-						slotMap["quantity"] = 0
-						condition.ClearState(slotMap)
-					}
-				}
-				break
-			}
+	// use eats/uses one from the slot map.
+	use := func(slotMap map[string]interface{}) {
+		itemFound = true
+		effects = ApplyItemEffectsFromSlot(state, itemID, slotMap) // food reads the slot's freshness
+		if reusable {
+			return // a reusable tool, like a whetstone, stays
+		}
+		if qty := slotQuantity(slotMap); qty > 1 {
+			slotMap["quantity"] = qty - 1
+		} else {
+			slotMap["item"] = nil
+			slotMap["quantity"] = 0
+			condition.ClearState(slotMap)
 		}
 	}
-
-	// If not found in general, check backpack
-	if !itemFound {
-		gearSlots, _ := state.Inventory["gear_slots"].(map[string]interface{})
-		bag, _ := gearSlots["bag"].(map[string]interface{})
-		contents, ok := bag["contents"].([]interface{})
-		if ok {
-			for i, slotData := range contents {
-				slotMap, ok := slotData.(map[string]interface{})
-				if !ok {
-					continue
-				}
-
-				if slotMap["item"] == itemID && (slot < 0 || i == slot) {
-					itemFound = true
-
-					// Apply item effects (food reads the slot's freshness)
-					effects = ApplyItemEffectsFromSlot(state, itemID, slotMap)
-
-					// Remove/reduce item quantity (a reusable tool stays)
-					if !reusable {
-						qty := slotQuantity(slotMap)
-						if qty > 1 {
-							slotMap["quantity"] = qty - 1
-						} else {
-							slotMap["item"] = nil
-							slotMap["quantity"] = 0
-							condition.ClearState(slotMap)
-						}
-					}
-					break
-				}
+	generalSlots, _ := state.Inventory["general_slots"].([]interface{})
+	gearSlots, _ := state.Inventory["gear_slots"].(map[string]interface{})
+	bag, _ := gearSlots["bag"].(map[string]interface{})
+	contents, _ := bag["contents"].([]interface{})
+	find := func(list []interface{}, kind string, slot int) map[string]interface{} {
+		if slot >= 0 && slotType != "" && slotType != kind {
+			return nil
+		}
+		for i, slotData := range list {
+			if slotMap, ok := slotData.(map[string]interface{}); ok && slotMap["item"] == itemID && (slot < 0 || i == slot) {
+				return slotMap
 			}
+		}
+		return nil
+	}
+	for _, at := range []int{slot, -1} {
+		if m := find(generalSlots, "general", at); m != nil {
+			use(m)
+		} else if m := find(contents, "inventory", at); m != nil {
+			use(m)
+		}
+		if itemFound || at < 0 {
+			break
 		}
 	}
 

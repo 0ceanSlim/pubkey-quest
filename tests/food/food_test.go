@@ -245,3 +245,28 @@ func TestVaultKeepsFreshnessAndSaleShares(t *testing.T) {
 		t.Errorf("rations sell at %d%%", got)
 	}
 }
+
+// Withdrawing a clicked vault entry takes that one, not the first banked; and
+// eating takes from the clicked slot, not the first match.
+func TestClickedEntryAndSlot(t *testing.T) {
+	setup(t)
+	s := player(1)
+	now := condition.Now(s)
+	vault.DepositWithState(s, "raw-fish", 1, map[string]interface{}{condition.KeyMade: now - 500})
+	vault.DepositWithState(s, "raw-fish", 1, map[string]interface{}{condition.KeyMade: now - 10})
+	if r, err := inventory.HandleVaultWithdrawAt(s, "raw-fish", 1, 1); err != nil || !r.Success {
+		t.Fatalf("withdraw entry 1: %v %+v", err, r)
+	}
+	if got, _ := find(s, "raw-fish"); got == nil || got[condition.KeyMade] != now-10 {
+		t.Errorf("took %+v, want the fresh fish (entry 1)", got)
+	}
+
+	// Two fish in the backpack: eat the second one clicked.
+	b := player(1)
+	bag(b)[0] = map[string]interface{}{"slot": 0, "item": "raw-fish", "quantity": 1, condition.KeyMade: now - 400}
+	bag(b)[5] = map[string]interface{}{"slot": 5, "item": "raw-fish", "quantity": 1, condition.KeyMade: now}
+	inventory.HandleUseItemAction(b, map[string]interface{}{"item_id": "raw-fish", "from_slot": float64(5), "from_slot_type": "inventory"})
+	if bag(b)[5].(map[string]interface{})["item"] != nil || bag(b)[0].(map[string]interface{})["item"] != "raw-fish" {
+		t.Errorf("ate the wrong fish: %+v / %+v", bag(b)[0], bag(b)[5])
+	}
+}

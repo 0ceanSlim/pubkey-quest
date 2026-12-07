@@ -59,7 +59,7 @@ func HandleAddToContainerAction(state *types.SaveFile, params map[string]interfa
 		// Container is in general slots
 		for i, slot := range generalSlots {
 			if slotMap, ok := slot.(map[string]interface{}); ok {
-				if slotNum, ok := slotIndexOf(slotMap); ok && slotNum == containerSlot {
+				if i == containerSlot { // positional: the client counts slots by index
 					containerSlotMap = slotMap
 					containerIndex = i
 					log.Printf("📦 Found container in general slot %d", containerSlot)
@@ -247,7 +247,7 @@ func HandleAddToContainerAction(state *types.SaveFile, params map[string]interfa
 	// Find source item by matching slot index
 	for i, slot := range sourceInventory {
 		if slotMap, ok := slot.(map[string]interface{}); ok {
-			if slotNum, ok := slotIndexOf(slotMap); ok && slotNum == fromSlot {
+			if i == fromSlot { // positional: the client counts slots by index
 				if slotMap["item"] == itemID {
 					sourceItem = slotMap
 					sourceIndex = i
@@ -379,14 +379,7 @@ func HandleRemoveFromContainerAction(state *types.SaveFile, params map[string]in
 
 		for i, slot := range generalSlots {
 			if slotMap, ok := slot.(map[string]interface{}); ok {
-				var slotNum int
-				if sn, ok := slotMap["slot"].(float64); ok {
-					slotNum = int(sn)
-				} else if sn, ok := slotMap["slot"].(int); ok {
-					slotNum = sn
-				} else {
-					slotNum = i
-				}
+				slotNum := i // positional: the client counts slots by index
 
 				log.Printf("🔍 Slot %d (index %d): item=%v, hasContents=%v", slotNum, i, slotMap["item"], slotMap["contents"] != nil)
 
@@ -538,21 +531,6 @@ func HandleRemoveFromContainerAction(state *types.SaveFile, params map[string]in
 		Message: fmt.Sprintf("Removed %dx %s from container", quantity, itemName),
 		Color:   "green",
 	}, nil
-}
-
-// slotIndexOf reads a slot map's "slot" index, tolerating both the float64 that
-// JSON decoding yields and the int that in-Go slot rewrites store. The container
-// remove handler writes the slot back as an int; a float64-only read then made
-// the freshly-removed item invisible to the next add ("item not found in source
-// inventory"), which broke all container interaction after the first remove.
-func slotIndexOf(slotMap map[string]interface{}) (int, bool) {
-	switch v := slotMap["slot"].(type) {
-	case float64:
-		return int(v), true
-	case int:
-		return v, true
-	}
-	return 0, false
 }
 
 // normalizeContainerType canonicalizes a type/tag string for allowed_types

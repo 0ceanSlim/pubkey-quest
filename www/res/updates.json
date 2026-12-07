@@ -2,6 +2,14 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-07-beta-fixes",
+      "when": "December 7, 2026",
+      "icon": "🛠️",
+      "size": "minor",
+      "title": "More fixes from your bug reports",
+      "summary": "Items picked up from fights now behave like everything else: fresh jerky goes straight into a pouch, splitting a stack finds a free slot, and a pouch that came from loot accepts items. Eating or using an item takes the one you clicked, and taking food out of the vault takes the one you clicked, so freshness is yours to pick. Food in a pouch shows its freshness bar and time left. Equipped gear always shows its picture. Blood Frenzy now heals you on a kill (and keeps a rage burning from level 12). Rage and your other fight buffs show under Active Effects, and abilities that aren't in the game yet are marked Coming soon. A worn jewel's tooltip lists every bonus, AC included. You can pay for another night from inside your room (Keep Room), or at the desk without leaving first. A Homeward Stone you already carry stays on the shelf, greyed out, instead of the shop looking empty. Opening Sell after visiting a shop that doesn't buy no longer errors."
+    },
+    {
       "id": "2026-12-02-beta-fixes",
       "when": "December 2, 2026",
       "icon": "🛠️",

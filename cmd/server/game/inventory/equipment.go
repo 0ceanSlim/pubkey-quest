@@ -297,13 +297,9 @@ func HandleEquipItemAction(state *types.SaveFile, params map[string]interface{})
 		found := false
 		for i, slotData := range sourceInventory {
 			if slotMap, ok := slotData.(map[string]interface{}); ok {
-				var slotNum int
-				if sn, ok := slotMap["slot"].(float64); ok {
-					slotNum = int(sn)
-				} else if sn, ok := slotMap["slot"].(int); ok {
-					slotNum = sn
-				}
-				if slotNum == fromSlot && slotMap["item"] == itemID {
+				// Positional: the client counts slots by index (a slot's own
+				// "slot" key can be missing, e.g. combat loot).
+				if i == fromSlot && slotMap["item"] == itemID {
 					itemData = slotMap
 					sourceArrayIndex = i
 					found = true

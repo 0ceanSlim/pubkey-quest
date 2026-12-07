@@ -388,9 +388,20 @@ function renderBuyTab() {
         stockBadge.textContent = shopItem.stock;
         slot.appendChild(stockBadge);
 
+        // Not for you (e.g. a Homeward Stone you already hold): greyed out.
+        if (shopItem.unavailable) {
+            slot.style.opacity = '0.4';
+            slot.title = shopItem.unavailable;
+            stockBadge.remove();
+        }
+
         // Left-click: Show value in message screen
         slot.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (shopItem.unavailable) {
+                showMessage(shopItem.unavailable, 'info');
+                return;
+            }
             showItemValue(shopItem);
         });
 
@@ -450,19 +461,26 @@ function showBuyContextMenu(e, shopItem) {
     });
     menu.appendChild(valueBtn);
 
-    // Buy 1 button
-    const buy1Btn = createMenuButton('Buy 1', async () => {
-        closeContextMenu();
-        await buyItemNow(shopItem.item_id, shopItem.name, 1, shopItem.buy_price, shopItem.stock);
-    });
-    menu.appendChild(buy1Btn);
+    if (shopItem.unavailable) {
+        const why = document.createElement('div');
+        why.textContent = shopItem.unavailable;
+        why.style.cssText = 'padding: 4px 8px; color: #9ca3af; font-size: 9px; max-width: 200px;';
+        menu.appendChild(why);
+    } else {
+        // Buy 1 button
+        const buy1Btn = createMenuButton('Buy 1', async () => {
+            closeContextMenu();
+            await buyItemNow(shopItem.item_id, shopItem.name, 1, shopItem.buy_price, shopItem.stock);
+        });
+        menu.appendChild(buy1Btn);
 
-    // Buy X button (opens modal)
-    const buyXBtn = createMenuButton('Buy X', () => {
-        closeContextMenu();
-        openBuyQuantityModal(shopItem);
-    });
-    menu.appendChild(buyXBtn);
+        // Buy X button (opens modal)
+        const buyXBtn = createMenuButton('Buy X', () => {
+            closeContextMenu();
+            openBuyQuantityModal(shopItem);
+        });
+        if (shopItem.stock > 1) menu.appendChild(buyXBtn);
+    }
 
     document.body.appendChild(menu);
 
@@ -581,12 +599,13 @@ function renderSellTab() {
     document.getElementById('shop-player-gold').textContent = playerGold;
     document.getElementById('shop-merchant-gold').textContent = merchantGold;
 
-    // Show message if merchant doesn't buy items
-    if (!currentShopData.buys_items) {
-        const sellContent = document.getElementById('shop-sell-content');
-        sellContent.innerHTML = '<p class="text-center text-gray-400" style="font-size: 8px; padding: 20px;">This merchant doesn\'t buy items.</p>';
-        return;
-    }
+    // A merchant who doesn't buy: show the note, hide the selling parts (never
+    // replace them: the modal is built once and the next merchant needs them).
+    const none = !currentShopData.buys_items;
+    document.getElementById('shop-sell-none')?.classList.toggle('hidden', !none);
+    document.getElementById('sell-instructions')?.classList.toggle('hidden', none);
+    document.getElementById('sell-staging')?.classList.toggle('hidden', none);
+    if (none) return;
 
     // Render the staging area (initially empty, items added by clicking inventory)
     renderSellStaging();
@@ -606,6 +625,7 @@ function addToSellStaging(itemID, name, quantity, value, slotIndex, slotType) {
  */
 function renderSellStaging() {
     const container = document.getElementById('sell-staged-items');
+    if (!container) return;
     container.innerHTML = '';
 
     let totalValue = 0;

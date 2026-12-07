@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	serverdb "pubkey-quest/cmd/server/db"
+	"pubkey-quest/cmd/server/game/building"
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
@@ -167,4 +168,80 @@ func handleInnChoice(session *GameSession, npcID, choice string) *GameActionResp
 	}
 	return &GameActionResponse{Success: true, Color: "green", Message: msg,
 		Delta: map[string]interface{}{"npc_dialogue": map[string]interface{}{"action": "close"}}}
+}
+
+// keepRoomOffer finds the on-duty innkeeper of the player's building and the
+// price of a night, when they're standing in their rented room and the coming
+// night isn't paid for yet: "Keep the room another night" without walking back
+// down to the common room.
+func keepRoomOffer(state *types.SaveFile) (keeperID string, cost int, ok bool) {
+	if state.Building == "" || !gameutil.HasActiveRental(state, state.Building) {
+		return "", 0, false
+	}
+	endDay, endMin := npc.NextCheckout(state)
+	if npc.RentalCovers(state, state.Building, endDay, endMin) {
+		return "", 0, false
+	}
+	database := serverdb.GetDB()
+	if database == nil {
+		return "", 0, false
+	}
+	rows, err := database.Query("SELECT id FROM npcs WHERE location = ?", state.Location)
+	if err != nil {
+		return "", 0, false
+	}
+	var ids []string
+	for rows.Next() {
+		var id string
+		if rows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	rows.Close()
+	for _, id := range ids {
+		n, err := serverdb.GetNPCByID(id)
+		if err != nil || n == nil || !isInnkeeper(n) || !npc.OnDuty(state, id, "rent_room") {
+			continue
+		}
+		for _, raw := range n.Dialogue {
+			if node, isMap := raw.(map[string]interface{}); isMap && node["action"] == "rent_room" {
+				c, _ := node["cost"].(float64)
+				return id, int(c), true
+			}
+		}
+	}
+	return "", 0, false
+}
+
+// handleKeepRoom pays for another night from inside the rented room.
+func handleKeepRoom(state *types.SaveFile) (*GameActionResponse, error) {
+	if !isInRentedRoom(state) {
+		return &GameActionResponse{Success: false, Message: "You can only do that from your room."}, nil
+	}
+	_, cost, ok := keepRoomOffer(state)
+	if !ok {
+		endDay, endMin := npc.NextCheckout(state)
+		if npc.RentalCovers(state, state.Building, endDay, endMin) {
+			return &GameActionResponse{Success: false, Message: "Tonight is already paid for: your room is yours through check-out at 10 AM."}, nil
+		}
+		return &GameActionResponse{Success: false, Message: "Nobody's at the desk to take your money just now."}, nil
+	}
+	return npc.HandleRentRoomAction(state, nil, map[string]interface{}{"cost": float64(cost)})
+}
+
+// isInRentedRoom: standing in the building's rented-state room (the guest room).
+func isInRentedRoom(state *types.SaveFile) bool {
+	if state.Building == "" || state.Room == "" {
+		return false
+	}
+	rooms, _, err := building.GetBuildingRooms(serverdb.GetDB(), state.Location, state.Building)
+	if err != nil {
+		return false
+	}
+	for _, room := range rooms {
+		if room.ID == state.Room {
+			return room.Access != nil && room.Access.State == "rented"
+		}
+	}
+	return false
 }

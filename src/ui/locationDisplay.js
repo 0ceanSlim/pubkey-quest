@@ -308,6 +308,7 @@ export async function displayCurrentLocation() {
     let defaultRoom = '';         // the common room — where Exit Room returns you
     let enterableRooms = [];      // sub-rooms you can move into from the common room
     let canSleepHere = false;     // standing in the room you've rented
+    let keepRoomCost = 0;         // ...and tomorrow night is still to pay for
     if (inBuilding && buildings) {
         const currentBuilding = buildings.find(b => b.id === currentBuildingId);
         if (currentBuilding) {
@@ -317,6 +318,7 @@ export async function displayCurrentLocation() {
             inSubRoom = !!(defaultRoom && currentRoom && currentRoom !== defaultRoom);
             enterableRooms = (roomData.rooms || []).filter(rm => !rm.is_current);
             canSleepHere = !!(roomData.rooms || []).find(rm => rm.is_current && rm.sleepable);
+            keepRoomCost = (roomData.rooms || []).find(rm => rm.is_current)?.keep_cost || 0;
 
             // Scene header: "Building — Room"
             const districtNameEl = document.getElementById('district-name');
@@ -494,6 +496,13 @@ export async function displayCurrentLocation() {
             if (canSleepHere) {
                 const sleepButton = createLocationButton('Sleep', () => sleepInRoom(), 'action');
                 npcFragment.appendChild(sleepButton);
+                actionCount++;
+            }
+            // Pay for another night without walking down to the desk.
+            if (keepRoomCost > 0) {
+                const keepBtn = createLocationButton(`Keep Room (${keepRoomCost}g)`, () => keepRoom(), 'action');
+                keepBtn.dataset.tip = 'Pay the innkeeper for another night, with breakfast. Check-out is 10 AM the morning after.';
+                npcFragment.appendChild(keepBtn);
                 actionCount++;
             }
             // A scribing station (temple, herbary, mage tower), for anyone with spell slots.
@@ -1931,6 +1940,24 @@ export function checkIfShowReady(buildingId, timeInMinutes) {
 
     logger.debug('No show ready');
     return false;
+}
+
+/**
+ * Pay for another night in the rented room, from the room itself.
+ */
+async function keepRoom() {
+    try {
+        const result = await gameAPI.sendAction('keep_room', {});
+        if (result.delta) {
+            const { deltaApplier } = await import('../systems/deltaApplier.js');
+            deltaApplier.applyDelta(result.delta);
+        }
+        showMessage(result.message || 'The room is yours another night.', 'success');
+        await refreshGameState(true);
+        await updateAllDisplays();
+    } catch (error) {
+        showMessage(error?.message || 'Could not keep the room.', 'error');
+    }
 }
 
 /**

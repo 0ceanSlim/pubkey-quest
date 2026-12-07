@@ -80,6 +80,12 @@ func HandleVaultDeposit(state *types.SaveFile, slotType string, slotIndex, qty i
 // apply, so a withdrawal can come back partial — in which case only what
 // actually fit leaves the vault.
 func HandleVaultWithdraw(state *types.SaveFile, itemID string, qty int) (*types.GameActionResponse, error) {
+	return HandleVaultWithdrawAt(state, itemID, qty, -1)
+}
+
+// HandleVaultWithdrawAt is HandleVaultWithdraw starting from the entry shown at
+// position entry (-1: none): of two fish banked apart, the one clicked.
+func HandleVaultWithdrawAt(state *types.SaveFile, itemID string, qty, entry int) (*types.GameActionResponse, error) {
 	if qty <= 0 {
 		qty = 1
 	}
@@ -91,8 +97,27 @@ func HandleVaultWithdraw(state *types.SaveFile, itemID string, qty int) (*types.
 		qty = have
 	}
 
-	// Banked items with condition come out one entry at a time, as they went in.
+	// Banked items with condition come out one entry at a time, as they went
+	// in: the clicked one first.
 	stateful := 0
+	if entry >= 0 {
+		if e, at, ok := vault.TakeAt(state, entry, itemID); ok {
+			got, err := AddItemWithState(state, itemID, e.Quantity, e.State)
+			if err != nil || got < e.Quantity {
+				if got > 0 {
+					e.Quantity -= got
+					stateful += got
+				}
+				vault.PutBackAt(state, e, at)
+				if stateful == 0 {
+					return &types.GameActionResponse{Success: false, Error: "No room in your inventory for that", Color: "red"}, nil
+				}
+				qty = stateful // what fit is all that comes out
+			} else {
+				stateful += got
+			}
+		}
+	}
 	for stateful < qty {
 		e, ok := vault.TakeStateful(state, itemID)
 		if !ok {

@@ -364,6 +364,12 @@ class EffectsDisplay {
             html += `<div style="display: flex; gap: 8px; flex-wrap: wrap;">${mods.join(' ')}</div>`;
         }
 
+        // The description carries what the chips can't (AC, skills, carry
+        // weight, darkvision…): a worn jewel's "While worn: CON +1, AC +1."
+        if (effect.description) {
+            html += `<div style="color: #888; margin-top: 4px; font-size: 9px; max-width: 220px;">${effect.description}</div>`;
+        }
+
         // Add duration if not permanent
         if (effect.duration_remaining > 0) {
             const hours = Math.floor(effect.duration_remaining / 60);

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	gamedata "pubkey-quest/cmd/server/api/data"
 	"pubkey-quest/cmd/server/game/character"
 	"pubkey-quest/types"
 )
@@ -395,4 +396,72 @@ func containsString(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// passiveAbilities are the passives the engine runs on its own.
+var passiveAbilities = map[string]bool{"blood-frenzy": true}
+
+// AbilityWorks: the game has the ability's mechanics (a combat button in
+// abilityMechanics, or a passive that fires).
+func AbilityWorks(id string) bool {
+	_, ok := abilityMechanics[id]
+	return ok || passiveAbilities[id]
+}
+
+func init() { gamedata.AbilityWorks = AbilityWorks }
+
+// bloodFrenzy is the barbarian's passive (abilities/barbarian/blood-frenzy.json):
+// a kill heals the one who made it (20/30/40/50% of max HP by tier), and from
+// tier 2 a rage burns on (+2/+3 turns; at 20 it lasts the fight) with Rage
+// points back (+20/+30 from tier 3).
+func bloodFrenzy(cs *types.CombatSession, save *types.SaveFile, advancement []types.AdvancementEntry) []string {
+	killer := actor(cs)
+	if killer == nil {
+		return nil
+	}
+	ks := saveOf(killer, nil)
+	if ks == nil {
+		ks = save
+	}
+	if ks == nil || !strings.EqualFold(ks.Class, "barbarian") {
+		return nil
+	}
+	state := &killer.CombatState
+	if state.CurrentHP <= 0 {
+		return nil
+	}
+	level := character.GetLevelFromXP(ks.Experience, advancement)
+	if level < 8 {
+		return nil
+	}
+	i := 0
+	switch {
+	case level >= 20:
+		i = 3
+	case level >= 16:
+		i = 2
+	case level >= 12:
+		i = 1
+	}
+	pct := []int{20, 30, 40, 50}[i]
+	heal := state.MaxHP * pct / 100
+	before := state.CurrentHP
+	state.CurrentHP += heal
+	if state.CurrentHP > state.MaxHP {
+		state.CurrentHP = state.MaxHP
+	}
+	var log []string
+	if got := state.CurrentHP - before; got > 0 {
+		log = append(log, fmt.Sprintf("  🩸 Blood Frenzy: +%d HP.", got))
+	}
+	if state.RageTurnsLeft > 0 {
+		if more := []int{0, 2, 3, 99}[i]; more > 0 {
+			state.RageTurnsLeft += more
+			log = append(log, "  🩸 Your rage burns on.")
+		}
+	}
+	if pts := []int{0, 0, 20, 30}[i]; pts > 0 && state.Resource != nil {
+		regenResource(state.Resource, pts)
+	}
+	return log
 }

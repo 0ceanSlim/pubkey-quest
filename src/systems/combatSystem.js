@@ -144,7 +144,11 @@ export function exitCombatMode() {
     _hide('defeat-panel');
     _lastState = null;
     const ch = window.getGameStateSync?.()?.character;
-    if (ch?.combat_resource) { delete ch.combat_resource; window.updateCharacterDisplay?.(); }
+    if (ch?.combat_resource || ch?.combat_buffs) {
+        delete ch.combat_resource;
+        delete ch.combat_buffs;
+        window.updateCharacterDisplay?.();
+    }
     _logQueueTailAt = 0;
     _animationEndsAt = 0;
     _targetID = null;
@@ -802,16 +806,6 @@ export function openCombatItemMenu() {
 
 // ─── Class abilities (M5 Slice 3) ──────────────────────────────────────────────
 
-// Abilities wired into the combat engine (must mirror abilityMechanics in the Go
-// backend). Others in the class list aren't usable in combat yet, so we hide them
-// rather than surface a button the server would reject.
-const _COMBAT_ABILITIES = new Set([
-    'enter-rage', 'intimidating-roar',      // barbarian
-    'second-wind', 'action-surge',          // fighter
-    'flurry-of-blows', 'patient-defense',   // monk
-    'sneak-attack', 'shadow-step',          // rogue
-]);
-
 /** Activate a class ability, spending the resource pool. Mirrors doCastSpell. */
 export async function doUseAbility(abilityId) {
     const npub = getNpub(), saveID = getSaveID();
@@ -861,7 +855,8 @@ export async function openCombatAbilityMenu() {
 
     const entries = [];
     for (const a of list) {
-        if (!_COMBAT_ABILITIES.has(a.id) || !a.is_unlocked) continue;
+        // Only what the combat engine runs (the server says: `works`); passives fire on their own.
+        if (!a.works || a.cooldown === 'passive' || !a.is_unlocked) continue;
         const cost = a.current_tier?.override_cost ?? a.resource_cost ?? 0;
         const spent = used.has(a.id);
         const affordable = pool.current >= cost;
@@ -2635,6 +2630,9 @@ function _renderPlayerHP(cs) {
         // A martial class's pool (Rage, Ki…) lives only in the fight: the header's
         // resource bar shows it while it lasts (client-side, never saved).
         state.character.combat_resource = cs.player.resource ?? null;
+        // What's in effect for the fight (Rage, spell buffs): the Stats tab's
+        // Active Effects lists these too.
+        state.character.combat_buffs = cs.player.buffs ?? [];
     }
     window.updateCharacterDisplay?.();
 }

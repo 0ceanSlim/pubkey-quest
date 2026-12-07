@@ -1412,6 +1412,7 @@ func handleMonsterKill(cs *types.CombatSession, monster *types.MonsterInstance, 
 // pays each kill, then checks for victory once.
 func killRewards(cs *types.CombatSession, monster *types.MonsterInstance, save *types.SaveFile, advancement []types.AdvancementEntry) []string {
 	log := []string{fmt.Sprintf("  %s is defeated!", monster.Name)}
+	log = append(log, bloodFrenzy(cs, save, advancement)...)
 	members := inFightMembers(cs)
 	if len(members) == 0 {
 		members = []*types.PartyCombatant{actor(cs)}
