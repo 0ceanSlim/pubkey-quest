@@ -211,6 +211,7 @@ func StartPartyEncounter(db *sql.DB, members []FightMember, spec EncounterSpec, 
 		levelSum += level
 		InitResourcePool(&cs.Party[i].CombatState, m.Save.Class, level, m.Save.Stats)
 		growResourcePool(cs.Party[i].CombatState.Resource, effects.ModifierTotal(m.Save, "resource_pct"))
+		seedSpentAbilities(db, &cs.Party[i].CombatState, m.Save, level)
 		if n := fightStartMana(m.Save); n > 0 {
 			gemLog = append(gemLog, fmt.Sprintf("  💎 %s's gem stirs: +%d mana.", cs.Party[i].Name, n))
 		}
@@ -768,6 +769,12 @@ func athleticsScore(str, con, dex int) float64 {
 // hand: "main" (default) or "off" for two-weapon bonus attack.
 // thrown: true to treat a melee weapon with the "thrown" tag as a ranged attack.
 func ProcessPlayerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, targetID, weaponSlot string, hand string, thrown bool, advancement []types.AdvancementEntry) ([]string, error) {
+	return playerAttack(db, cs, save, targetID, weaponSlot, hand, thrown, advancement, nil)
+}
+
+// playerAttack is ProcessPlayerAttack with a class ability's riders (strike;
+// nil for a plain attack): Power Strike's extra damage, a disarm, a stun.
+func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, targetID, weaponSlot string, hand string, thrown bool, advancement []types.AdvancementEntry, strike *abilityStrike) ([]string, error) {
 	if cs.Phase != "active" {
 		return nil, fmt.Errorf("cannot attack: combat phase is %q", cs.Phase)
 	}
@@ -870,6 +877,10 @@ func ProcessPlayerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFi
 	if state.Ambushing {
 		advantage++
 	}
+	// Hidden in the shadows: an unseen attacker.
+	if state.HiddenTurns > 0 {
+		advantage++
+	}
 	// Allies: a Help from a friend, or a friend flanking the target in melee.
 	if state.Helped {
 		advantage++
@@ -888,11 +899,27 @@ func ProcessPlayerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFi
 	if cover > 0 {
 		log = append(log, fmt.Sprintf("  🛡 %s has %s (+%d AC).", monster.Name, coverLabel(cover), cover))
 	}
-	result := ResolveAttackRoll(attackBonus, monster.ArmorClass+cover, advantage)
+	ac := monster.ArmorClass + cover
+	if strike != nil && strike.ignoreArmor && monster.ArmorClass > 10 {
+		ac = 10 + cover
+		log = append(log, fmt.Sprintf("  💪 %s goes straight through %s's armour.", strike.name, monster.Name))
+	}
+	result := ResolveAttackRoll(attackBonus, ac, advantage)
+	critMult, critLog := abilityCritRoll(state, &result)
 
-	log = append(log, formatAttackRoll(save.D, item, isUnarmed, result), outcomeLine(result))
+	log = append(log, formatAttackRoll(save.D, item, isUnarmed, result))
+	log = append(log, critLog...)
+	log = append(log, outcomeLine(result))
 	// Attacking ends sanctuary and invisibility, hit or miss.
 	log = append(log, breakOnAttack(state)...)
+	// Step of the Wind's empowered attacks are spent on the swing.
+	windPct := 0
+	if state.WindStrikes > 0 {
+		windPct = state.WindDamagePct
+		if state.WindStrikes--; state.WindStrikes == 0 {
+			state.WindDamagePct, state.WindAutoCrit = 0, false
+		}
+	}
 
 	if !result.IsHit {
 		if isOffHand {
@@ -918,6 +945,29 @@ func ProcessPlayerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFi
 	}
 	log = append(log, formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty))
 
+	// Class-ability multipliers on the weapon's own damage.
+	if critMult > 2 {
+		dmg = dmg * critMult / 2
+		log = append(log, fmt.Sprintf("  🪓 A ×%d critical: %d damage.", critMult, dmg))
+	}
+	if strike != nil && strike.executePct > 0 && monster.CurrentHP*100 < monster.MaxHP*strike.executePct {
+		dmg = max(dmg, monster.CurrentHP)
+		log = append(log, fmt.Sprintf("  🗡️ %s: a killing blow on the weakened %s!", strike.name, monster.Name))
+	} else if strike != nil && strike.damagePct > 0 {
+		dmg = dmg * strike.damagePct / 100
+		log = append(log, fmt.Sprintf("  💪 %s: %d%% damage — %d.", strike.name, strike.damagePct, dmg))
+	}
+	if windPct > 0 {
+		bonus := dmg * windPct / 100
+		dmg += bonus
+		log = append(log, fmt.Sprintf("  🌬 Step of the Wind +%d damage.", bonus))
+	}
+	if pct := exposedPct(monster); pct > 0 {
+		bonus := dmg * pct / 100
+		dmg += bonus
+		log = append(log, fmt.Sprintf("  💫 %s is stunned and open: +%d damage.", monster.Name, bonus))
+	}
+
 	// Spell buffs that ride a weapon hit: divine favor, hunter's mark, a smite.
 	weaponType := "bludgeoning"
 	if !isUnarmed && item != nil {
@@ -927,9 +977,14 @@ func ProcessPlayerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFi
 	dmg += extra
 	log = append(log, hitLog...)
 
-	// Ability riders: rage % bonus + a readied Sneak Attack (consumed on first hit).
+	// Ability riders: rage/berserk/rally % bonus + a readied Sneak Attack (consumed on first hit).
 	dmg, riderLog := applyPlayerDamageRiders(state, dmg, result.IsCrit)
 	log = append(log, riderLog...)
+	// A poisoned blade: flat poison on top.
+	slowPct, dot := state.PoisonSlowPct, state.PoisonDoT
+	poisoned, poisonLog := poisonHit(state, monster)
+	dmg += poisoned
+	log = append(log, poisonLog...)
 
 	// Wear (degradation §4): a worn weapon hits softer, and every damaging hit
 	// wears it a little more. A thrown weapon is spent, so it doesn't wear.
@@ -952,10 +1007,39 @@ func ProcessPlayerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFi
 		consumePlayerAction(state)
 	}
 
-	if !monster.IsAlive {
-		return append(log, handleMonsterKill(cs, monster, save, advancement)...), nil
+	// Berserker Mode feeds on every hit.
+	if state.BerserkTurns > 0 && state.BerserkHealPerHit > 0 {
+		if got := heal(state, state.BerserkHealPerHit); got > 0 {
+			log = append(log, fmt.Sprintf("  🩸 Berserker Mode: +%d HP.", got))
+		}
 	}
+	if poisonLog != nil { // the blade was coated
+		log = append(log, poisonRiders(actor(cs), monster, slowPct, dot)...)
+	}
+	log = append(log, strikeRiders(actor(cs), monster, strike)...)
 
+	var kills []*types.MonsterInstance
+	if !monster.IsAlive {
+		kills = append(kills, monster)
+	}
+	// A cleaving blow carries on into a second foe beside you.
+	if strike != nil && strike.cleave {
+		if other := cleaveTarget(cs, actor(cs), monster); other != nil {
+			log = append(log, fmt.Sprintf("  💪 The blow cleaves on into %s for %d damage.", other.Name, dmg))
+			if xp := awardDamageXP(cs, other, applyDamageToMonster(other, dmg), save.TimeOfDay, level, advancement); xp > 0 {
+				log = append(log, fmt.Sprintf("  +%d XP", xp))
+			}
+			if !other.IsAlive {
+				kills = append(kills, other)
+			}
+		}
+	}
+	for _, k := range kills {
+		log = append(log, killRewards(cs, k, save, advancement)...)
+	}
+	if len(kills) > 0 {
+		log = append(log, checkVictory(cs)...)
+	}
 	return log, nil
 }
 
@@ -1731,6 +1815,13 @@ func applyDamageToPlayer(cs *types.CombatSession, dmg int) []string {
 	state := &actor(cs).CombatState
 
 	var log []string
+	// Reckless Attack left you open.
+	if state.VulnerablePct > 0 && dmg > 0 {
+		if more := dmg * state.VulnerablePct / 100; more > 0 {
+			dmg += more
+			log = append(log, fmt.Sprintf("  🪓 Reckless — %d more damage gets through.", more))
+		}
+	}
 	// Rage soaks a slice of incoming damage.
 	if state.RageResistPct > 0 && dmg > 0 {
 		if reduced := dmg * state.RageResistPct / 100; reduced > 0 {
@@ -1753,6 +1844,11 @@ func applyDamageToPlayer(cs *types.CombatSession, dmg int) []string {
 	}
 	state.CurrentHP -= dmg
 	if state.CurrentHP <= 0 {
+		// Berserker Mode and Indomitable: nothing puts you down while they last.
+		if what, ok := undying(state); ok {
+			state.CurrentHP = 1
+			return append(log, fmt.Sprintf("  ⚑ %s — %s %s standing at 1 HP!", what, whoName(cs, actor(cs)), verbFor(whoName(cs, actor(cs)), "stay", "stays")))
+		}
 		if ward := deathWard(state, whoName(cs, actor(cs))); ward != nil {
 			return append(log, ward...)
 		}

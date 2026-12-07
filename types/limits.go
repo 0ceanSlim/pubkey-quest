@@ -27,6 +27,33 @@ type Limits struct {
 	Dry      int `json:"dry,omitempty"`      // hours in the heat since your last drink
 	Drank    int `json:"drank,omitempty"`    // minute of your last drink
 	ShowDay  int `json:"show_day,omitempty"` // the day a show was last played
+
+	Abilities map[string]AbilityDay `json:"abilities,omitempty"` // once-per-day class ability → uses that day
+}
+
+// AbilityDay is a once-per-day class ability's uses on a day.
+type AbilityDay struct {
+	Day  int `json:"d"`
+	Used int `json:"n"`
+}
+
+// AbilityUses is how many times the ability was used on day.
+func (l *Limits) AbilityUses(id string, day int) int {
+	if l == nil {
+		return 0
+	}
+	if d, ok := l.Abilities[id]; ok && d.Day == day {
+		return d.Used
+	}
+	return 0
+}
+
+// UseAbility records one use of the ability on day.
+func (l *Limits) UseAbility(id string, day int) {
+	if l.Abilities == nil {
+		l.Abilities = map[string]AbilityDay{}
+	}
+	l.Abilities[id] = AbilityDay{Day: day, Used: l.AbilityUses(id, day) + 1}
 }
 
 // SeamDay is a mine node's faces worked on a day.
@@ -90,6 +117,11 @@ func (l *Limits) Prune(day, now int) {
 	for id, d := range l.Locks {
 		if d.Day != day {
 			delete(l.Locks, id)
+		}
+	}
+	for id, d := range l.Abilities {
+		if d.Day != day {
+			delete(l.Abilities, id)
 		}
 	}
 	for id, c := range l.Checks {

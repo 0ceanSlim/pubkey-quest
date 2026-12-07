@@ -91,7 +91,7 @@ type CombatPlayerView struct {
 	// Resource is the martial class ability pool (Rage/Stamina/Ki/Cunning); nil for casters.
 	Resource      *CombatResourceView `json:"resource,omitempty"`
 	RageTurnsLeft int                 `json:"rage_turns_left,omitempty"`
-	AbilitiesUsed []string            `json:"abilities_used,omitempty"` // once-per-combat abilities already spent
+	AbilitiesUsed []string            `json:"abilities_used,omitempty"` // limited abilities with no uses left (this fight, or today)
 }
 
 // CombatBuffView is one spell buff on the player, for the combat HUD.
@@ -292,7 +292,7 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 			Dodging:            state.Dodging,
 			Conditions:         conditionNames(state.Conditions),
 			RageTurnsLeft:      state.RageTurnsLeft,
-			AbilitiesUsed:      state.AbilitiesUsed,
+			AbilitiesUsed:      state.AbilitiesSpent,
 			TempHP:             state.TempHP,
 		}
 		for i := range state.SpellBuffs {
@@ -301,19 +301,8 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 		}
 		// Class abilities in effect show beside the spell buffs (the combat HUD
 		// and the Stats tab's Active Effects).
-		if state.RageTurnsLeft > 0 {
-			rounds := state.RageTurnsLeft
-			if rounds > 50 {
-				rounds = 0 // Blood Frenzy at 20: the rest of the fight
-			}
-			player.Buffs = append(player.Buffs, CombatBuffView{Name: "Rage", Rounds: rounds,
-				Summary: fmt.Sprintf("+%d%% weapon damage, %d%% less damage taken", state.RageDamageBonusPct, state.RageResistPct)})
-		}
-		if state.PendingSneakDice != "" {
-			player.Buffs = append(player.Buffs, CombatBuffView{Name: "Sneak Attack", Rounds: 1, Summary: "+" + state.PendingSneakDice + " on your next hit"})
-		}
-		if state.ExtraActions > 0 {
-			player.Buffs = append(player.Buffs, CombatBuffView{Name: "Extra action", Rounds: 1, Summary: fmt.Sprintf("%d more attack action(s) this turn", state.ExtraActions)})
+		for _, b := range combat.AbilityBuffs(cs, &state) {
+			player.Buffs = append(player.Buffs, CombatBuffView{Name: b.Name, Rounds: b.Rounds, Summary: b.Summary})
 		}
 		if c := combat.Actor(cs).Concentration; c != nil {
 			player.Concentration = c.SpellName
@@ -973,6 +962,9 @@ type CombatAbilityRequest struct {
 	Npub      string `json:"npub"       example:"npub1..."`
 	SaveID    string `json:"save_id"    example:"save_1234567890"`
 	AbilityID string `json:"ability_id" example:"enter-rage"`
+	// TargetID is the foe a targeted ability (Savage Leap, Stunning Strike,
+	// Assassinate, …) is aimed at; "" = the nearest.
+	TargetID string `json:"target_id,omitempty" example:"goblin#2"`
 }
 
 // CombatAbilityHandler resolves a martial class ability (Rage, Second Wind, Flurry,
@@ -1014,7 +1006,7 @@ func CombatAbilityHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	cs := sess.ActiveCombat
-	roundLog, err := combat.ProcessPlayerAbility(serverdb.GetDB(), cs, &sess.SaveData, req.AbilityID, advancement)
+	roundLog, err := combat.ProcessPlayerAbility(serverdb.GetDB(), cs, &sess.SaveData, req.AbilityID, req.TargetID, advancement)
 	if err != nil {
 		writeCombatError(w, http.StatusBadRequest, fmt.Sprintf("Ability error: %v", err))
 		return

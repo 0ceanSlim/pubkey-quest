@@ -133,41 +133,41 @@ func TestAbilityMechanics_Buffs(t *testing.T) {
 
 	// enter-rage (tier 0) sets the rage riders.
 	st := types.PlayerCombatState{}
-	abilityMechanics["enter-rage"].apply(nil, &st, save, 1, 0)
+	applyMech("enter-rage", nil, &st, save, 1, 0)
 	if st.RageDamageBonusPct != 50 || st.RageResistPct != 25 || st.RageTurnsLeft != 4 {
 		t.Errorf("enter-rage t0: %+v", st)
 	}
 
 	// second-wind heals a percentage of max HP without overhealing.
 	st = types.PlayerCombatState{CurrentHP: 4, MaxHP: 20}
-	abilityMechanics["second-wind"].apply(nil, &st, save, 1, 0) // 25% of 20 = 5
+	applyMech("second-wind", nil, &st, save, 1, 0) // 25% of 20 = 5
 	if st.CurrentHP != 9 {
 		t.Errorf("second-wind t0: got %d HP, want 9", st.CurrentHP)
 	}
 	st = types.PlayerCombatState{CurrentHP: 19, MaxHP: 20}
-	abilityMechanics["second-wind"].apply(nil, &st, save, 1, 0)
+	applyMech("second-wind", nil, &st, save, 1, 0)
 	if st.CurrentHP != 20 {
 		t.Errorf("second-wind should not overheal: got %d, want 20", st.CurrentHP)
 	}
 
 	// sneak-attack readies dice; patient-defense sets Dodging; surge/flurry grant actions.
 	st = types.PlayerCombatState{}
-	abilityMechanics["sneak-attack"].apply(nil, &st, save, 1, 0)
+	applyMech("sneak-attack", nil, &st, save, 1, 0)
 	if st.PendingSneakDice != "2d6" {
 		t.Errorf("sneak-attack t0: got %q, want 2d6", st.PendingSneakDice)
 	}
 	st = types.PlayerCombatState{}
-	abilityMechanics["patient-defense"].apply(nil, &st, save, 3, 0)
+	applyMech("patient-defense", nil, &st, save, 3, 0)
 	if !st.Dodging {
 		t.Error("patient-defense should set Dodging")
 	}
 	st = types.PlayerCombatState{}
-	abilityMechanics["action-surge"].apply(nil, &st, save, 5, 0)
+	applyMech("action-surge", nil, &st, save, 5, 0)
 	if st.ExtraActions != 1 {
 		t.Errorf("action-surge t0: got %d extra actions, want 1", st.ExtraActions)
 	}
 	st = types.PlayerCombatState{}
-	abilityMechanics["flurry-of-blows"].apply(nil, &st, save, 1, 0)
+	applyMech("flurry-of-blows", nil, &st, save, 1, 0)
 	if st.ExtraActions != 1 {
 		t.Errorf("flurry t0: got %d extra actions, want 1", st.ExtraActions)
 	}
@@ -184,7 +184,7 @@ func TestIntimidatingRoarFrightens(t *testing.T) {
 		}},
 	}
 	st := types.PlayerCombatState{}
-	log := abilityMechanics["intimidating-roar"].apply(cs, &st, save, 3, 0)
+	log := applyMech("intimidating-roar", cs, &st, save, 3, 0)
 	if len(log) == 0 {
 		t.Fatal("roar should always produce a log line")
 	}
@@ -194,4 +194,10 @@ func TestIntimidatingRoarFrightens(t *testing.T) {
 			t.Error("frightened should impose disadvantage on the monster's attacks")
 		}
 	}
+}
+
+// applyMech runs an ability's mechanic directly (no DB, no cost or economy).
+func applyMech(id string, cs *types.CombatSession, st *types.PlayerCombatState, save *types.SaveFile, level, tier int) []string {
+	log, _ := abilityMechanics[id].apply(&abilityCtx{cs: cs, state: st, save: save, level: level, tier: tier})
+	return log
 }

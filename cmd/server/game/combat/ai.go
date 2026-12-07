@@ -552,6 +552,13 @@ func ApplyMonsterAction(cs *types.CombatSession, monster *types.MonsterInstance,
 			}
 
 			dmg := ResolveDamageToPlayer(action.Hit.Dice, action.Hit.Mod, result.IsCrit)
+			// A monk with Deflect Missiles ready catches it and sends it back.
+			if target != nil {
+				if caught, catchLog := deflectAttack(cs, target, save, monster, action, dmg); caught {
+					logEntries = append(logEntries, catchLog...)
+					break
+				}
+			}
 			critStr := ""
 			if result.IsCrit {
 				critStr = " CRITICAL HIT!"
@@ -560,6 +567,10 @@ func ApplyMonsterAction(cs *types.CombatSession, monster *types.MonsterInstance,
 				"  %s deals %d %s damage (%s).%s",
 				monster.Name, dmg, action.Hit.Type, DiceLabel(action.Hit.Dice, action.Hit.Mod, result.IsCrit), critStr,
 			))
+			// Disarmed or slowed, it hits softer.
+			var weakLog []string
+			dmg, weakLog = weakenedDamage(monster, dmg)
+			logEntries = append(logEntries, weakLog...)
 			if target != nil {
 				var resistLog []string
 				dmg, resistLog = resistDamage(&target.CombatState, action.Hit.Type, dmg)

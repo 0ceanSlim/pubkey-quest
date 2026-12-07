@@ -52,6 +52,15 @@ var conditionRegistry = map[string]ConditionSpec{
 	"moonlit": {},
 	"beset":   {},
 	"charmed":     {}, // no roll modifier; the "won't attack the charmer" rule is enforced in ApplyMonsterAction
+	// Class-ability conditions. dazed: a top-tier stunning strike's lost turn
+	// after the stun. disarmed/slowed cut the creature's damage (DealtPct on
+	// the condition); envenomed burns (its damage is on the condition);
+	// quivering marks a monk's Quivering Palm waiting to go off.
+	"dazed":     {Incapacitated: true},
+	"disarmed":  {},
+	"slowed":    {},
+	"envenomed": {},
+	"quivering": {},
 }
 
 func specFor(name string) ConditionSpec { return conditionRegistry[strings.ToLower(name)] }
@@ -250,6 +259,9 @@ func applyMonsterConditionRider(cs *types.CombatSession, save *types.SaveFile, a
 	}
 
 	// Heroism and its like: some conditions can't take hold.
+	if ccImmune(&actor(cs).CombatState, cond) {
+		return []string{fmt.Sprintf("  Berserker fury keeps you from being %s.", cond)}
+	}
 	for _, b := range actor(cs).CombatState.SpellBuffs {
 		if containsFold(b.Immune, cond) {
 			return []string{fmt.Sprintf("  %s keeps you from being %s.", b.Name, cond)}

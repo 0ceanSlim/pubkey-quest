@@ -2,6 +2,21 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-07-martial-abilities",
+      "when": "December 7, 2026",
+      "icon": "⚔️",
+      "size": "major",
+      "title": "Every martial ability now works in a fight",
+      "summary": "All the barbarian, fighter, monk and rogue abilities that said Coming soon are in. Barbarians: Reckless Attack lands a critical hit but leaves you open, Savage Leap crashes down beside a foe (hitting everything around you from level 12), and Berserker Mode keeps you on your feet while it lasts. Fighters: Power Strike hits harder (through armour from 12, cleaving at 17), Disarming Blow cuts a foe's damage, Rally heals you over a few turns, and Indomitable keeps you standing (once a day). Monks: Stunning Strike stuns on a failed Constitution save, Step of the Wind puts you beside any foe, Deflect Missiles catches the next arrow and throws it back (using your reaction), and Quivering Palm goes off a few turns after the touch. Rogues: Hide in Shadows makes you hard to hit and quick to crit, Poison Blade coats your next hits, Assassinate finishes a weakened foe, and Evasion lets you twist clear of fire and traps on its own. Targeted abilities go at the enemy you've selected. Abilities usable twice at high level now really are usable twice.",
+      "highlights": [
+        "Barbarian: Reckless Attack, Savage Leap, Berserker Mode",
+        "Fighter: Power Strike, Disarming Blow, Rally, Indomitable",
+        "Monk: Stunning Strike, Step of the Wind, Deflect Missiles, Quivering Palm",
+        "Rogue: Hide in Shadows, Poison Blade, Assassinate, Evasion",
+        "Targeted abilities go at the enemy you've selected"
+      ]
+    },
+    {
       "id": "2026-12-07-beta-fixes",
       "when": "December 7, 2026",
       "icon": "🛠️",

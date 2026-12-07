@@ -92,7 +92,8 @@ func regenResource(p *types.ResourcePool, amount int) {
 }
 
 // tickPlayerAbilities runs at the end of the player's turn: per-turn resource
-// regen, and the rage duration countdown (rage clears when it hits 0). Returns
+// regen, the rage duration countdown (rage clears when it hits 0), and Rally's
+// and Indomitable's heals. Returns
 // log lines for anything the player should see.
 func tickPlayerAbilities(state *types.PlayerCombatState) []string {
 	var log []string
@@ -107,7 +108,7 @@ func tickPlayerAbilities(state *types.PlayerCombatState) []string {
 			log = append(log, "  Your rage subsides.")
 		}
 	}
-	return log
+	return append(log, abilityTurnEnd(state)...)
 }
 
 // consumePlayerAction marks the player's action as spent — unless an Action Surge
@@ -126,11 +127,20 @@ func consumePlayerAction(state *types.PlayerCombatState) {
 // consumed on the first hit). Returns the modified damage and log lines.
 func applyPlayerDamageRiders(state *types.PlayerCombatState, dmg int, isCrit bool) (int, []string) {
 	var log []string
-	if state.RageTurnsLeft > 0 && state.RageDamageBonusPct > 0 {
-		bonus := dmg * state.RageDamageBonusPct / 100
-		if bonus > 0 {
+	base := dmg
+	for _, b := range []struct {
+		on   bool
+		pct  int
+		line string
+	}{
+		{state.RageTurnsLeft > 0, state.RageDamageBonusPct, "  🪓 Rage +%d damage."},
+		{state.BerserkTurns > 0, state.BerserkDamagePct, "  🪓 Berserker Mode +%d damage."},
+		{state.RallyTurns > 0, state.RallyDamagePct, "  ⚑ Rally +%d damage."},
+		{state.IndomitableTurns > 0, state.IndomitableDamagePct, "  ⚑ Indomitable +%d damage."},
+	} {
+		if bonus := base * b.pct / 100; b.on && bonus > 0 {
 			dmg += bonus
-			log = append(log, fmt.Sprintf("  🪓 Rage +%d damage.", bonus))
+			log = append(log, fmt.Sprintf(b.line, bonus))
 		}
 	}
 	if state.PendingSneakDice != "" {
@@ -148,6 +158,9 @@ type abilityTier struct {
 	MinLevel     int  `json:"min_level"`
 	MaxLevel     int  `json:"max_level"`
 	OverrideCost *int `json:"override_cost"`
+	// OverrideCooldown raises a once-per-combat / once-per-day ability's uses
+	// at this tier ("usable twice").
+	OverrideCooldown *int `json:"override_cooldown"`
 }
 
 type abilityDef struct {
@@ -212,37 +225,63 @@ func clampIdx(i, n int) int {
 
 // ─── Ability mechanics ───────────────────────────────────────────────────────
 
-// abilityMechanic is the combat effect of an ability. action is "action",
-// "bonus", or "" (a free feature that consumes neither). apply mutates combat
-// state and returns log lines.
-type abilityMechanic struct {
-	action string
-	apply  func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string
+// abilityCtx is what an ability's mechanic works with: the fight, the member
+// using it (the actor), their save and level, the scaling tier that applies,
+// and the foe they aimed at (targetID; "" = the nearest).
+type abilityCtx struct {
+	db          *sql.DB
+	cs          *types.CombatSession
+	me          *types.PartyCombatant
+	state       *types.PlayerCombatState
+	save        *types.SaveFile
+	level, tier int
+	targetID    string
+	advancement []types.AdvancementEntry
 }
 
-// abilityMechanics is the alpha set — two per martial class (M5: "pick 2–3 per
-// class"). Every entry maps to real combat state so no button is a no-op.
+// target is the foe the ability is aimed at.
+func (c *abilityCtx) target() (*types.MonsterInstance, error) {
+	return ResolveTarget(c.cs, c.targetID)
+}
+
+// attack makes the ability's weapon attack with the main hand (strike adds the
+// ability's riders). It spends the action itself.
+func (c *abilityCtx) attack(strike *abilityStrike) ([]string, error) {
+	return playerAttack(c.db, c.cs, c.save, c.targetID, "mainHand", "main", false, c.advancement, strike)
+}
+
+// abilityMechanic is the combat effect of an ability. action is its cost in
+// the turn's economy: "action", "bonus", "reaction", "attack" (it is a weapon
+// attack, which spends the action itself) or "" (free). apply changes the
+// fight and returns log lines; an error leaves the fight as it was.
+type abilityMechanic struct {
+	action string
+	apply  func(c *abilityCtx) ([]string, error)
+}
+
+// abilityMechanics holds every martial ability the engine runs, keyed by id.
+// Every entry maps to real combat state so no button is a no-op.
 var abilityMechanics = map[string]abilityMechanic{
 	// ── Barbarian ──
-	"enter-rage": {action: "bonus", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		i := clampIdx(tierIdx, 4)
+	"enter-rage": {action: "bonus", apply: func(c *abilityCtx) ([]string, error) {
+		i := clampIdx(c.tier, 4)
 		dmg := []int{50, 60, 75, 100}[i]
 		resist := []int{25, 35, 45, 50}[i]
 		turns := []int{4, 5, 6, 8}[i]
-		state.RageDamageBonusPct = dmg
-		state.RageResistPct = resist
-		state.RageTurnsLeft = turns
-		return []string{fmt.Sprintf("  You fly into a rage — +%d%% damage, -%d%% damage taken for %d turns.", dmg, resist, turns)}
+		c.state.RageDamageBonusPct = dmg
+		c.state.RageResistPct = resist
+		c.state.RageTurnsLeft = turns
+		return []string{fmt.Sprintf("  You fly into a rage — +%d%% damage, -%d%% damage taken for %d turns.", dmg, resist, turns)}, nil
 	}},
 	// The roar carries across the whole battlefield: every enemy still in the
 	// fight makes its own WIS save.
-	"intimidating-roar": {action: "action", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		foes := activeMonsters(cs)
+	"intimidating-roar": {action: "action", apply: func(c *abilityCtx) ([]string, error) {
+		foes := activeMonsters(c.cs)
 		if len(foes) == 0 {
-			return []string{"  You roar, but there's nothing left to frighten."}
+			return []string{"  You roar, but there's nothing left to frighten."}, nil
 		}
-		dc := 8 + proficiencyBonus(level) + StatMod(GetStatFromMap(effectiveStats(save), "strength"))
-		rounds := []int{2, 2, 3, 3}[clampIdx(tierIdx, 4)]
+		dc := 8 + proficiencyBonus(c.level) + StatMod(GetStatFromMap(effectiveStats(c.save), "strength"))
+		rounds := []int{2, 2, 3, 3}[clampIdx(c.tier, 4)]
 		log := []string{"  You roar!"}
 		for _, m := range foes {
 			total := monsterSaveTotal(m, "wisdom")
@@ -253,101 +292,148 @@ var abilityMechanics = map[string]abilityMechanic{
 			ApplyCondition(&m.Conditions, types.CombatCondition{Name: "frightened", DurationRounds: rounds})
 			log = append(log, fmt.Sprintf("  ✘ %s is frightened for %d rounds (WIS save %d vs DC %d).", m.Name, rounds, total, dc))
 		}
-		return log
+		return log, nil
 	}},
+	"reckless-attack": {action: "attack", apply: recklessAttack},
+	"savage-leap":     {action: "action", apply: savageLeap},
+	"berserker-mode":  {action: "bonus", apply: berserkerMode},
 
 	// ── Fighter ──
-	"second-wind": {action: "bonus", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		i := clampIdx(tierIdx, 4)
+	"second-wind": {action: "bonus", apply: func(c *abilityCtx) ([]string, error) {
+		i := clampIdx(c.tier, 4)
 		pct := []int{25, 40, 60, 80}[i]
-		heal := state.MaxHP * pct / 100
-		if heal < 1 {
-			heal = 1
-		}
-		before := state.CurrentHP
-		state.CurrentHP += heal
-		if state.CurrentHP > state.MaxHP {
-			state.CurrentHP = state.MaxHP
-		}
-		log := []string{fmt.Sprintf("  You catch your breath and recover %d HP.", state.CurrentHP-before)}
-		if i >= 2 && len(state.Conditions) > 0 { // t3+: shrug off a debuff
-			removed := state.Conditions[0].Name
-			state.Conditions = state.Conditions[1:]
+		heal := max(c.state.MaxHP*pct/100, 1)
+		before := c.state.CurrentHP
+		c.state.CurrentHP = min(c.state.CurrentHP+heal, c.state.MaxHP)
+		log := []string{fmt.Sprintf("  You catch your breath and recover %d HP.", c.state.CurrentHP-before)}
+		if i >= 2 && len(c.state.Conditions) > 0 { // t3+: shrug off a debuff
+			removed := c.state.Conditions[0].Name
+			c.state.Conditions = c.state.Conditions[1:]
 			log = append(log, fmt.Sprintf("  You shrug off %s.", removed))
 		}
-		return log
+		return log, nil
 	}},
-	"action-surge": {action: "", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		extra := []int{1, 1, 2, 2}[clampIdx(tierIdx, 4)]
-		state.ExtraActions += extra
-		return []string{fmt.Sprintf("  You surge with energy — %d extra action(s) this turn.", extra)}
+	"action-surge": {action: "", apply: func(c *abilityCtx) ([]string, error) {
+		extra := []int{1, 1, 2, 2}[clampIdx(c.tier, 4)]
+		c.state.ExtraActions += extra
+		return []string{fmt.Sprintf("  You surge with energy — %d extra action(s) this turn.", extra)}, nil
 	}},
+	"power-strike":   {action: "attack", apply: powerStrike},
+	"disarming-blow": {action: "attack", apply: disarmingBlow},
+	"rally":          {action: "bonus", apply: rally},
+	"indomitable":    {action: "", apply: indomitable},
 
 	// ── Monk ──
-	"flurry-of-blows": {action: "bonus", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		extra := []int{1, 2, 3, 4}[clampIdx(tierIdx, 4)]
-		state.ExtraActions += extra
-		return []string{fmt.Sprintf("  A flurry of blows — %d extra strike(s) this turn.", extra)}
+	"flurry-of-blows": {action: "bonus", apply: func(c *abilityCtx) ([]string, error) {
+		extra := []int{1, 2, 3, 4}[clampIdx(c.tier, 4)]
+		c.state.ExtraActions += extra
+		return []string{fmt.Sprintf("  A flurry of blows — %d extra strike(s) this turn.", extra)}, nil
 	}},
-	"patient-defense": {action: "bonus", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		state.Dodging = true
-		return []string{"  You take a patient, defensive stance — attacks against you have disadvantage."}
+	"patient-defense": {action: "bonus", apply: func(c *abilityCtx) ([]string, error) {
+		c.state.Dodging = true
+		return []string{"  You take a patient, defensive stance — attacks against you have disadvantage."}, nil
 	}},
+	"stunning-strike":  {action: "attack", apply: stunningStrike},
+	"step-of-the-wind": {action: "bonus", apply: stepOfTheWind},
+	"deflect-missiles": {action: "reaction", apply: deflectMissiles},
+	"quivering-palm":   {action: "action", apply: quiveringPalm},
 
 	// ── Rogue ──
-	"sneak-attack": {action: "", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		dice := []string{"2d6", "4d6", "6d6", "10d6"}[clampIdx(tierIdx, 4)]
-		state.PendingSneakDice = dice
-		return []string{fmt.Sprintf("  You ready a sneak attack — your next hit deals +%s.", dice)}
+	"sneak-attack": {action: "", apply: func(c *abilityCtx) ([]string, error) {
+		dice := []string{"2d6", "4d6", "6d6", "10d6"}[clampIdx(c.tier, 4)]
+		c.state.PendingSneakDice = dice
+		return []string{fmt.Sprintf("  You ready a sneak attack — your next hit deals +%s.", dice)}, nil
 	}},
-	"shadow-step": {action: "bonus", apply: func(cs *types.CombatSession, state *types.PlayerCombatState, save *types.SaveFile, level, tierIdx int) []string {
-		state.Disengaged = true
-		state.Dodging = true
-		return []string{"  You melt into the shadows — no opportunity attacks, and strikes against you have disadvantage."}
+	"shadow-step": {action: "bonus", apply: func(c *abilityCtx) ([]string, error) {
+		c.state.Disengaged = true
+		c.state.Dodging = true
+		return []string{"  You melt into the shadows — no opportunity attacks, and strikes against you have disadvantage."}, nil
 	}},
+	"hide-in-shadows": {action: "bonus", apply: hideInShadows},
+	"poison-blade":    {action: "bonus", apply: poisonBlade},
+	"assassinate":     {action: "attack", apply: assassinate},
 }
 
-// ProcessPlayerAbility resolves the player activating a class ability during combat.
-// Validates class / unlock level / resource / cooldown / action economy, applies the
-// ability's mechanic, then spends the resource. Does NOT run the monsters' turns — the
-// caller ends the turn (surge/flurry leave the action open on purpose).
-func ProcessPlayerAbility(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, abilityID string, advancement []types.AdvancementEntry) ([]string, error) {
+// ProcessPlayerAbility resolves the acting member activating a class ability
+// during combat. targetID names the foe a targeted ability is aimed at ("" =
+// the nearest). Validates class / unlock level / uses left / resource / action
+// economy, applies the ability's mechanic, then spends the resource. Does NOT
+// run the monsters' turns — the caller ends the turn (surge/flurry leave the
+// action open on purpose).
+func ProcessPlayerAbility(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, abilityID, targetID string, advancement []types.AdvancementEntry) ([]string, error) {
+	a, err := loadAbility(db, abilityID)
+	if err != nil {
+		return nil, err
+	}
+	return useAbility(db, cs, save, a, character.GetLevelFromXP(save.Experience, advancement), targetID, advancement)
+}
+
+// usesAllowed is how many times a limited ability can be used (per fight or
+// per day) at the given tier: once, unless the tier says otherwise.
+func usesAllowed(a *abilityDef, tierIdx int) int {
+	if len(a.Tiers) > 0 {
+		if n := a.Tiers[clampIdx(tierIdx, len(a.Tiers))].OverrideCooldown; n != nil && *n > 0 {
+			return *n
+		}
+	}
+	return 1
+}
+
+// timesWord says a use count for an error message.
+func timesWord(n int) string {
+	switch n {
+	case 1:
+		return "once"
+	case 2:
+		return "twice"
+	}
+	return fmt.Sprintf("%d times", n)
+}
+
+// useAbility is ProcessPlayerAbility with the ability already loaded and the
+// user's level known.
+func useAbility(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, a *abilityDef, level int, targetID string, advancement []types.AdvancementEntry) ([]string, error) {
 	if cs.Phase != "active" {
 		return nil, fmt.Errorf("cannot use ability: combat phase is %q", cs.Phase)
 	}
 	if len(cs.Party) == 0 {
 		return nil, fmt.Errorf("no player in combat")
 	}
-	state := &actor(cs).CombatState
+	me := actor(cs)
+	state := &me.CombatState
 	if IsIncapacitated(state.Conditions) {
 		return nil, fmt.Errorf("you are %s and can't act", incapacitatingConditionName(state.Conditions))
-	}
-
-	a, err := loadAbility(db, abilityID)
-	if err != nil {
-		return nil, err
 	}
 	if !strings.EqualFold(a.Class, save.Class) {
 		return nil, fmt.Errorf("%s is a %s ability — your class can't use it", a.Name, a.Class)
 	}
-
-	level := character.GetLevelFromXP(save.Experience, advancement)
 	if level < a.UnlockLevel {
 		return nil, fmt.Errorf("%s unlocks at level %d", a.Name, a.UnlockLevel)
 	}
-
-	if a.Cooldown == "once_per_combat" && containsString(state.AbilitiesUsed, a.ID) {
-		return nil, fmt.Errorf("%s can only be used once per fight", a.Name)
-	}
-
 	mech, ok := abilityMechanics[a.ID]
 	if !ok {
+		if passiveAbilities[a.ID] {
+			return nil, fmt.Errorf("%s works on its own — there's nothing to activate", a.Name)
+		}
 		return nil, fmt.Errorf("%s isn't usable in combat yet", a.Name)
+	}
+
+	tierIdx := tierIndexFor(a, level)
+	allowed := usesAllowed(a, tierIdx)
+	switch a.Cooldown {
+	case "once_per_combat":
+		if countFold(state.AbilitiesUsed, a.ID) >= allowed {
+			return nil, fmt.Errorf("%s can only be used %s per fight", a.Name, timesWord(allowed))
+		}
+	case "once_per_day":
+		if save.Limits.AbilityUses(a.ID, save.CurrentDay) >= allowed {
+			return nil, fmt.Errorf("%s can only be used %s a day — it comes back tomorrow", a.Name, timesWord(allowed))
+		}
 	}
 
 	// Action economy — check before spending anything.
 	switch mech.action {
-	case "action":
+	case "action", "attack":
 		if state.ActionUsed && state.ExtraActions == 0 {
 			return nil, fmt.Errorf("you've already taken your action this turn")
 		}
@@ -355,10 +441,13 @@ func ProcessPlayerAbility(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 		if state.BonusActionUsed {
 			return nil, fmt.Errorf("you've already used your bonus action this turn")
 		}
+	case "reaction":
+		if state.ReactionUsed {
+			return nil, fmt.Errorf("you've already used your reaction this round")
+		}
 	}
 
 	// Resource cost (tier can override).
-	tierIdx := tierIndexFor(a, level)
 	cost := a.ResourceCost
 	if len(a.Tiers) > 0 && a.Tiers[clampIdx(tierIdx, len(a.Tiers))].OverrideCost != nil {
 		cost = *a.Tiers[clampIdx(tierIdx, len(a.Tiers))].OverrideCost
@@ -370,22 +459,67 @@ func ProcessPlayerAbility(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 		return nil, fmt.Errorf("not enough %s (%d/%d needed)", state.Resource.Label, state.Resource.Current, cost)
 	}
 
-	// Apply, then spend.
-	log := []string{fmt.Sprintf("✦ %s!", a.Name)}
-	log = append(log, mech.apply(cs, state, save, level, tierIdx)...)
+	// Apply, then spend. A mechanic that fails (out of reach, no line of
+	// sight) leaves the fighter as they were.
+	before := *state
+	c := &abilityCtx{db: db, cs: cs, me: me, state: state, save: save, level: level, tier: tierIdx, targetID: targetID, advancement: advancement}
+	lines, err := mech.apply(c)
+	if err != nil {
+		*state = before
+		return nil, err
+	}
+	log := append([]string{fmt.Sprintf("✦ %s!", a.Name)}, lines...)
 
-	state.Resource.Current -= cost
-	if a.Cooldown == "once_per_combat" {
+	state.Resource.Current = max(state.Resource.Current-cost, 0)
+	switch a.Cooldown {
+	case "once_per_combat":
 		state.AbilitiesUsed = append(state.AbilitiesUsed, a.ID)
+		if countFold(state.AbilitiesUsed, a.ID) >= allowed {
+			state.AbilitiesSpent = append(state.AbilitiesSpent, a.ID)
+		}
+	case "once_per_day":
+		save.Lim().UseAbility(a.ID, save.CurrentDay)
+		if save.Limits.AbilityUses(a.ID, save.CurrentDay) >= allowed {
+			state.AbilitiesSpent = append(state.AbilitiesSpent, a.ID)
+		}
 	}
 	switch mech.action {
 	case "action":
 		consumePlayerAction(state)
 	case "bonus":
 		state.BonusActionUsed = true
+	case "reaction":
+		state.ReactionUsed = true
 	}
-
 	return log, nil
+}
+
+// seedSpentAbilities marks the once-per-day abilities a fighter has already
+// used up today, as a fight starts.
+func seedSpentAbilities(db *sql.DB, state *types.PlayerCombatState, save *types.SaveFile, level int) {
+	if db == nil || save.Limits == nil {
+		return
+	}
+	for id := range save.Limits.Abilities {
+		a, err := loadAbility(db, id)
+		if err != nil || a.Cooldown != "once_per_day" {
+			continue
+		}
+		if save.Limits.AbilityUses(id, save.CurrentDay) >= usesAllowed(a, tierIndexFor(a, level)) {
+			state.AbilitiesSpent = append(state.AbilitiesSpent, id)
+		}
+	}
+}
+
+// countFold counts how often s appears in the list (case-insensitive).
+func countFold(list []string, s string) int {
+	n := 0
+	for _, v := range list {
+		if strings.EqualFold(v, s) {
+			n++
+		}
+	}
+	return n
 }
 
 // containsString reports whether s is in the slice (case-insensitive).
@@ -399,7 +533,7 @@ func containsString(list []string, s string) bool {
 }
 
 // passiveAbilities are the passives the engine runs on its own.
-var passiveAbilities = map[string]bool{"blood-frenzy": true}
+var passiveAbilities = map[string]bool{"blood-frenzy": true, "evasion": true}
 
 // AbilityWorks: the game has the ability's mechanics (a combat button in
 // abilityMechanics, or a passive that fires).

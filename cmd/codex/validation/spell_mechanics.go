@@ -19,6 +19,7 @@ var spellConditions = map[string]bool{
 	"grappled": true, "stunned": true, "paralyzed": true, "unconscious": true, "outlined": true,
 	"charmed": true, "distracted": true, "exhausted": true, "laughing": true, "baned": true,
 	"dueled": true, "burning": true, "moonlit": true, "beset": true,
+	"dazed": true, "disarmed": true, "slowed": true, "envenomed": true, "quivering": true,
 }
 
 var abilityNames = map[string]bool{

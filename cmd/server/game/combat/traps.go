@@ -92,8 +92,13 @@ func playerTrap(cs *types.CombatSession, save *types.SaveFile, pos types.Positio
 	if t.Damage != "" {
 		dmg = RollDice(t.Damage, false)
 		log = append(log, fmt.Sprintf("  %s %s %d %s damage.", who, verbFor(who, "take", "takes"), dmg, t.DamageType))
+		var evLog []string
+		dmg, evLog = evasion(cs, save, dmg) // a rogue's Evasion clears it
+		log = append(log, evLog...)
 	}
-	if t.Condition != "" {
+	if t.Condition != "" && ccImmune(&me.CombatState, t.Condition) {
+		log = append(log, fmt.Sprintf("  Berserker fury keeps %s on %s feet.", verbFor(who, "you", who), verbFor(who, "your", "their")))
+	} else if t.Condition != "" {
 		ApplyCondition(&me.CombatState.Conditions, types.CombatCondition{Name: t.Condition, DurationRounds: 1, Source: "trap"})
 		log = append(log, fmt.Sprintf("  %s %s %s.", who, verbFor(who, "are", "is"), conditionWord(t.Condition)))
 	}

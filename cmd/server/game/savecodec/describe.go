@@ -155,6 +155,9 @@ func Describe(s *types.SaveFile, level func(xp int) int) string {
 		if len(l.OneShots) > 0 {
 			parts = append(parts, "one-time encounters seen: "+strings.Join(l.OneShots, ", "))
 		}
+		for id, d := range l.Abilities {
+			parts = append(parts, fmt.Sprintf("%s used %d time(s) on day %d", id, d.Used, d.Day))
+		}
 		if l.ShowDay > 0 {
 			parts = append(parts, fmt.Sprintf("last show on day %d", l.ShowDay))
 		}

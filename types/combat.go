@@ -169,6 +169,23 @@ type CombatCondition struct {
 	// (searing smite's flames, acid arrow's burn). "" for none.
 	DamageDice string `json:"damage_dice,omitempty"`
 	DamageType string `json:"damage_type,omitempty"`
+	// Class-ability riders. DealtPct cuts the afflicted creature's own damage
+	// by that % (disarmed, slowed); TakenPct raises the damage weapon blows do
+	// to it by that % (a stunning strike's opening); ThenSkip: when it wears
+	// off, the creature is dazed for one more turn.
+	DealtPct int  `json:"dealt_pct,omitempty"`
+	TakenPct int  `json:"taken_pct,omitempty"`
+	ThenSkip bool `json:"then_skip,omitempty"`
+}
+
+// PalmMark is a monk's Quivering Palm set in a foe: after Turns more of the
+// monk's turns it makes a Constitution save against DC, taking Damage on a
+// failure (10d10 on a success).
+type PalmMark struct {
+	MonsterID string `json:"monster_id"`
+	Turns     int    `json:"turns"`
+	Damage    int    `json:"damage"`
+	DC        int    `json:"dc"`
 }
 
 // SpellArea is a save spell's area of effect, authored on the spell JSON as
@@ -325,6 +342,64 @@ type PlayerCombatState struct {
 	Ambushing          bool          `json:"ambushing,omitempty"`             // Opened with a sneak attack: advantage on attacks this first turn
 	PendingSneakDice   string        `json:"pending_sneak_dice,omitempty"`    // rogue Sneak Attack rider ("2d6") applied to the next hit
 	AbilitiesUsed      []string      `json:"abilities_used,omitempty"`        // once-per-combat abilities already spent this fight
+	// AbilitiesSpent: abilities with no uses left (this fight, or today for a
+	// once-per-day one), so the fight menu can grey them out.
+	AbilitiesSpent []string `json:"abilities_spent,omitempty"`
+
+	// Barbarian. Reckless Attack: the next AutoCrits weapon attacks land as
+	// critical hits doing CritMultiplier× damage (2 = an ordinary crit), and
+	// VulnerablePct more damage is taken until the start of your next turn.
+	AutoCrits      int `json:"auto_crits,omitempty"`
+	CritMultiplier int `json:"crit_multiplier,omitempty"`
+	VulnerablePct  int `json:"vulnerable_pct,omitempty"`
+	// Berserker Mode: turns left (counted at the start of your turns), the
+	// damage bonus, HP healed per weapon hit, and immunity to crowd control.
+	// While it lasts you can't drop below 1 HP.
+	BerserkTurns      int  `json:"berserk_turns,omitempty"`
+	BerserkDamagePct  int  `json:"berserk_damage_pct,omitempty"`
+	BerserkHealPerHit int  `json:"berserk_heal_per_hit,omitempty"`
+	BerserkCCImmune   bool `json:"berserk_cc_immune,omitempty"`
+
+	// Fighter. Rally: heals left (one at the end of each of your turns), the
+	// % of max HP each heals, and a damage bonus while it runs.
+	RallyTurns     int `json:"rally_turns,omitempty"`
+	RallyHealPct   int `json:"rally_heal_pct,omitempty"`
+	RallyDamagePct int `json:"rally_damage_pct,omitempty"`
+	// Indomitable: turns you can't drop below 1 HP (counted at the start of
+	// your turns), a heal at the end of each of your turns, a damage bonus.
+	IndomitableTurns     int `json:"indomitable_turns,omitempty"`
+	IndomitableHealPct   int `json:"indomitable_heal_pct,omitempty"`
+	IndomitableDamagePct int `json:"indomitable_damage_pct,omitempty"`
+
+	// Monk. Step of the Wind: the next WindStrikes weapon attacks deal
+	// WindDamagePct more damage (and land as crits with WindAutoCrit).
+	WindStrikes   int  `json:"wind_strikes,omitempty"`
+	WindDamagePct int  `json:"wind_damage_pct,omitempty"`
+	WindAutoCrit  bool `json:"wind_auto_crit,omitempty"`
+	// Deflect Missiles: readied until your next turn. The first ranged attack
+	// that hits you (any attack with DeflectAny) is caught and thrown back for
+	// DeflectPct% of its damage at DeflectTargets foes (0 = every foe).
+	DeflectReady   bool `json:"deflect_ready,omitempty"`
+	DeflectPct     int  `json:"deflect_pct,omitempty"`
+	DeflectTargets int  `json:"deflect_targets,omitempty"`
+	DeflectAny     bool `json:"deflect_any,omitempty"`
+	// Quivering Palm: the vibrations set in foes, each going off after a
+	// number of your turns.
+	Palms []PalmMark `json:"palms,omitempty"`
+
+	// Rogue. Hide in Shadows: turns hidden (counted at the start of your
+	// turns), the extra % chance a hit is a critical, and how many attacks can
+	// be made before the shadows give you away.
+	HiddenTurns       int `json:"hidden_turns,omitempty"`
+	HiddenCritPct     int `json:"hidden_crit_pct,omitempty"`
+	HiddenFreeAttacks int `json:"hidden_free_attacks,omitempty"`
+	// Poison Blade: coated weapon hits left, the poison damage each adds, the
+	// slow it leaves (% less damage the foe deals) and its damage per turn.
+	PoisonHits    int `json:"poison_hits,omitempty"`
+	PoisonDamage  int `json:"poison_damage,omitempty"`
+	PoisonSlowPct int `json:"poison_slow_pct,omitempty"`
+	PoisonDoT     int `json:"poison_dot,omitempty"`
+
 	// Helped: an ally used Help on you — your next attack has advantage.
 	Helped bool `json:"helped,omitempty"`
 	// Spell effects on this combatant: buffs from their own spells or an

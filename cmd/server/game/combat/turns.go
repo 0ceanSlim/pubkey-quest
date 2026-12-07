@@ -46,10 +46,12 @@ func IsPlayerTurn(cs *types.CombatSession) bool {
 	return len(cs.Initiative) > 0 && cs.Initiative[cs.CurrentTurnIndex].Type == "player"
 }
 
-// startPlayerTurn resets the player's per-turn economy as their turn begins.
-func startPlayerTurn(cs *types.CombatSession, save *types.SaveFile) {
+// startPlayerTurn resets the player's per-turn economy as their turn begins,
+// counts their turn-limited abilities down and sets off their Quivering Palms
+// that are due (returning the log of those).
+func startPlayerTurn(cs *types.CombatSession, save *types.SaveFile) []string {
 	if len(cs.Party) == 0 {
-		return
+		return nil
 	}
 	state := &actor(cs).CombatState
 	state.ActionUsed = false
@@ -71,6 +73,7 @@ func startPlayerTurn(cs *types.CombatSession, save *types.SaveFile) {
 	state.ExtraActions = 0
 	state.PendingSneakDice = ""
 	startTurnTimer(cs)
+	return abilityTurnStart(cs, actor(cs), save)
 }
 
 // endPlayerTurn resolves the end of the player's turn: their conditions
@@ -106,6 +109,9 @@ func playerHazard(cs *types.CombatSession, save *types.SaveFile, pos types.Posit
 		verb = strings.Replace(strings.Replace(verb, "are caught", "is caught", 1), "step into", "steps into", 1)
 	}
 	log := []string{fmt.Sprintf("  🔥 %s %s the %s: %d %s damage.", who, verb, strings.ToLower(name), dmg, dtype)}
+	// A rogue's Evasion clears the flames.
+	dmg, evLog := evasion(cs, save, dmg)
+	log = append(log, evLog...)
 	return append(log, damagePlayer(cs, save, dmg)...)
 }
 
@@ -171,8 +177,7 @@ func runUntilPlayerTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFil
 				continue
 			}
 			cs.Actor = idx
-			startPlayerTurn(cs, saveOf(p, save))
-			return log
+			return append(log, startPlayerTurn(cs, saveOf(p, save))...)
 		}
 		m := FindMonster(cs, e.ID)
 		if m == nil || !m.Active() {
@@ -322,8 +327,20 @@ func damagePlayer(cs *types.CombatSession, save *types.SaveFile, dmg int) []stri
 // shake off conditions (restrained/stunned/…) and timed conditions count down
 // and expire — D&D resolves both at the end of the afflicted creature's turn.
 func tickMonsterConditions(m *types.MonsterInstance) []string {
-	return TickCreatureConditions(m.Name, &m.Conditions,
+	// A top-tier stunning strike leaves it dazed for a turn once the stun ends.
+	thenDazed := false
+	for _, c := range m.Conditions {
+		if c.ThenSkip && c.DurationRounds == 1 {
+			thenDazed = true
+		}
+	}
+	log := TickCreatureConditions(m.Name, &m.Conditions,
 		func(stat string) int { return monsterSaveTotal(m, stat) })
+	if thenDazed {
+		ApplyCondition(&m.Conditions, types.CombatCondition{Name: "dazed", DurationRounds: 1, Source: "stunning-strike"})
+		log = append(log, fmt.Sprintf("  %s is still dazed and will lose its next turn.", m.Name))
+	}
+	return log
 }
 
 // ─── Death saves ─────────────────────────────────────────────────────────────
@@ -347,7 +364,7 @@ func ProcessDeathSave(cs *types.CombatSession, save *types.SaveFile) []string {
 
 	switch cs.Phase {
 	case "active":
-		startPlayerTurn(cs, save) // natural 20 — back on your feet, your turn
+		log = append(log, startPlayerTurn(cs, save)...) // natural 20 — back on your feet, your turn
 	case "death_saves":
 		for i := 0; i < len(cs.Initiative); i++ {
 			advanceCursor(cs)

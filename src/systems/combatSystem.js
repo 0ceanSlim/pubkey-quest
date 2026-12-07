@@ -806,13 +806,14 @@ export function openCombatItemMenu() {
 
 // ─── Class abilities (M5 Slice 3) ──────────────────────────────────────────────
 
-/** Activate a class ability, spending the resource pool. Mirrors doCastSpell. */
+/** Activate a class ability, spending the resource pool. Mirrors doCastSpell:
+ *  targeted abilities (Savage Leap, Stunning Strike, …) go at the enemy you're aiming at. */
 export async function doUseAbility(abilityId) {
     const npub = getNpub(), saveID = getSaveID();
     if (!npub || !saveID) return;
     _closeCombatChooser();
     try {
-        const resp = await combatPost('/api/combat/ability', { npub, save_id: saveID, ability_id: abilityId });
+        const resp = await combatPost('/api/combat/ability', { npub, save_id: saveID, ability_id: abilityId, target_id: _targetID ?? '' });
         const cs = await resp.json();
         if (!resp.ok || !cs.success) {
             _logError(cs.error ?? `HTTP ${resp.status}`);
@@ -2525,6 +2526,7 @@ const _CONDITION_ICON = {
     stunned: '💫', paralyzed: '❄', grappled: '✊', outlined: '✨', charmed: '💗',
     distracted: '🌀', exhausted: '😩', laughing: '😂', baned: '🜏', dueled: '⚔',
     burning: '🔥', moonlit: '🌙', beset: '👻',
+    dazed: '😵', disarmed: '🗡', slowed: '🐌', envenomed: '🧪', quivering: '〰',
 };
 
 // _renderConditionsInto paints active-condition badges into an element.

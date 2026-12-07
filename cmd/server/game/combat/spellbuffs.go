@@ -391,9 +391,9 @@ func buffSaveBonus(st *types.PlayerCombatState) int {
 }
 
 // breakOnAttack ends the holder's buffs that only last until they attack
-// (sanctuary, invisibility).
+// (sanctuary, invisibility, Hide in Shadows).
 func breakOnAttack(st *types.PlayerCombatState) []string {
-	var log []string
+	log := hiddenBreak(st)
 	for _, name := range removeBuffs(st, func(b *types.SpellBuff) bool { return b.EndsOnAttack }) {
 		log = append(log, fmt.Sprintf("  %s ends as you strike.", name))
 	}
@@ -562,6 +562,10 @@ func landCondition(m *types.MonsterInstance, c *types.SpellCondition, spellID, c
 // a penalty to the roll, or the attack lost outright (sanctuary).
 func attackDefense(cs *types.CombatSession, target *types.PartyCombatant, m *types.MonsterInstance, ranged bool) (adv, penalty int, lost bool, log []string) {
 	st := &target.CombatState
+	// Hidden in the shadows: it swings at where it thinks you are.
+	if st.HiddenTurns > 0 {
+		adv--
+	}
 	for _, b := range st.SpellBuffs {
 		if b.AttackersDisadvantage {
 			adv--
@@ -696,7 +700,7 @@ func spellDamageToMonster(cs *types.CombatSession, caster *types.PartyCombatant,
 	}
 	defer func() { cs.Actor = prev }()
 
-	adv, _ := character.LoadAdvancement(serverdb.GetDB())
+	adv := advancementNow()
 	level := character.GetLevelFromXP(save.Experience, adv)
 	dealt := applyDamageToMonster(m, dmg)
 	var log []string

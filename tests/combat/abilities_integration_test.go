@@ -83,7 +83,7 @@ func TestSecondWindEndToEnd(t *testing.T) {
 	cs := activeFightWithStamina()
 
 	before := cs.Party[0].CombatState.CurrentHP
-	if _, err := combat.ProcessPlayerAbility(db.GetDB(), cs, save, "second-wind", adv); err != nil {
+	if _, err := combat.ProcessPlayerAbility(db.GetDB(), cs, save, "second-wind", "", adv); err != nil {
 		t.Fatalf("second-wind: %v", err)
 	}
 	st := &cs.Party[0].CombatState
@@ -99,7 +99,7 @@ func TestSecondWindEndToEnd(t *testing.T) {
 
 	// Once-per-combat: even with the bonus action freed, it can't fire twice.
 	st.BonusActionUsed = false
-	if _, err := combat.ProcessPlayerAbility(db.GetDB(), cs, save, "second-wind", adv); err == nil {
+	if _, err := combat.ProcessPlayerAbility(db.GetDB(), cs, save, "second-wind", "", adv); err == nil {
 		t.Error("Second Wind should be usable only once per fight")
 	}
 }
@@ -110,7 +110,7 @@ func TestAbilityRejectsWrongClass(t *testing.T) {
 	adv, _ := character.LoadAdvancement(db.GetDB())
 	save := fighterSave()
 	cs := activeFightWithStamina()
-	if _, err := combat.ProcessPlayerAbility(db.GetDB(), cs, save, "enter-rage", adv); err == nil {
+	if _, err := combat.ProcessPlayerAbility(db.GetDB(), cs, save, "enter-rage", "", adv); err == nil {
 		t.Error("a fighter should not be able to Enter Rage")
 	}
 }
