@@ -4,6 +4,7 @@
   "description": "Magical auras glow at the edge of sight: +3 Perception and +2 Thieving (wards, glyphs, trapped locks).",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-perception",
   "removal": {
     "type": "timed",
     "timer": 120

@@ -4,6 +4,7 @@
   "description": "Dents knocked out, straps and rivets made whole: +1 AC while you wear armour or carry a shield.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-armor",
   "removal": {
     "type": "timed",
     "timer": 480

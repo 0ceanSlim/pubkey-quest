@@ -14,6 +14,7 @@ import { restoreActionButtonsLayout, displayCurrentLocation, closeNPCDialogue } 
 import { crestSVG }   from '../ui/crest.js';
 import { portraitSrc } from '../ui/portraitDialog.js';
 import { showSceneSpeech, hideSceneSpeech } from '../ui/sceneSpeech.js';
+import { effectIconName } from '../ui/effectsDisplay.js';
 
 // ─── Range descriptions ────────────────────────────────────────────────────────
 const RANGE_LABELS = {
@@ -2566,7 +2567,14 @@ function _renderBuffsInto(elId, player) {
     if (player.temp_hp > 0) badge(`🛡 ${player.temp_hp} temp HP`, 'Temporary hit points: damage comes off these first.', '#67e8f9');
     for (const b of (player.buffs ?? [])) {
         const left = b.rounds > 0 ? ` (${b.rounds})` : '';
-        badge(`✨ ${b.name}${left}`, b.summary || b.name, '#86efac');
+        badge(`${b.name}${left}`, b.summary || b.name, '#86efac');
+        // The buff's icon leads the chip; ✨ if it has none.
+        const chip = el.lastChild;
+        const img = document.createElement('img');
+        img.src = `/res/img/systems/effects/${effectIconName({ effect_id: `combat-${b.name}` })}.png`;
+        img.style.cssText = 'width:10px;height:10px;image-rendering:pixelated;vertical-align:middle;margin-right:2px;';
+        img.onerror = () => img.replaceWith('✨ ');
+        chip.prepend(img);
     }
     if (player.concentration) badge(`◎ ${player.concentration}`, `Concentrating on ${player.concentration}: taking damage forces a Constitution save to keep it.`, '#fde68a');
 }

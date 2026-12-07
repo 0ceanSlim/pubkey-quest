@@ -4,6 +4,7 @@
   "description": "The waystone's song carries you: 15% faster travel while worn.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-travel",
   "removal": {
     "type": "equipment"
   },

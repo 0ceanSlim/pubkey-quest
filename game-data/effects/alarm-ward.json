@@ -4,6 +4,7 @@
   "description": "A ward rings in your mind when anything closes on you: nothing can ambush you.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-ward",
   "removal": {
     "type": "timed",
     "timer": 480

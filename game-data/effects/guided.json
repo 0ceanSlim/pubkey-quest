@@ -4,6 +4,7 @@
   "description": "A divine nudge: +2 to every skill.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-skills",
   "removal": {
     "type": "timed",
     "timer": 120

@@ -775,6 +775,7 @@ func EnrichActiveEffects(activeEffects []types.ActiveEffect, state *types.SaveFi
 			ee.Name = effectData.Name
 			ee.Description = effectData.Description
 			ee.Category = effectData.Category
+			ee.Icon = effectData.Icon
 
 			// Extract stat modifiers and tick interval from modifiers
 			for _, modifier := range effectData.Modifiers {

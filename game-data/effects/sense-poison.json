@@ -4,6 +4,7 @@
   "description": "You sense poison and disease nearby: +3 Medicine and +2 Survival (safe forage, bad water).",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-survival",
   "removal": {
     "type": "timed",
     "timer": 120

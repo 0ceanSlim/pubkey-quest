@@ -4,6 +4,7 @@
   "description": "You read the weather and the land: +2 Survival (finding the better road, foraging, reading the signs).",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-survival",
   "removal": {
     "type": "timed",
     "timer": 240

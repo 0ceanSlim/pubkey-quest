@@ -4,6 +4,7 @@
   "description": "Magic in your stride: you travel 30% faster, and move 6 more squares a turn in a fight.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-travel",
   "removal": {
     "type": "timed",
     "timer": 120

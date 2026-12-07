@@ -4,6 +4,7 @@
   "description": "Every detail stands out: +5 Perception for an hour.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-perception",
   "removal": {
     "type": "timed",
     "timer": 60

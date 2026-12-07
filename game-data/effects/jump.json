@@ -4,6 +4,7 @@
   "description": "Your leaps carry three times as far: +4 Athletics, and 2 more squares of movement in a fight.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-athletics",
   "removal": {
     "type": "timed",
     "timer": 120

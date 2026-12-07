@@ -4,6 +4,7 @@
   "description": "The axe knows its own blood: +2 Constitution and +2 Resolve while a dwarf wields it.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-strength",
   "removal": {
     "type": "equipment"
   },

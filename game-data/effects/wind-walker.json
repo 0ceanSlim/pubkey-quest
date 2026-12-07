@@ -4,6 +4,7 @@
   "description": "The wind is at your back: you travel 25% faster, and move 1 more square a turn in a fight.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-travel",
   "removal": {
     "type": "timed",
     "timer": 720

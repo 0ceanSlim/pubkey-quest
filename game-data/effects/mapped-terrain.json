@@ -4,6 +4,7 @@
   "description": "You know the lay of the land: you travel 20% faster, and nothing can ambush you.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-travel",
   "removal": {
     "type": "timed",
     "timer": 480

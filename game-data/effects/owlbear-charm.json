@@ -4,6 +4,7 @@
   "description": "Keen senses: +1 Perception and +1 Survival while worn.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-perception",
   "removal": {
     "type": "equipment"
   },

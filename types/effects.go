@@ -13,6 +13,9 @@ type EffectData struct {
 	Modifiers    []Modifier       `json:"modifiers"`
 	Message      string           `json:"message,omitempty"`
 	Visible      bool             `json:"visible"`
+	// Icon names a shared picture under /res/img/systems/effects/ ("fam-perception"):
+	// effects of one kind share it. Empty → the effect's own <id>.png.
+	Icon string `json:"icon,omitempty"`
 	// CombatBuff makes the effect a weapon coating: when your next fight
 	// starts (or at once, if you apply it mid-fight) it becomes this buff and
 	// the effect is used up. Basic poison, a honed edge.

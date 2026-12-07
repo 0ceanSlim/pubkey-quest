@@ -29,6 +29,22 @@ const CATEGORY_FALLBACKS = {
     system: 'modifier'
 };
 
+// effectIconName is the picture an effect draws under /res/img/systems/effects/:
+// its data's shared `icon` ("fam-perception"), one per gem for an enchanted
+// jewel's effect (jewel-ruby-large → jewel-ruby), a fight buff's slugged name
+// (combat-Step of the Wind → combat-step-of-the-wind), else its own id.
+export function effectIconName(effect) {
+    if (effect.icon) return effect.icon;
+    const id = String(effect.effect_id || '');
+    const jewel = id.match(/^jewel-(.+?)-(tiny|small|medium|large|huge)(-|$)/);
+    if (jewel) return `jewel-${jewel[1]}`;
+    if (id.startsWith('combat-')) {
+        const slug = 'combat-' + id.slice(7).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return slug === 'combat-rage' ? 'rage' : slug;
+    }
+    return id;
+}
+
 // Cache for effect icons that failed to load (avoid repeated 404s)
 const failedIcons = new Set();
 
@@ -243,15 +259,16 @@ class EffectsDisplay {
         img.alt = effect.name || effect.effect_id;
 
         // Try specific icon first, then fallback
-        const specificIcon = `/res/img/systems/effects/${effect.effect_id}.png`;
+        const iconName = effectIconName(effect);
+        const specificIcon = `/res/img/systems/effects/${iconName}.png`;
         const fallbackIcon = `/res/img/systems/effects/${CATEGORY_FALLBACKS[category] || 'modifier'}.png`;
 
-        if (failedIcons.has(effect.effect_id)) {
+        if (failedIcons.has(iconName)) {
             img.src = fallbackIcon;
         } else {
             img.src = specificIcon;
             img.onerror = () => {
-                failedIcons.add(effect.effect_id);
+                failedIcons.add(iconName);
                 img.src = fallbackIcon;
             };
         }

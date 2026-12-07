@@ -4,6 +4,7 @@
   "description": "An illusion to hide behind or to draw eyes away: +3 Thieving.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-thieving",
   "removal": {
     "type": "timed",
     "timer": 120

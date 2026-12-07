@@ -4,6 +4,7 @@
   "description": "Healing over time from magical regeneration",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-heal",
   "removal": {
     "type": "timed",
     "timer": 600

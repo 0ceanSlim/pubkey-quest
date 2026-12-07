@@ -4,6 +4,7 @@
   "description": "Bolstered by divine resolve: you start your next fights with 5 temporary HP.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-temphp",
   "removal": {
     "type": "timed",
     "timer": 480

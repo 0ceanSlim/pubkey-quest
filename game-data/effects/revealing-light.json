@@ -4,6 +4,7 @@
   "description": "Bright, searching light: +2 Perception (hidden places, things lying in wait).",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-perception",
   "removal": {
     "type": "timed",
     "timer": 240

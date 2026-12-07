@@ -4,6 +4,7 @@
   "description": "Shadows and silence cling to you: +10 Thieving (stealth, slipping past, sneaking up).",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-thieving",
   "removal": {
     "type": "timed",
     "timer": 120

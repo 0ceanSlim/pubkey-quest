@@ -4,6 +4,7 @@
   "description": "You feel the undead, fiends and fey before they reach you: nothing can ambush you, and +2 Resolve.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-ward",
   "removal": {
     "type": "timed",
     "timer": 120

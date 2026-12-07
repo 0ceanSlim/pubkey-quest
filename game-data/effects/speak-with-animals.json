@@ -4,6 +4,7 @@
   "description": "The beasts of the wild tell you what they've seen: +3 Survival and +2 Perception.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-survival",
   "removal": {
     "type": "timed",
     "timer": 240

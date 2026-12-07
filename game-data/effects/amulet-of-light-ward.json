@@ -4,6 +4,7 @@
   "description": "A steady inner light: +2 Resolve while worn.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-resolve",
   "removal": {
     "type": "equipment"
   },

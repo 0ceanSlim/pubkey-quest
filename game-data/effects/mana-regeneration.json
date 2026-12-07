@@ -4,6 +4,7 @@
   "description": "Restoring mana over time from meditation or potions",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-mana",
   "removal": {
     "type": "timed",
     "timer": 300

@@ -4,6 +4,7 @@
   "description": "Your voice booms and the candles gutter at your word: +2 Influence.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-influence",
   "removal": {
     "type": "timed",
     "timer": 120

@@ -4,6 +4,7 @@
   "description": "A warm tea knitting small hurts: 1 HP every 30 minutes for 3 hours.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-heal",
   "removal": {
     "type": "timed",
     "timer": 180

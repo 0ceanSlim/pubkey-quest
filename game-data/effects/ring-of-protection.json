@@ -4,6 +4,7 @@
   "description": "+1 AC while worn.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-armor",
   "removal": {
     "type": "equipment"
   },

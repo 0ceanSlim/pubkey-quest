@@ -4,6 +4,7 @@
   "description": "A calm, clear head: 1 mana every hour for 3 hours.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-mana",
   "removal": {
     "type": "timed",
     "timer": 180

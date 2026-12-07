@@ -4,6 +4,7 @@
   "description": "The strength of your forebears: +1 Strength while wielded.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-strength",
   "removal": {
     "type": "equipment"
   },

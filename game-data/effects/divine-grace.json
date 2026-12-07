@@ -4,6 +4,7 @@
   "description": "A blessing settles over you: +2 Resolve, and 5 temporary HP at the start of your next fights.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-temphp",
   "removal": {
     "type": "timed",
     "timer": 720

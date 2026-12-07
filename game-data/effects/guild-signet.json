@@ -4,6 +4,7 @@
   "description": "Guild training at your fingertips: +2 Thieving while worn.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-thieving",
   "removal": {
     "type": "equipment"
   },

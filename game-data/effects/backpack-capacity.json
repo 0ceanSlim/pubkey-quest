@@ -4,6 +4,7 @@
   "description": "Increases carry weight capacity while wearing a backpack.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-carry",
   "removal": {
     "type": "equipment"
   },

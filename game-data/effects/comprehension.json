@@ -4,6 +4,7 @@
   "description": "Every tongue and every scrawl makes sense: +3 Influence.",
   "source_type": "applied",
   "category": "buff",
+  "icon": "fam-influence",
   "removal": {
     "type": "timed",
     "timer": 240
