@@ -45,6 +45,15 @@
       }
     },
     {
+      "id": "quest-the-other-flames",
+      "name": "The Other Flames",
+      "description": "Put out the black flames under Thornbury Farm, in the Hollow Oak and beneath the Kingdom's south gate.",
+      "rim": "gold",
+      "rule": {
+        "quest": "the-other-flames"
+      }
+    },
+    {
       "id": "quest-barbarian-fishing",
       "name": "Barbarian Fishing",
       "description": "Caught a leaping salmon with your bare hands for Ottar Bare-Hand.",
