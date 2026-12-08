@@ -2,6 +2,19 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-07-the-other-flames",
+      "when": "December 7, 2026",
+      "icon": "🔥",
+      "size": "major",
+      "title": "The story goes on: The Other Flames",
+      "summary": "A new main story quest for level 5. The black flame under the watchtower was one of several, and the cult's manifesto hides where the others burn. Read it with Oracle Seraphina, then put out the flames under a Millhaven farm, in a dead oak past Verdant's walkways, and in the cistern under the Kingdom's south gate, where something in old armour still kneels. Each flame leaves the same letter, sealed with an empty ring. Needs The Shadow's Source, level 5 and 14 Quest Points.",
+      "highlights": [
+        "New main quest: The Other Flames (level 5, 14 Quest Points)",
+        "Three new places to fight through in Millhaven, Verdant and the Kingdom",
+        "The cult has a name to fear: the Hollow Voice"
+      ]
+    },
+    {
       "id": "2026-12-07-effect-icons",
       "when": "December 7, 2026",
       "icon": "✨",

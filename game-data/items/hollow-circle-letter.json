@@ -1,0 +1,18 @@
+{
+  "id": "hollow-circle-letter",
+  "name": "Hollow-Circle Letter",
+  "description": "A letter sealed in black wax, stamped with an empty ring. It promises the faithful \"the quiet\": no more hunger, no more grief, no more song.",
+  "rarity": "uncommon",
+  "value": 0,
+  "weight": 0.1,
+  "stack": 3,
+  "type": "Adventuring Gear",
+  "tags": [
+    "quest_item"
+  ],
+  "notes": [
+    "Quest item: can't be dropped, sold or stored.",
+    "Needed for The Other Flames."
+  ],
+  "image": "/res/img/items/hollow-circle-letter.png"
+}

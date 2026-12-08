@@ -2506,14 +2506,26 @@ func validateEffectFile(filePath string, effectTypes map[string]effectTypeInfo) 
 	}
 
 	// Rule 11-14: Deprecated fields
-	if _, exists := effect["icon"]; exists {
-		issues = append(issues, Issue{
-			Type:     "warning",
-			Category: "effects",
-			File:     filename,
-			Field:    "icon",
-			Message:  "Deprecated field 'icon' found (frontend derives icon from effect ID)",
-		})
+	// "icon" names a shared picture (types.EffectData.Icon): it must exist.
+	if icon, exists := effect["icon"]; exists {
+		name, _ := icon.(string)
+		if name == "" {
+			issues = append(issues, Issue{
+				Type:     "error",
+				Category: "effects",
+				File:     filename,
+				Field:    "icon",
+				Message:  "'icon' must be a non-empty string naming /res/img/systems/effects/<icon>.png",
+			})
+		} else if _, err := os.Stat(filepath.Join("www", "res", "img", "systems", "effects", name+".png")); err != nil {
+			issues = append(issues, Issue{
+				Type:     "error",
+				Category: "effects",
+				File:     filename,
+				Field:    "icon",
+				Message:  fmt.Sprintf("icon %q has no image at www/res/img/systems/effects/%s.png", name, name),
+			})
+		}
 	}
 
 	if _, exists := effect["color"]; exists {

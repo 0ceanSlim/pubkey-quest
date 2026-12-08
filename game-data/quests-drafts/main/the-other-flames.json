@@ -1,0 +1,700 @@
+{
+  "id": "the-other-flames",
+  "name": "The Other Flames",
+  "category": "main",
+  "difficulty": "Experienced",
+  "step_count": 5,
+  "total_qp": 2,
+  "description": "The Eye is starving, but the black flame in the watchtower was one of several. The cult's manifesto hides where the others burn. Find them and put them out.",
+  "start_condition": {
+    "type": "talk",
+    "target": "oracle-seraphina",
+    "location": "goldenhaven",
+    "start_hint": "Speak with Oracle Seraphina in the Temple of the Dawnflame once the Eye is clean, you're level 5 and you've earned 14 Quest Points."
+  },
+  "requirements": [
+    {
+      "type": "level",
+      "min": 5,
+      "description": "Requires level 5."
+    },
+    {
+      "type": "quest_points",
+      "min": 14,
+      "description": "Requires at least 14 Quest Points."
+    }
+  ],
+  "prerequisites": [
+    "the-shadows-source"
+  ],
+  "recommended": {
+    "recommended_stats": [
+      "Level 5+",
+      "Perception 13",
+      "Survival 13",
+      "Thieving or Athletics 14"
+    ],
+    "combat_danger": "High"
+  },
+  "stages": [
+    {
+      "id": "read-the-manifesto",
+      "description": "Seraphina has the manifesto from the watchtower cellar. Read it with her in her sanctum: she thinks it hides where the other flames burn.",
+      "site": "manifesto",
+      "objectives": [
+        {
+          "type": "check",
+          "skill": "perception",
+          "value": 13,
+          "description": "Find what the manifesto hides."
+        },
+        {
+          "type": "explore",
+          "target": "three-flames",
+          "description": "Learn where the other flames burn."
+        }
+      ]
+    },
+    {
+      "id": "the-farm-flame",
+      "description": "The first flame burns under Thornbury Farm on Millhaven's eastern farms, where the family went quiet a month ago. Find the way down and put it out.",
+      "site": "thornbury-farm",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "thornbury-cellar",
+          "description": "Find the way into Thornbury's root cellar."
+        },
+        {
+          "type": "slay",
+          "target": "cultist",
+          "count": 3,
+          "description": "Stop the kneelers."
+        },
+        {
+          "type": "slay",
+          "target": "shadow",
+          "count": 2,
+          "description": "Destroy the shadows anchoring the flame."
+        },
+        {
+          "type": "fetch",
+          "target": "hollow-circle-letter",
+          "count": 1,
+          "description": "Take what they were promised."
+        }
+      ]
+    },
+    {
+      "id": "the-forest-flame",
+      "description": "The second flame burns in the woods past Verdant's Forest Quarter. The kneelers have worn a path off the walkways: follow it.",
+      "site": "hollow-oak",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "hollow-oak",
+          "description": "Follow the kneelers' path to the Hollow Oak."
+        },
+        {
+          "type": "slay",
+          "target": "needle-blight",
+          "count": 4,
+          "description": "Cut down the blights growing from the ash."
+        },
+        {
+          "type": "slay",
+          "target": "corrupted-dryad",
+          "count": 1,
+          "description": "Free the dryad anchoring the flame."
+        },
+        {
+          "type": "fetch",
+          "target": "hollow-circle-letter",
+          "count": 2,
+          "description": "Take the second letter."
+        }
+      ]
+    },
+    {
+      "id": "the-gate-flame",
+      "description": "The last flame burns in the old cistern under the Kingdom's south gate, beneath the feet of everyone who comes and goes. Get down there.",
+      "site": "gate-cistern",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "gate-cistern",
+          "description": "Get down into the cistern."
+        },
+        {
+          "type": "slay",
+          "target": "cult-fanatic",
+          "count": 1,
+          "description": "Stop the fanatic leading this flame."
+        },
+        {
+          "type": "slay",
+          "target": "wight",
+          "count": 1,
+          "description": "Put the kneeling captain to rest."
+        },
+        {
+          "type": "fetch",
+          "target": "hollow-circle-letter",
+          "count": 3,
+          "description": "Take the last letter."
+        }
+      ]
+    },
+    {
+      "id": "return-to-seraphina",
+      "description": "All three flames are out. Take the letters back to Seraphina in the Temple of the Dawnflame.",
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "oracle-seraphina",
+          "description": "Tell Seraphina the flames are out."
+        },
+        {
+          "type": "fetch",
+          "target": "hollow-circle-letter",
+          "count": 3,
+          "consume": true,
+          "description": "Give Seraphina the three letters."
+        }
+      ],
+      "rewards": {
+        "xp": 1500,
+        "gold": 800,
+        "quest_points": 2,
+        "items": [
+          {
+            "id": "holy-water",
+            "quantity": 3
+          }
+        ]
+      }
+    }
+  ],
+  "sites": {
+    "manifesto": {
+      "name": "The Manifesto",
+      "description": "Seraphina's reading table, with the cult's manifesto laid open on it.",
+      "location": "goldenhaven",
+      "district": "center",
+      "building": "dawnflame_temple",
+      "room": "oracle_sanctum",
+      "label": "Read the manifesto with Seraphina",
+      "start_node": "table",
+      "nodes": {
+        "table": {
+          "type": "narrative",
+          "text": "Seraphina has the manifesto from the watchtower spread across her table, pinned flat with candlesticks. Pages of cramped praise for the Black Flame, the same lines over and over. \"I've read it a dozen times,\" she says. \"It's a prayer. But nobody copies out a prayer this carefully unless the copying matters.\"",
+          "next": "look"
+        },
+        "look": {
+          "type": "choice",
+          "text": "The pages smell of smoke and tallow.",
+          "choices": [
+            {
+              "label": "Read it closely",
+              "next": "read"
+            },
+            {
+              "label": "Not now",
+              "next": "leave"
+            }
+          ]
+        },
+        "read": {
+          "type": "check",
+          "text": "You go down the pages line by line, looking for whatever doesn't belong.",
+          "skill": "perception",
+          "dc": 13,
+          "success_text": "Every few lines the same words come round, but not quite the same: \"where the bread is buried\", \"where the old tree kneels\", \"where all the feet go over\". Some of the letters are inked heavier than the rest.",
+          "success_next": "found",
+          "failure_text": "The words blur into one long chant. Black flame, black flame, black flame. Your eyes ache.",
+          "failure_next": "look"
+        },
+        "found": {
+          "type": "narrative",
+          "waypoint": "three-flames",
+          "text": "Seraphina reads the heavy letters out as you point to them, and goes pale. \"It's not a prayer, it's directions. Thornbury, in Millhaven: a farm, the bread buried in its cellar. The Hollow Oak, past Verdant's walkways. And the cistern under the Kingdom's south gate, where all the feet go over.\" She looks up. \"Three more flames. And the Eye was only one mouth.\"",
+          "next": "out"
+        },
+        "out": {
+          "type": "exit",
+          "text": "\"Millhaven first, it's closest to the road. Go carefully.\"",
+          "is_terminal": true
+        },
+        "leave": {
+          "type": "exit",
+          "text": "You leave the manifesto on the table. Seraphina doesn't move it.",
+          "is_terminal": true
+        }
+      }
+    },
+    "thornbury-farm": {
+      "name": "Thornbury Farm",
+      "description": "A farm at the end of a rutted lane, its fields left half-cut.",
+      "location": "millhaven",
+      "district": "east",
+      "label": "Go up the lane to Thornbury Farm",
+      "start_node": "lane",
+      "nodes": {
+        "lane": {
+          "type": "narrative",
+          "text": "Thornbury Farm sits at the end of a rutted lane, its wheat left standing half-cut. The neighbours say the Thornburys went quiet a month ago: they still come to market, but they don't talk, and they don't eat what they buy. The farmhouse is shut. The barn door is open.",
+          "next": "barn"
+        },
+        "barn": {
+          "type": "choice",
+          "text": "The barn smells of old hay and something burnt. The manifesto said the bread was buried.",
+          "choices": [
+            {
+              "label": "Search the barn floor",
+              "next": "search"
+            },
+            {
+              "label": "Pick the lock on the cellar hatch by the farmhouse",
+              "next": "pick"
+            },
+            {
+              "label": "Leave the farm",
+              "next": "leave"
+            }
+          ]
+        },
+        "search": {
+          "type": "check",
+          "text": "You kick through the hay, feeling for boards.",
+          "skill": "perception",
+          "dc": 13,
+          "success_text": "Under a drift of hay, a trapdoor, and cold air coming up through the cracks. Bread loaves are stacked on the steps below, untouched, gone green.",
+          "success_next": "down",
+          "failure_text": "Hay, and more hay. A cat watches you from a beam, unimpressed.",
+          "failure_next": "barn"
+        },
+        "pick": {
+          "type": "check",
+          "text": "The cellar hatch by the farmhouse wall has a new lock on old wood.",
+          "skill": "thieving",
+          "dc": 13,
+          "success_text": "The lock gives. The hatch opens on steps going down, with loaves of bread stacked on them, untouched, gone green.",
+          "success_next": "down",
+          "failure_text": "The pick slips. Somewhere below, the murmuring stops for a moment, then starts again.",
+          "failure_next": "barn"
+        },
+        "down": {
+          "type": "narrative",
+          "waypoint": "thornbury-cellar",
+          "text": "The root cellar runs back under the farmhouse. At the far end a black flame burns on the earth floor, giving no light, and three people in work clothes kneel around it with their eyes shut. The Thornburys' farmhands. Their lips are moving.",
+          "next": "kneelers"
+        },
+        "kneelers": {
+          "type": "monster",
+          "text": "They stand all at once, take up their sickles and come for you without opening their eyes.",
+          "monster_id": "cultist",
+          "count": 3,
+          "arena": [
+            "..=.......=..",
+            ".............",
+            "...#.....#...",
+            "......!......",
+            "...#.....#...",
+            ".............",
+            "..=.......=.."
+          ],
+          "next": "anchor"
+        },
+        "anchor": {
+          "type": "monster",
+          "text": "The flame gutters, and two shapes peel off the cellar wall where the farmhands' shadows were. They have no one left to belong to.",
+          "monster_id": "shadow",
+          "count": 2,
+          "arena": [
+            "..=.......=..",
+            ".............",
+            "...#.....#...",
+            "......!......",
+            "...#.....#...",
+            ".............",
+            "..=.......=.."
+          ],
+          "next": "letter"
+        },
+        "letter": {
+          "type": "loot",
+          "text": "The black flame goes out like a pinched wick. On a shelf of preserves, a letter sealed in black wax, stamped with an empty ring.",
+          "loot_table": {
+            "guaranteed": [
+              {
+                "item": "hollow-circle-letter",
+                "quantity": 1
+              }
+            ]
+          },
+          "next": "read"
+        },
+        "read": {
+          "type": "exit",
+          "text": "You break the seal. \"You have heard the song all your life. Soon you will hear the quiet: no more hunger, no more grief, no more song. Feed the flame and wait.\" No name. Only the empty ring.",
+          "is_terminal": true
+        },
+        "leave": {
+          "type": "exit",
+          "text": "You walk back down the lane. Behind you, the cat goes on watching the barn floor.",
+          "is_terminal": true
+        }
+      }
+    },
+    "hollow-oak": {
+      "name": "The Hollow Oak",
+      "description": "A path worn off Verdant's walkways, into the deep wood.",
+      "location": "verdant",
+      "district": "north",
+      "label": "Follow the worn path off the walkways",
+      "start_node": "path",
+      "nodes": {
+        "path": {
+          "type": "narrative",
+          "text": "Past the last of the tree-houses, someone has worn a path off the walkways and down into the deep wood. Elves don't wear paths. They walk light and go round. These were people walking with their eyes shut.",
+          "next": "track"
+        },
+        "track": {
+          "type": "choice",
+          "text": "The path splits and splits again among the roots.",
+          "choices": [
+            {
+              "label": "Follow the trail",
+              "next": "follow"
+            },
+            {
+              "label": "Go back to the walkways",
+              "next": "leave"
+            }
+          ]
+        },
+        "follow": {
+          "type": "check",
+          "text": "You read the ground: broken ferns, bark scuffed at knee height where someone kept stumbling.",
+          "skill": "survival",
+          "dc": 13,
+          "success_text": "The trail runs straight, through bramble and over a stream, as if nobody walking it could see either. It ends at a clearing.",
+          "success_next": "oak",
+          "failure_text": "The trail splits into a dozen deer paths and you lose it among the roots.",
+          "failure_next": "track"
+        },
+        "oak": {
+          "type": "narrative",
+          "waypoint": "hollow-oak",
+          "text": "In the clearing stands an oak older than Verdant, dead from the inside out. Its trunk has split, and in the hollow a black flame burns. Ash drifts out of it, and where the ash has settled, pale thorny things are growing.",
+          "next": "keepers"
+        },
+        "keepers": {
+          "type": "monster",
+          "text": "The thorny things pull their roots out of the ash and come for you on all fours.",
+          "monster_id": "needle-blight",
+          "count": 4,
+          "arena": [
+            ",,,,,,,,,,,,,",
+            ",,#,,,,,,,#,,",
+            ",,,,,,,,,,,,,",
+            ",,,,,,^,,,,,,",
+            ",,,,,,,,,,,,,",
+            ",,#,,,,,,,#,,",
+            ",,,,,,,,,,,,,"
+          ],
+          "next": "dryad"
+        },
+        "dryad": {
+          "type": "monster",
+          "text": "The oak creaks. Its dryad steps out of the bark, grey as the ash, with the flame's cold in her eyes. She was the tree's. Now she's the flame's.",
+          "monster_id": "corrupted-dryad",
+          "count": 1,
+          "arena": [
+            ",,,,,,,,,,,,,",
+            ",,#,,,,,,,#,,",
+            ",,,,,,,,,,,,,",
+            ",,,,,,^,,,,,,",
+            ",,,,,,,,,,,,,",
+            ",,#,,,,,,,#,,",
+            ",,,,,,,,,,,,,"
+          ],
+          "next": "letter"
+        },
+        "letter": {
+          "type": "loot",
+          "text": "As the dryad falls, the black flame goes out. Wedged in the bark where the kneelers prayed, a letter sealed in black wax: the same empty ring.",
+          "loot_table": {
+            "guaranteed": [
+              {
+                "item": "hollow-circle-letter",
+                "quantity": 1
+              }
+            ]
+          },
+          "next": "read"
+        },
+        "read": {
+          "type": "exit",
+          "text": "The same words as at Thornbury, in the same hand: \"Soon you will hear the quiet.\" Above you, for the first time since you came into the clearing, a bird sings.",
+          "is_terminal": true
+        },
+        "leave": {
+          "type": "exit",
+          "text": "You climb back up to the walkways.",
+          "is_terminal": true
+        }
+      }
+    },
+    "gate-cistern": {
+      "name": "The Gate Cistern",
+      "description": "The old cistern under the Kingdom's south gate, sealed when the new aqueduct came.",
+      "location": "kingdom",
+      "district": "south",
+      "label": "Look for the old cistern under the gate",
+      "start_node": "gate",
+      "nodes": {
+        "gate": {
+          "type": "narrative",
+          "text": "Carts, travellers and guards pour through the south gate all day. Under it, the old cistern was sealed when the aqueduct came, and nobody has thought about it since. There are two ways down: an iron grate in the gutter beside the gatehouse, and the old well shaft in the guards' yard.",
+          "next": "way-down"
+        },
+        "way-down": {
+          "type": "choice",
+          "text": "Guards come and go around you.",
+          "choices": [
+            {
+              "label": "Slip the grate while the guards change",
+              "next": "grate"
+            },
+            {
+              "label": "Climb down the old well shaft",
+              "next": "shaft"
+            },
+            {
+              "label": "Leave it for now",
+              "next": "leave"
+            }
+          ]
+        },
+        "grate": {
+          "type": "check",
+          "text": "You crouch by the grate as if fixing a bootlace and work the old pins loose.",
+          "skill": "thieving",
+          "dc": 14,
+          "success_text": "The last pin slides out, and you're through and down before the new watch takes the gate.",
+          "success_next": "down",
+          "failure_text": "A guard looks your way. You stand up, stamp your boot and walk on.",
+          "failure_next": "way-down"
+        },
+        "shaft": {
+          "type": "check",
+          "text": "The well shaft drops thirty feet. The old rungs are mostly rust.",
+          "skill": "athletics",
+          "dc": 14,
+          "success_text": "You brace back and feet against the stone and work your way down to the water.",
+          "success_next": "down",
+          "failure_text": "A rung snaps under your hand.",
+          "failure_next": "fall"
+        },
+        "fall": {
+          "type": "damage",
+          "text": "You drop the last ten feet onto stone.",
+          "damage": {
+            "type": "bludgeoning",
+            "amount": 4
+          },
+          "next": "way-down"
+        },
+        "down": {
+          "type": "narrative",
+          "waypoint": "gate-cistern",
+          "text": "The cistern is a long vault of wet brick, knee-deep in black water. Overhead you can hear the carts rumbling through the gate. At the far end, on a dry ledge, a black flame burns, and a figure in armour kneels in front of it: rusted mail, the Kingdom's old gate-captain's tabard, and no face left under the helm.",
+          "next": "fanatic"
+        },
+        "fanatic": {
+          "type": "monster",
+          "text": "A woman in black steps out from behind a pillar with two kneelers at her back. \"You're the one who put out the watchtower,\" she says. \"He said you'd come. He said it wouldn't matter.\"",
+          "monster_id": "cultist",
+          "count": 2,
+          "arena": [
+            "~~.........~~",
+            "~...=...=...~",
+            "~...........~",
+            "~.....^.....~",
+            "~...........~",
+            "~...=...=...~",
+            "~~.........~~"
+          ],
+          "next": "fanatic-leader"
+        },
+        "fanatic-leader": {
+          "type": "monster",
+          "text": "Her kneelers down, she draws a black-bladed knife and starts to pray, and the dark comes up around her.",
+          "monster_id": "cult-fanatic",
+          "count": 1,
+          "arena": [
+            "~~.........~~",
+            "~...=...=...~",
+            "~...........~",
+            "~.....^.....~",
+            "~...........~",
+            "~...=...=...~",
+            "~~.........~~"
+          ],
+          "next": "captain"
+        },
+        "captain": {
+          "type": "monster",
+          "text": "Behind you, armour grinds. The gate-captain rises from his knees and draws a sword nobody has carried in eighty years. Whatever he's been kneeling to, he's kept it fed.",
+          "monster_id": "wight",
+          "count": 1,
+          "arena": [
+            "~~.........~~",
+            "~...=...=...~",
+            "~...........~",
+            "~.....^.....~",
+            "~...........~",
+            "~...=...=...~",
+            "~~.........~~"
+          ],
+          "next": "letter"
+        },
+        "letter": {
+          "type": "loot",
+          "text": "The captain falls into the water and doesn't get up. The black flame goes out. On the ledge where he knelt, a letter sealed in black wax with the empty ring, and this one is longer.",
+          "loot_table": {
+            "guaranteed": [
+              {
+                "item": "hollow-circle-letter",
+                "quantity": 1
+              }
+            ]
+          },
+          "next": "read"
+        },
+        "read": {
+          "type": "exit",
+          "text": "The same promise of the quiet, and under it one more line: \"The Hollow Voice will speak at court before the year turns.\" Overhead, the carts go on rumbling through the gate.",
+          "is_terminal": true
+        },
+        "leave": {
+          "type": "exit",
+          "text": "You step back into the crowd at the gate.",
+          "is_terminal": true
+        }
+      }
+    }
+  },
+  "dialogue": {
+    "offer": {
+      "option": "You said the flame was one of several.",
+      "start": "offer",
+      "nodes": {
+        "offer": {
+          "text": "I did, and I've been reading their manifesto every night since you brought it to me. The Eye is starving, I'm sure of that. But a starving thing still has mouths, and I think the watchtower was only one of them. The manifesto knows where the others are. I can't make it tell me.",
+          "options": [
+            "mouths",
+            "accept",
+            "decline"
+          ]
+        },
+        "mouths": {
+          "label": "Mouths?",
+          "text": "Every flame they lit fed the Eye. Put the Eye out, and the flames are still burning, feeding something. I'd like to know what. I'd like more to put them out before we find out the hard way.",
+          "options": [
+            "accept",
+            "decline"
+          ]
+        },
+        "accept": {
+          "label": "Let's read it together.",
+          "text": "Then sit. Bring a candle closer. Fresh eyes might see what mine have stopped seeing.",
+          "action": "accept"
+        },
+        "decline": {
+          "label": "Not yet.",
+          "text": "Soon, then. They won't put themselves out."
+        }
+      }
+    },
+    "active": {
+      "option": "About the other flames...",
+      "start": "status",
+      "nodes": {
+        "status": {
+          "text": "Are they out?",
+          "options": [
+            "s-read",
+            "s-farm",
+            "s-oak",
+            "s-gate",
+            "s-bye"
+          ]
+        },
+        "s-read": {
+          "label": "We haven't read the manifesto yet.",
+          "text": "It's on my table in the sanctum. Look for whatever doesn't belong: the words that come round again, but not quite the same.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "the-other-flames",
+              "min": 0,
+              "max": 0
+            }
+          ]
+        },
+        "s-farm": {
+          "label": "I'm going to Thornbury Farm.",
+          "text": "Millhaven's eastern farms. If the family won't talk to you, don't make them. Find where the bread is buried.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "the-other-flames",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "s-oak": {
+          "label": "Next is the Hollow Oak.",
+          "text": "Past Verdant's walkways, where the tree kneels. The elves won't have gone near it. Something that old dying from the inside frightens them more than they'll say.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "the-other-flames",
+              "min": 2,
+              "max": 2
+            }
+          ]
+        },
+        "s-gate": {
+          "label": "One left, under the Kingdom's gate.",
+          "text": "Where all the feet go over. Under the busiest gate in the land, and nobody noticed. That one worries me most.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "the-other-flames",
+              "min": 3,
+              "max": 3
+            }
+          ]
+        },
+        "s-bye": {
+          "label": "I'll see it done.",
+          "text": "The Dawnflame go with you."
+        }
+      }
+    },
+    "completed": {
+      "option": "What did the letters mean?",
+      "start": "after",
+      "nodes": {
+        "after": {
+          "text": "\"The quiet.\" No hunger, no grief, no song. They aren't promising people the dark; they're promising them rest, and the price is the song. And the empty ring: I've seen it before, struck through on an old seal, but I can't think where. I've written to Corvin Ashgrove at the mage tower. He knows more about the song than anyone living. When he has an answer, he'll send for you. Until then, keep the holy water close."
+        }
+      }
+    }
+  }
+}

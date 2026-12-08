@@ -804,7 +804,8 @@ func cleanupEffectFile(filePath string, dryRun bool) ([]Change, bool) {
 	}
 
 	// STEP 2: Remove deprecated fields
-	deprecatedFields := []string{"icon", "color", "silent"}
+	// "icon" is live again: it names a shared family icon (types.EffectData.Icon).
+	deprecatedFields := []string{"color", "silent"}
 	for _, field := range deprecatedFields {
 		if _, exists := effect[field]; exists {
 			delete(effect, field)
