@@ -150,7 +150,7 @@ func DeductGold(state *types.SaveFile, amount int) bool {
 }
 
 // PlayerHasItem checks if player has an item in inventory, or carries
-// something that "provides" it (a climber's kit has its own rope).
+// something that counts as it (a climber's kit has its own rope).
 func PlayerHasItem(state *types.SaveFile, itemID string) bool {
 	for _, slots := range CarriedSlotArrays(state) {
 		for _, raw := range slots {
@@ -161,25 +161,27 @@ func PlayerHasItem(state *types.SaveFile, itemID string) bool {
 			}
 		}
 	}
-	return carriedProvides(state, itemID)
+	return carriedCountsAs(state, itemID)
 }
 
-// carriedProvides reports whether a carried item lists itemID in its
-// "provides": the kit's rope counts wherever a rope is asked for (and isn't
-// used up, since nothing consumes an item requirement).
-func carriedProvides(state *types.SaveFile, itemID string) bool {
+// carriedCountsAs reports whether a carried item lists itemID in its
+// "counts_as": the kit's rope counts wherever a rope is asked for (and isn't
+// used up, since nothing consumes an item requirement). Not "provides": that
+// is a spellcasting focus's unlimited component, and a focus doesn't count as
+// holy water for a quest.
+func carriedCountsAs(state *types.SaveFile, itemID string) bool {
 	for _, id := range CarriedItemIDs(state) {
 		item, err := db.GetItemByID(id)
-		if err != nil || item == nil || !strings.Contains(item.Properties, "provides") {
+		if err != nil || item == nil || !strings.Contains(item.Properties, "counts_as") {
 			continue
 		}
 		var props struct {
-			Provides []string `json:"provides"`
+			CountsAs []string `json:"counts_as"`
 		}
 		if json.Unmarshal([]byte(item.Properties), &props) != nil {
 			continue
 		}
-		for _, p := range props.Provides {
+		for _, p := range props.CountsAs {
 			if p == itemID {
 				return true
 			}

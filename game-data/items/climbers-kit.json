@@ -30,7 +30,7 @@
       1
     ]
   ],
-  "provides": [
+  "counts_as": [
     "rope"
   ],
   "skill_bonus": {
