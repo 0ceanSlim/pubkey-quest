@@ -29,6 +29,40 @@ const CATEGORY_FALLBACKS = {
     system: 'modifier'
 };
 
+/**
+ * stackEffects lists each effect once. Some effects come as one entry per
+ * modifier (same id, different effect_index): those collapse. The same effect
+ * worn on two pieces (two quartz rings) is two instances that both count, so it
+ * shows once as "×2" with its numbers doubled.
+ * @param {Array} effects
+ * @returns {Array} one entry per effect_id, with `stacks` set when > 1
+ */
+export function stackEffects(effects) {
+    const out = [];
+    const byId = new Map();
+    for (const e of effects || []) {
+        const first = byId.get(e.effect_id);
+        if (!first) {
+            const copy = { ...e };
+            byId.set(e.effect_id, copy);
+            out.push(copy);
+        } else if ((first.effect_index ?? 0) === (e.effect_index ?? 0)) {
+            first.stacks = (first.stacks || 1) + 1;
+        }
+    }
+    for (const e of out) {
+        const n = e.stacks || 1;
+        if (n < 2) continue;
+        e.name = `${e.name || e.effect_id} ×${n}`;
+        if (e.stat_modifiers) {
+            e.stat_modifiers = Object.fromEntries(Object.entries(e.stat_modifiers).map(([k, v]) => [k, v * n]));
+        }
+        // "+2 Perception" → "+4 Perception": signed numbers are the bonus.
+        if (e.description) e.description = e.description.replace(/([+-])(\d+)/g, (_, sign, d) => `${sign}${Number(d) * n}`);
+    }
+    return out;
+}
+
 // effectIconName is the picture an effect draws under /res/img/systems/effects/:
 // its data's shared `icon` ("fam-perception"), one per gem for an enchanted
 // jewel's effect (jewel-ruby-large → jewel-ruby), a fight buff's slugged name
@@ -163,15 +197,8 @@ class EffectsDisplay {
             !HIDDEN_EFFECTS.includes(effect.effect_id)
         );
 
-        // Deduplicate by effect_id (effects with multiple stat modifiers create multiple entries)
-        const uniqueEffects = [];
-        const seenIds = new Set();
-        for (const effect of visibleEffects) {
-            if (!seenIds.has(effect.effect_id)) {
-                seenIds.add(effect.effect_id);
-                uniqueEffects.push(effect);
-            }
-        }
+        // One per effect; the same one worn twice shows "×2" (stackEffects).
+        const uniqueEffects = stackEffects(visibleEffects);
 
         // Get current displayed effect IDs
         const existingIcons = this.container.querySelectorAll('.effect-icon-wrapper');
@@ -182,7 +209,10 @@ class EffectsDisplay {
         const newIds = new Set(uniqueEffects.map(e => e.effect_id));
 
         // Check if we need a full re-render (effects added or removed)
-        const needsFullRender = displayedIds.size !== newIds.size ||
+        const stackKey = uniqueEffects.map(e => `${e.effect_id}:${e.stacks || 1}`).join('|');
+        const stacksChanged = this.container.dataset.stacks !== stackKey;
+        this.container.dataset.stacks = stackKey;
+        const needsFullRender = stacksChanged || displayedIds.size !== newIds.size ||
             [...displayedIds].some(id => !newIds.has(id)) ||
             [...newIds].some(id => !displayedIds.has(id));
 
@@ -228,7 +258,7 @@ class EffectsDisplay {
 
         let progress = 0;
         if (durationRemaining > 0 && totalDuration > 0) {
-            progress = durationRemaining / totalDuration;
+            progress = 1 - durationRemaining / totalDuration; // fills as time runs out
         } else if (tickInterval > 0 && tickAccumulator > 0) {
             progress = tickAccumulator / tickInterval;
         }
@@ -288,8 +318,9 @@ class EffectsDisplay {
         let showRadial = false;
 
         if (durationRemaining > 0 && totalDuration > 0) {
-            // Duration-based effect (shows time remaining as countdown)
-            progress = durationRemaining / totalDuration;
+            // Duration-based effect: the ring fills as it runs out, the same
+            // way a tick ring fills toward its next tick (all one direction).
+            progress = 1 - durationRemaining / totalDuration;
             showRadial = true;
         } else if (tickInterval > 0 && tickAccumulator > 0) {
             // Tick-based effect (shows progress toward next tick)

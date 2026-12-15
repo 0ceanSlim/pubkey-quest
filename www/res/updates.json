@@ -2,6 +2,21 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-15-bug-reports-3",
+      "when": "December 15, 2026",
+      "icon": "🛠️",
+      "size": "major",
+      "title": "Bug reports, round three",
+      "summary": "A big batch of your reports is fixed. A quest's skill check now counts only at the place the quest sends you (a check made somewhere else on the way no longer finishes it). Loot that won't fit drops at your feet instead of vanishing, and eating in a fight clears Hungry at once. Waiting on the road redraws the town you walk into, the clock stops while the save window is open, and leaving a building closes its shop. In the vault, clicking the undamaged stack takes from it, the list keeps its place when you withdraw, and items show their rarity colour. The Climber's Kit carries its own rope, so it counts as one (and weighs a little more). New in Settings: a fight speed, to play fights out twice or three times as fast.",
+      "highlights": [
+        "Quest checks count only where the quest sends you",
+        "Overflow loot drops at your feet",
+        "Settings: fight speed (Normal, Fast, Faster)",
+        "The scene darkens at night outdoors",
+        "Two identical rings show as one effect, marked ×2"
+      ]
+    },
+    {
       "id": "2026-12-07-the-other-flames",
       "when": "December 7, 2026",
       "icon": "🔥",

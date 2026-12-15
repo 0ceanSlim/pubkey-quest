@@ -53,6 +53,7 @@ type StepResult struct {
 	// keeping resolution pure. Empty/false on every other node type.
 	CheckSkill   string `json:"-"`
 	CheckSuccess bool   `json:"-"`
+	CheckDC      int    `json:"-"`
 	// Check is the roll an active check node made (nil on every other node),
 	// for the caller's retry limit.
 	Check *skillcheck.Result `json:"-"`
@@ -220,6 +221,7 @@ func Resolve(node types.POIStep, nodeID string, save *types.SaveFile, deps Deps)
 		r := skillcheck.Resolve(checkValue(deps.Ctx, node.Skill), node.DC, deps.Rng)
 		res.CheckSkill = node.Skill
 		res.CheckSuccess = r.Success
+		res.CheckDC = node.DC
 		if node.Type == types.POIStepCheck {
 			// An active check shows its dice; a passive one stays out of sight.
 			res.Check = &r

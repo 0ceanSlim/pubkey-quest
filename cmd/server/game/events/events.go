@@ -41,6 +41,11 @@ type Event struct {
 	Kind   Kind
 	Target string
 	Count  int
+	// Where and DC describe a SkillCheckPassed: the walk it happened in (a POI
+	// id, or "quest:<quest>:<site>" for a quest site) and the check's DC, so a
+	// quest "check" objective only counts the check it was written for.
+	Where string
+	DC    int
 }
 
 // Consumer reacts to a recorded event. Consumers run in registration order and
@@ -74,6 +79,16 @@ func (r *Recorder) Record(save *types.SaveFile, kind Kind, target string, count 
 	}
 }
 
+// RecordEvent delivers a fully built event (one carrying Where/DC).
+func (r *Recorder) RecordEvent(save *types.SaveFile, ev Event) {
+	if ev.Count <= 0 {
+		ev.Count = 1
+	}
+	for _, c := range r.consumers {
+		c(save, ev)
+	}
+}
+
 // defaultRecorder is the process-wide recorder the server's spread-out call
 // sites (combat, inventory, travel, dialogue) record against without threading
 // a Recorder through every handler. Consumers subscribe once at startup.
@@ -86,6 +101,11 @@ func Subscribe(c Consumer) { defaultRecorder.Subscribe(c) }
 // point: events.Record(save, events.MonsterKilled, monsterID, 1).
 func Record(save *types.SaveFile, kind Kind, target string, count int) {
 	defaultRecorder.Record(save, kind, target, count)
+}
+
+// RecordCheck records a passed skill check made in walk `where` at `dc`.
+func RecordCheck(save *types.SaveFile, skill, where string, dc int) {
+	defaultRecorder.RecordEvent(save, Event{Kind: SkillCheckPassed, Target: skill, Count: 1, Where: where, DC: dc})
 }
 
 // Reset clears the default recorder's consumers. Intended for tests that want a

@@ -146,6 +146,21 @@ func TakeAt(state *types.SaveFile, idx int, itemID string) (e types.VaultEntry, 
 	return types.VaultEntry{}, 0, false
 }
 
+// EntryAt is the entry shown at position idx (Contents order), unchanged.
+func EntryAt(state *types.SaveFile, idx int) (types.VaultEntry, bool) {
+	n := 0
+	for _, v := range state.Vault {
+		if v.ItemID == "" || v.Quantity <= 0 {
+			continue
+		}
+		if n == idx {
+			return v, true
+		}
+		n++
+	}
+	return types.VaultEntry{}, false
+}
+
 // PutBackAt returns an entry taken with TakeAt to where it was.
 func PutBackAt(state *types.SaveFile, e types.VaultEntry, at int) {
 	if at < 0 || at > len(state.Vault) {

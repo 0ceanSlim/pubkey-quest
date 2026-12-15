@@ -8,6 +8,7 @@
  */
 
 import { logger } from '../lib/logger.js';
+import { applyRarityIndicator } from './rarity.js';
 import { gameAPI } from '../lib/api.js';
 import { API_BASE_URL } from '../config/constants.js';
 import { getGameStateSync, refreshGameState } from '../state/gameState.js';
@@ -1090,8 +1091,16 @@ export async function enterBuilding(buildingId) {
  */
 export async function exitBuilding() {
     logger.debug('Exiting building');
-    // The vault is the keeper's, inside: it doesn't come out with you.
+    // The vault is the keeper's, inside: it doesn't come out with you. Nor do
+    // the shop counter or a craftsman's bench.
     if (window.vaultOpen) closeVaultUI();
+    try {
+        const shop = await import('../systems/shopSystem.js');
+        if (shop.isShopOpen()) await shop.closeShop(); // puts staged sales back
+    } catch (e) { logger.warn('closing the shop on exit:', e); }
+    for (const id of ['jeweller-bench', 'enchanter-table', 'smith-repair', 'scroll-scribe-overlay']) {
+        document.getElementById(id)?.remove();
+    }
 
     try {
         const result = await gameAPI.sendAction('exit_building', {});
@@ -1736,7 +1745,9 @@ export function showVaultUI(vaultData) {
         sceneContainer.appendChild(vaultOverlay);
     }
 
-    // Clear previous content
+    // Clear previous content, keeping where the player had scrolled to: a
+    // withdraw redraws the vault, and it shouldn't jump back to the top.
+    const keptScroll = document.getElementById('vault-entries-grid')?.scrollTop || 0;
     vaultOverlay.innerHTML = '';
 
     // Create vault container
@@ -1788,6 +1799,7 @@ export function showVaultUI(vaultData) {
     }
 
     vaultContainer.appendChild(entriesGrid);
+    if (keptScroll) requestAnimationFrame(() => { entriesGrid.scrollTop = keptScroll; });
 
     // Quantity bar (what a left-click moves) + deposit inventory, OSRS-style.
     vaultContainer.appendChild(createQuantityBar(() => depositInventoryToVault()));
@@ -1875,6 +1887,7 @@ export function createVaultEntry(entry, index) {
     attachLightBar(cell, entry.item_id, st);
     attachWearBar(cell, entry.item_id, st);
     attachChargeBar(cell, entry.item_id, st);
+    applyRarityIndicator(cell, entry.item_id); // same rarity border as the pack
 
     return cell;
 }

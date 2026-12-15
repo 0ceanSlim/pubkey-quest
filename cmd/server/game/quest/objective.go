@@ -51,7 +51,7 @@ func advanceObjectives(save *types.SaveFile, ev events.Event, lookup QuestLookup
 				if ev.Kind != events.TurnedIn || ev.Target != quest.ID {
 					continue
 				}
-			} else if !objectiveMatches(obj, ev) {
+			} else if !objectiveMatches(obj, ev) || !checkCounts(obj, ev, quest.ID, stage.Site) {
 				continue
 			}
 			need := objectiveTarget(obj)
@@ -265,6 +265,21 @@ func objectiveMatches(obj types.QuestObjective, ev events.Event) bool {
 		return ev.Kind == events.FishCaught && FishMatches != nil && FishMatches(obj.Target, obj.MinSize, ev.Target)
 	}
 	return false
+}
+
+// checkCounts narrows a "check" objective to the check it was written for.
+// A step tied to a quest site only counts checks made at that site (any DC,
+// so a race's easier way in still works); any other step needs a check at
+// least as hard as its value. Without this, an easy Resolve check anywhere
+// would fill in the Deepstone's Resolve 18 before the player reached it.
+func checkCounts(obj types.QuestObjective, ev events.Event, questID, site string) bool {
+	if obj.Type != types.ObjectiveCheck {
+		return true
+	}
+	if site != "" {
+		return ev.Where == "quest:"+questID+":"+site
+	}
+	return ev.DC >= obj.Value
 }
 
 // FishMatches reports whether a landed fish (its item id) meets a catch

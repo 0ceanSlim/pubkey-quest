@@ -1,10 +1,10 @@
 {
   "id": "climbers-kit",
   "name": "Climber's kit",
-  "description": "A collection of pitons, boot tips, gloves, and other gear needed for climbing.",
+  "description": "A collection of pitons, boot tips, gloves, a hammer and a coil of rope: everything needed for climbing.",
   "rarity": "common",
   "value": 2500,
-  "weight": 12,
+  "weight": 16,
   "stack": 1,
   "type": "Adventuring Gear",
   "tags": [
@@ -12,7 +12,8 @@
   ],
   "notes": [
     "+2 Athletics while carried: climbing, scrambling, holding on.",
-    "Tool bonuses to the same skill don't stack; the best one counts."
+    "Tool bonuses to the same skill don't stack; the best one counts.",
+    "Has its own rope: counts as a rope wherever one is needed."
   ],
   "image": "/res/img/items/climbers-kit.png",
   "contents": [
@@ -28,6 +29,9 @@
       "hammer",
       1
     ]
+  ],
+  "provides": [
+    "rope"
   ],
   "skill_bonus": {
     "athletics": 2

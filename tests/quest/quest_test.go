@@ -311,3 +311,47 @@ func TestStageOf(t *testing.T) {
 		t.Error("completed quest")
 	}
 }
+
+// A check objective counts only the check it was written for: on a stage with
+// a site, a check made at that site (any DC, so a race's easier way works);
+// otherwise any check at least as hard. The Deepstone's Resolve 18 was being
+// filled in by the flooded mine's Resolve 13 on the way down.
+func TestCheckObjectiveNeedsItsSiteOrDC(t *testing.T) {
+	qs := map[string]*types.QuestData{
+		"deep": {ID: "deep", Name: "Deep", Category: types.QuestSide, Stages: []types.QuestStage{{
+			ID: "wake", Site: "adit",
+			Objectives: []types.QuestObjective{{Type: types.ObjectiveCheck, Skill: "resolve", Value: 18}},
+		}}},
+		"open": {ID: "open", Name: "Open", Category: types.QuestSide, Stages: []types.QuestStage{{
+			ID: "look",
+			Objectives: []types.QuestObjective{{Type: types.ObjectiveCheck, Skill: "perception", Value: 14}},
+		}}},
+	}
+	save := newSave()
+	_ = quest.Accept(*qs["deep"], save, fakeCtx{})
+	_ = quest.Accept(*qs["open"], save, fakeCtx{})
+	var r events.Recorder
+	r.Subscribe(quest.Consumer(lookupFrom(qs), nil))
+	check := func(skill, where string, dc int) {
+		r.RecordEvent(save, events.Event{Kind: events.SkillCheckPassed, Target: skill, Where: where, DC: dc})
+	}
+
+	check("resolve", "flooded-mine", 13)
+	check("resolve", "flooded-mine", 20) // even a hard one, somewhere else
+	if quest.IsCompleted(save, "deep") {
+		t.Fatal("a check outside the stage's site completed it")
+	}
+	check("resolve", "quest:deep:adit", 12) // a race's easier way in, at the site
+	if !quest.IsCompleted(save, "deep") {
+		t.Fatal("a check at the stage's site didn't count")
+	}
+
+	check("perception", "abandoned-watchtower", 12)
+	if quest.IsCompleted(save, "open") {
+		t.Fatal("an easier check completed a site-less check objective")
+	}
+	check("perception", "abandoned-watchtower", 14)
+	if !quest.IsCompleted(save, "open") {
+		t.Fatal("a check at the objective's value didn't count")
+	}
+}

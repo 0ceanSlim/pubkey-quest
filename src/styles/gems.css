@@ -9,10 +9,12 @@
  * Works wherever an item sprite is an <img>, with no per-view code.
  */
 
-img[src*="/items/gem-"][src*="-tiny-"]   { transform: scale(0.55); }
-img[src*="/items/gem-"][src*="-small-"]  { transform: scale(0.7); }
-img[src*="/items/gem-"][src*="-medium-"] { transform: scale(0.85); }
-img[src*="/items/gem-"][src*="-huge-"]   { transform: scale(1.1); }
+/* Every size a step apart, so a large and a huge gem don't look alike. */
+img[src*="/items/gem-"][src*="-tiny-"]   { transform: scale(0.4); }
+img[src*="/items/gem-"][src*="-small-"]  { transform: scale(0.55); }
+img[src*="/items/gem-"][src*="-medium-"] { transform: scale(0.7); }
+img[src*="/items/gem-"][src*="-large-"]  { transform: scale(0.85); }
+img[src*="/items/gem-"][src*="-huge-"]   { transform: scale(1); }
 
 :is(img[src*="/items/gem-"], img[src*="/items/ring-"], img[src*="/items/necklace-"])[src$="-flawed.png"] {
     filter: saturate(0.6) brightness(0.9);

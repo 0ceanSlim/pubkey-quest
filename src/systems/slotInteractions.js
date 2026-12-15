@@ -28,7 +28,7 @@ import { conditionText } from '../ui/conditionBar.js';
 import { updateCharacterDisplay } from '../ui/characterDisplay.js';
 import { showMessage, showActionText } from '../ui/messaging.js';
 import { showVaultUI } from '../ui/locationDisplay.js';
-import { openContainer, getOpenContainer, addToOpenContainer, removeFromContainer } from './containers.js';
+import { openContainer, getOpenContainer, addToOpenContainer, removeFromContainer, closeContainer } from './containers.js';
 import { isShopOpen, getCurrentTab, addItemToSell } from './shopSystem.js';
 import { deltaApplier } from './deltaApplier.js';
 import { leftClickAmount, showVaultMenu } from '../ui/vaultControls.js';
@@ -242,6 +242,11 @@ function destroyGhost(ghost) {
 
 // --- routing -------------------------------------------------------------
 
+/** A pouch, quiver or other container (it opens; it can't go inside another). */
+function isContainerItem(itemId) {
+    return !!getItemById(itemId)?.tags?.includes('container');
+}
+
 /** Default action on a tap/click, honoring vault-open and shop-sell modes. */
 async function routeClick(src) {
     if (!src.itemId) return;
@@ -253,8 +258,19 @@ async function routeClick(src) {
         return;
     }
 
-    // A container modal is open: clicking an inventory item adds it in.
-    if (getOpenContainer() && (src.surface === 'general' || src.surface === 'inventory')) {
+    // A container modal is open: clicking an inventory item adds it in. A
+    // container can't go inside another, so clicking one switches to it (or
+    // closes it, if it's the one already open).
+    const open = getOpenContainer();
+    if (open && (src.surface === 'general' || src.surface === 'inventory')) {
+        if (isContainerItem(src.itemId)) {
+            if (open.itemId === src.itemId && String(open.fromSlot) === String(src.index) && open.fromSlotType === src.surface) {
+                await closeContainer();
+            } else {
+                await openContainer(src.itemId, src.index, src.surface);
+            }
+            return;
+        }
         await addToOpenContainer(src.itemId, src.index, src.surface);
         return;
     }
@@ -493,7 +509,9 @@ function onHoverMove(e) {
     // The same precedence a click follows (routeClick): an open pouch, the vault,
     // the shop.
     const packSlot = desc.surface === 'general' || desc.surface === 'inventory';
-    if (getOpenContainer() && packSlot) {
+    if (getOpenContainer() && packSlot && isContainerItem(desc.itemId)) {
+        label = 'Open';
+    } else if (getOpenContainer() && packSlot) {
         label = 'Store';
         color = '#facc15';
     } else if (vaultOpen && desc.surface === 'equipment') {

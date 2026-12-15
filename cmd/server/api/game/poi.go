@@ -179,7 +179,7 @@ func stepPOI(sess *session.GameSession, nodeID string, data map[string]any) (poi
 	// A passing check feeds the event recorder so quest "check" objectives tick,
 	// and reaching a named spot counts for "explore" objectives.
 	if res.CheckSkill != "" && res.CheckSuccess {
-		events.Record(state, events.SkillCheckPassed, res.CheckSkill, 1)
+		events.RecordCheck(state, res.CheckSkill, sess.ActivePOI.POIID, res.CheckDC)
 	}
 	// A paid shortcut (the ferryman) carries a traveller further along the
 	// road; arrival itself happens on the next travel tick.

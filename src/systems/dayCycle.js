@@ -109,9 +109,45 @@ function crossed(fromAbs, toAbs, edge) {
     return false;
 }
 
+// ─── Night on the scene picture ──────────────────────────────────────────────
+// Outdoors, the scene image darkens through the hour before nightfall, stays
+// dark all night and lightens through the hour after dawn. Indoors it doesn't
+// (a lit room). Later scenes may get real night art; this is the stand-in.
+
+const DUSK_MINUTES = 60;
+const NIGHT_BRIGHTNESS = 0.5;
+
+/** How dark the sky is at minute-of-day m: 0 (day) … 1 (night). */
+function darkness(m) {
+    const { night_start: ns, night_end: ne } = clock;
+    const since = (a, b) => ((b - a) % 1440 + 1440) % 1440; // minutes from a to b
+    const night = ns > ne ? (m >= ns || m < ne) : (m >= ns && m < ne);
+    if (night) return 1;
+    const toDusk = since(m, ns);
+    if (toDusk < DUSK_MINUTES) return 1 - toDusk / DUSK_MINUTES;
+    const afterDawn = since(ne, m);
+    if (afterDawn < DUSK_MINUTES) return 1 - afterDawn / DUSK_MINUTES;
+    return 0;
+}
+
+function dimScene(timeOfDay) {
+    const img = document.getElementById('scene-image');
+    if (!img) return;
+    const indoors = !!window.getGameStateSync?.()?.location?.building;
+    const d = indoors ? 0 : darkness(Math.floor(timeOfDay) % 1440);
+    const filter = d > 0
+        ? `brightness(${(1 - d * (1 - NIGHT_BRIGHTNESS)).toFixed(3)}) saturate(${(1 - d * 0.35).toFixed(3)}) hue-rotate(${Math.round(d * 12)}deg)`
+        : '';
+    if (img.style.filter !== filter) {
+        img.style.transition = 'filter 1s linear';
+        img.style.filter = filter;
+    }
+}
+
 function check() {
     const t = smoothClock.getCurrentTime();
     if (!t.synced) return;
+    dimScene(t.timeOfDay);
     const abs = t.currentDay * 1440 + t.timeOfDay;
     if (lastAbs === null || abs < lastAbs || abs - lastAbs > MAX_STEP) {
         lastAbs = abs; // first look, a reload, or a jump (sleep/wait): no splash

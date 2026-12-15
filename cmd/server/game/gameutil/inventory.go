@@ -149,7 +149,8 @@ func DeductGold(state *types.SaveFile, amount int) bool {
 	return remaining == 0
 }
 
-// PlayerHasItem checks if player has an item in inventory
+// PlayerHasItem checks if player has an item in inventory, or carries
+// something that "provides" it (a climber's kit has its own rope).
 func PlayerHasItem(state *types.SaveFile, itemID string) bool {
 	for _, slots := range CarriedSlotArrays(state) {
 		for _, raw := range slots {
@@ -157,6 +158,30 @@ func PlayerHasItem(state *types.SaveFile, itemID string) bool {
 				if item, _ := slot["item"].(string); item == itemID {
 					return true
 				}
+			}
+		}
+	}
+	return carriedProvides(state, itemID)
+}
+
+// carriedProvides reports whether a carried item lists itemID in its
+// "provides": the kit's rope counts wherever a rope is asked for (and isn't
+// used up, since nothing consumes an item requirement).
+func carriedProvides(state *types.SaveFile, itemID string) bool {
+	for _, id := range CarriedItemIDs(state) {
+		item, err := db.GetItemByID(id)
+		if err != nil || item == nil || !strings.Contains(item.Properties, "provides") {
+			continue
+		}
+		var props struct {
+			Provides []string `json:"provides"`
+		}
+		if json.Unmarshal([]byte(item.Properties), &props) != nil {
+			continue
+		}
+		for _, p := range props.Provides {
+			if p == itemID {
+				return true
 			}
 		}
 	}

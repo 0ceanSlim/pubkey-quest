@@ -14,6 +14,7 @@ import { logger } from '../lib/logger.js';
 import { gameAPI } from '../lib/api.js';
 import { saveGameToLocal, lastSaveError } from './saveSystem.js';
 import { getGameStateSync } from '../state/gameState.js';
+import { smoothClock } from './smoothClock.js';
 
 const LS_PREFIX = 'pq_last_saved';
 
@@ -83,11 +84,13 @@ export function openSaveModal(opts = {}) {
     const btn = document.getElementById('save-modal-confirm');
     if (btn) { btn.disabled = false; btn.textContent = 'SAVE'; }
     modal.classList.remove('hidden');
+    smoothClock.hold('save'); // saving takes no time, like a shop
 }
 
 /** Close the save modal. */
 export function closeSaveModal() {
     document.getElementById('save-modal')?.classList.add('hidden');
+    smoothClock.release('save');
 }
 
 /** Perform the deliberate save, then update the indicators. */

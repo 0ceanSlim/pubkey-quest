@@ -122,6 +122,17 @@ export function openWaitModal() {
     const slider = document.getElementById('wait-slider');
     if (slider) {
         slider.value = 15;
+        // Browsers don't scroll a range slider: step it by the wheel (once).
+        if (!slider.dataset.wheel) {
+            slider.dataset.wheel = '1';
+            slider.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const step = Number(slider.step) || 15;
+                const next = Number(slider.value) + (e.deltaY < 0 ? step : -step);
+                slider.value = Math.min(Number(slider.max), Math.max(Number(slider.min), next));
+                updateWaitDisplay(slider.value);
+            }, { passive: false });
+        }
     }
 
     // Update display with initial values
@@ -226,8 +237,9 @@ export async function confirmWait() {
     logger.debug(`Confirming wait for ${currentWaitMinutes} minutes`);
 
     // Waiting on the road keeps you walking: you can arrive mid-wait.
-    const before = getGameStateSync();
-    const wasAt = `${before?.location}|${before?.district}`;
+    // (state.location is an object: {current, raw_district, building, …}.)
+    const placeKey = (st) => `${st?.location?.current}|${st?.location?.raw_district}|${st?.location?.building ?? ''}`;
+    const wasAt = placeKey(getGameStateSync());
     try {
         // Send minutes directly - backend now supports granular waiting
         const result = await gameAPI.sendAction('wait', {
@@ -257,8 +269,7 @@ export async function confirmWait() {
             // Arrived somewhere while waiting: the screen is for the road you
             // left, so draw where you are.
             await refreshGameState(true);
-            const now = getGameStateSync();
-            if (`${now?.location}|${now?.district}` !== wasAt) {
+            if (placeKey(getGameStateSync()) !== wasAt) {
                 await updateAllDisplays();
             }
 

@@ -270,3 +270,29 @@ func TestClickedEntryAndSlot(t *testing.T) {
 		t.Errorf("ate the wrong fish: %+v / %+v", bag(b)[0], bag(b)[5])
 	}
 }
+
+// Clicking a plain stack in the vault takes from it, not from the damaged
+// copies banked beside it (warhammers x6 undamaged, then two worn ones).
+func TestClickedPlainVaultEntry(t *testing.T) {
+	setup(t)
+	s := player(1)
+	vault.Deposit(s, "warhammer", 6)
+	vault.DepositWithState(s, "warhammer", 1, map[string]interface{}{condition.KeyWear: 40})
+	vault.DepositWithState(s, "warhammer", 1, map[string]interface{}{condition.KeyWear: 70})
+	if r, err := inventory.HandleVaultWithdrawAt(s, "warhammer", 1, 0); err != nil || !r.Success {
+		t.Fatalf("withdraw entry 0: %v %+v", err, r)
+	}
+	got, _ := find(s, "warhammer")
+	if got == nil {
+		t.Fatal("no warhammer came out")
+	}
+	if w, ok := got[condition.KeyWear]; ok {
+		t.Errorf("took a worn warhammer (wear %v), want one from the undamaged stack", w)
+	}
+	if e, _ := vault.EntryAt(s, 0); e.Quantity != 5 || len(e.State) != 0 {
+		t.Errorf("undamaged stack now %+v, want 5 plain", e)
+	}
+	if vault.Quantity(s, "warhammer") != 7 {
+		t.Errorf("vault holds %d warhammers, want 7", vault.Quantity(s, "warhammer"))
+	}
+}

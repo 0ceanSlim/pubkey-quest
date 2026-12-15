@@ -992,40 +992,26 @@ func processActionSwitch(session *GameSession, state *SaveFile, action GameActio
 	}
 }
 
-// updateEncumbranceIfNeeded updates encumbrance effects if the action modifies inventory
-func updateEncumbranceIfNeeded(state *SaveFile, actionType string, response *GameActionResponse) {
-	// Only update encumbrance for inventory-modifying actions that succeeded
+// updateEncumbranceIfNeeded re-judges the load after every successful action,
+// the clock tick included. Items also arrive outside the action runner (fight
+// loot, fishing, mining, quest rewards, the jeweller...), so checking only
+// "inventory" actions left a player over capacity with no Overweight; the
+// next tick now catches those too. It's idempotent and only speaks on a change.
+func updateEncumbranceIfNeeded(state *SaveFile, _ string, response *GameActionResponse) {
 	if response == nil || !response.Success {
 		return
 	}
-
-	inventoryActions := map[string]bool{
-		"equip_item":            true,
-		"unequip_item":          true,
-		"drop_item":             true,
-		"remove_from_inventory": true,
-		"pickup_item":           true,
-		"vault_deposit":         true,
-		"vault_withdraw":        true,
-		"move_item":             true,
-		"stack_item":            true,
-		"split_item":            true,
-		"add_item":              true,
-		"add_to_container":      true,
-		"remove_from_container": true,
-		"use_item":              true, // Consumables affect weight too
+	encMsg, err := status.UpdateEncumbrancePenaltyEffects(state)
+	if err != nil {
+		log.Printf("⚠️ Failed to update encumbrance effects: %v", err)
+		return
 	}
-
-	if inventoryActions[actionType] {
-		if encMsg, err := status.UpdateEncumbrancePenaltyEffects(state); err != nil {
-			log.Printf("⚠️ Failed to update encumbrance effects: %v", err)
-		} else if encMsg != nil && !encMsg.Silent {
-			// Append encumbrance message to response if there was a change
-			if response.Message != "" {
-				response.Message += " " + encMsg.Message
-			} else {
-				response.Message = encMsg.Message
-			}
+	if encMsg != nil && !encMsg.Silent {
+		// Append encumbrance message to response if there was a change
+		if response.Message != "" {
+			response.Message += " " + encMsg.Message
+		} else {
+			response.Message = encMsg.Message
 		}
 	}
 }

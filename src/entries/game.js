@@ -143,7 +143,11 @@ window.setTextSpeed = setTextSpeed;
 function initTextSpeedSelect() {
     const sel = document.getElementById('text-speed-select');
     if (sel) sel.value = getTextSpeed();
+    const fight = document.getElementById('combat-speed-select');
+    if (fight) fight.value = combatSystem.getCombatSpeed();
 }
+// Combat speed (Settings → Combat), the same way.
+window.setCombatSpeed = combatSystem.setCombatSpeed;
 
 // Initialize music system after game data is loaded
 document.addEventListener('gameDataLoaded', () => {

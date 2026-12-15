@@ -53,7 +53,7 @@ func newPlayer() *player {
 // walk plays a node graph from start, always taking the first choice in
 // prefer that's on offer, feeding checks, waypoints, kills and loot to the
 // quest engine as the server does. It fails if a choice node offers none.
-func (p *player) walk(t *testing.T, nodes map[string]types.POIStep, start string, prefer ...string) {
+func (p *player) walk(t *testing.T, where string, nodes map[string]types.POIStep, start string, prefer ...string) {
 	t.Helper()
 	deps := poi.Deps{
 		Ctx: siteCtx{p.save},
@@ -68,7 +68,7 @@ func (p *player) walk(t *testing.T, nodes map[string]types.POIStep, start string
 	for steps := 0; steps < 60; steps++ {
 		res := poi.Resolve(nodes[node], node, p.save, deps)
 		if res.CheckSkill != "" && res.CheckSuccess {
-			p.rec.Record(p.save, events.SkillCheckPassed, res.CheckSkill, 1)
+			p.rec.RecordEvent(p.save, events.Event{Kind: events.SkillCheckPassed, Target: res.CheckSkill, Where: where, DC: res.CheckDC})
 		}
 		if res.Waypoint != "" {
 			p.rec.Record(p.save, events.LocationDiscovered, res.Waypoint, 1)
@@ -119,7 +119,7 @@ func TestRatsSewersPlaythrough(t *testing.T) {
 
 	p := newPlayer()
 	p.save.QuestsActive = []types.QuestProgress{{QuestID: qd.ID, Stage: 1, ObjectiveCounts: make([]int, len(qd.Stages[1].Objectives))}}
-	p.walk(t, site.Nodes, site.StartNode,
+	p.walk(t, "quest:"+qd.ID+":goldenhaven-sewers", site.Nodes, site.StartNode,
 		"Examine the breach", "Climb through into the tunnels", "Follow the scratching", "Head for the drainage chamber")
 
 	if got := quest.StageOf(p.save, qd.ID); got != 4 {
@@ -166,7 +166,7 @@ func TestRisingShadowPlaythrough(t *testing.T) {
 	stageIs(1, "after accepting")
 
 	fountain := qd.Sites["golden-fountain"]
-	p.walk(t, fountain.Nodes, fountain.StartNode, "Study the seven mouths")
+	p.walk(t, "quest:"+qd.ID+":golden-fountain", fountain.Nodes, fountain.StartNode, "Study the seven mouths")
 	stageIs(2, "after the fountain")
 
 	p.rec.Record(p.save, events.NPCTalked, "thistle-goldworthy", 1)
@@ -176,7 +176,7 @@ func TestRisingShadowPlaythrough(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p.walk(t, bf.Nodes, bf.StartNode, "Look for the ghost lilies Thistle described.")
+	p.walk(t, "forgotten-battlefield", bf.Nodes, bf.StartNode, "Look for the ghost lilies Thistle described.")
 	stageIs(4, "after the battlefield")
 
 	p.rec.Record(p.save, events.NPCTalked, "thistle-goldworthy", 1)
@@ -186,7 +186,7 @@ func TestRisingShadowPlaythrough(t *testing.T) {
 	}
 
 	ritual := qd.Sites["scrying-bowl"]
-	p.walk(t, ritual.Nodes, ritual.StartNode, "Breathe in and look into the bowl")
+	p.walk(t, "quest:"+qd.ID+":scrying-bowl", ritual.Nodes, ritual.StartNode, "Breathe in and look into the bowl")
 	stageIs(6, "after the ritual")
 	if gameutil.CountItem(p.save, "incense-of-sight") != 0 || gameutil.CountItem(p.save, "vial-of-pure-water") != 0 {
 		t.Error("the ritual should use up the incense and the water")

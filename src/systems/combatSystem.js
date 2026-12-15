@@ -14,7 +14,7 @@ import { restoreActionButtonsLayout, displayCurrentLocation, closeNPCDialogue } 
 import { crestSVG }   from '../ui/crest.js';
 import { portraitSrc } from '../ui/portraitDialog.js';
 import { showSceneSpeech, hideSceneSpeech } from '../ui/sceneSpeech.js';
-import { effectIconName } from '../ui/effectsDisplay.js';
+import { effectIconName, effectsDisplay } from '../ui/effectsDisplay.js';
 
 // ─── Range descriptions ────────────────────────────────────────────────────────
 const RANGE_LABELS = {
@@ -1232,6 +1232,22 @@ function _restoreGameText() {
 // drives combat's reading pace — dice rolls pause longest so the reader can see
 // the roll before the outcome line arrives.
 const LOG_MS_INITIAL     = 80;   // Initial log dump (state resume) — fast
+// Combat speed (Settings → Combat): every pause, die roll and grid step below
+// is scaled by it. Saved in the browser, not the save file.
+export const COMBAT_SPEEDS = { normal: 1, fast: 0.5, faster: 0.3 };
+export function getCombatSpeed() {
+    const pref = localStorage.getItem('combatSpeed');
+    return COMBAT_SPEEDS[pref] !== undefined ? pref : 'normal';
+}
+export function setCombatSpeed(preset) {
+    if (COMBAT_SPEEDS[preset] === undefined) return;
+    localStorage.setItem('combatSpeed', preset);
+}
+/** ms scaled by the combat speed. */
+function _ms(ms) {
+    return Math.round(ms * COMBAT_SPEEDS[getCombatSpeed()]);
+}
+
 const DELAY_ROLL         = 1400; // any "rolled N" line (attack, initiative, death save)
 const DELAY_CRIT         = 1800; // CRITICAL HIT or critical miss — dwell longer
 const DELAY_DAMAGE       = 1100; // "deals N damage" / "You deal N damage"
@@ -1245,6 +1261,9 @@ const DELAY_DEFAULT      = 800;
 // classifyDelay picks how long to pause AFTER `line` displays.
 // Returning the post-line delay lets us chain cumulative timings correctly.
 function _classifyDelay(line) {
+    return _ms(_classifyDelayBase(line));
+}
+function _classifyDelayBase(line) {
     const L = line;
     // The standalone outcome line (just emitted right after a roll) is the
     // verdict reveal — give it more weight than a normal narrative beat so
@@ -1452,16 +1471,16 @@ function _playDiceAnimation(result, atMs, kind = 'd20', info = {}) {
                 d.classList.add('settling');
                 if (i === dropped) d.classList.add('dropped');
             });
-        }, DICE_TUMBLE_MS);
+        }, _ms(DICE_TUMBLE_MS));
 
         setTimeout(() => {
             dice.forEach((d) => d.classList.remove('settling'));
             wrap.classList.add('fading');
-        }, DICE_TUMBLE_MS + DICE_SETTLE_MS);
+        }, _ms(DICE_TUMBLE_MS) + _ms(DICE_SETTLE_MS));
 
         setTimeout(() => {
             wrap.remove();
-        }, DICE_TUMBLE_MS + DICE_SETTLE_MS + DICE_FADE_MS);
+        }, _ms(DICE_TUMBLE_MS) + _ms(DICE_SETTLE_MS) + _ms(DICE_FADE_MS));
     }, startIn);
 }
 
@@ -1542,7 +1561,7 @@ function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval
                 // Drain the matching HP bar mid-die-animation (during the
                 // settle phase) so the visual lands as the user reads the
                 // damage number. Guard against stale renders.
-                const drainAt = atAbsolute + DICE_TUMBLE_MS;
+                const drainAt = atAbsolute + _ms(DICE_TUMBLE_MS);
                 // Damage the PLAYER dealt (drain the monster bar) vs. damage the
                 // monster dealt (drain the player bar). Player damage lines:
                 //   weapon      "You deal N damage"
@@ -1580,7 +1599,7 @@ function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval
         if (isMoveLine) sawMove = true;
 
         if (i < filtered.length - 1) {
-            t += fixedInterval ?? _classifyDelay(line);
+            t += fixedInterval != null ? _ms(fixedInterval) : _classifyDelay(line);
             // Once a movement line has fired, the log is fully gated on the
             // grid animation: nothing emits until the sprite has come to rest.
             if (sawMove && t < _animationEndsAt) t = _animationEndsAt;
@@ -1590,7 +1609,7 @@ function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval
     _logQueueTailAt = t;
     if (!isError && fixedInterval === null) {
         const ctxCs = gridCtx?.cs ?? _lastState;
-        setTimeout(() => _syncHPBars(ctxCs), Math.max(0, t - now) + DICE_TUMBLE_MS);
+        setTimeout(() => _syncHPBars(ctxCs), Math.max(0, t - now) + _ms(DICE_TUMBLE_MS));
     }
 }
 
@@ -1961,7 +1980,7 @@ function _chebyshevPath(from, to) {
     return path;
 }
 
-// _GRID_STEP_MS — wall time between monster grid steps.
+// _GRID_STEP_MS — wall time between monster grid steps (scaled by _ms).
 const _GRID_STEP_MS = 450;
 
 // _scheduleGridSteps animates one monster's sprite a Chebyshev cell at a time
@@ -1972,9 +1991,9 @@ function _scheduleGridSteps(cs, id, mover, startAt) {
     mover.scheduled = true;
     const path = mover.path;
     if (!path || !path.length) return;
-    _animationEndsAt = Math.max(_animationEndsAt, startAt + path.length * _GRID_STEP_MS);
+    _animationEndsAt = Math.max(_animationEndsAt, startAt + path.length * _ms(_GRID_STEP_MS));
     path.forEach((p, i) => {
-        const fireAt = startAt + (i + 1) * _GRID_STEP_MS;
+        const fireAt = startAt + (i + 1) * _ms(_GRID_STEP_MS);
         setTimeout(() => {
             if (_lastState !== cs) return;
             _shownPos[id] = p;
@@ -2643,6 +2662,21 @@ function _renderPlayerHP(cs) {
         // What's in effect for the fight (Rage, spell buffs): the Stats tab's
         // Active Effects lists these too.
         state.character.combat_buffs = cs.player.buffs ?? [];
+        // Eating or drinking mid-fight: the clock is frozen, so no tick will
+        // bring the new hunger/fatigue or effects (Hungry going away). Draw them.
+        if (Array.isArray(cs.player.active_effects)) {
+            state.character.active_effects = cs.player.active_effects;
+            effectsDisplay.renderEffects(cs.player.active_effects);
+        }
+        const acc = effectsDisplay.getAccumulatorValues(state.character.active_effects);
+        if (cs.player.hunger !== undefined && cs.player.hunger !== state.character.hunger) {
+            state.character.hunger = cs.player.hunger;
+            effectsDisplay.updateHungerIcon(cs.player.hunger, acc.hungerAccumulator, acc.hungerInterval);
+        }
+        if (cs.player.fatigue !== undefined && cs.player.fatigue !== state.character.fatigue) {
+            state.character.fatigue = cs.player.fatigue;
+            effectsDisplay.updateFatigueIcon(cs.player.fatigue, acc.fatigueAccumulator, acc.fatigueInterval);
+        }
     }
     window.updateCharacterDisplay?.();
 }

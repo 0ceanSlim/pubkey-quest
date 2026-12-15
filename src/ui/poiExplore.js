@@ -30,6 +30,14 @@ import { openLockpicking } from './lockpicking.js';
 import { openFishing } from './fishing.js';
 import { openMining } from './mining.js';
 
+// refreshStats pulls fresh state and redraws the side panel. A refresh fills the
+// cache first, so a later XP delta looks like "no change" and skips the redraw:
+// the Moment of Silence's XP only showed after the next fight. Redraw here.
+async function refreshStats() {
+    await refreshGameState(true);
+    window.updateCharacterDisplay?.();
+}
+
 // Discovered POIs in the current environment (id, name, position, …), cached for
 // the travel-screen markers. Refreshed on entering a travel view and after a new
 // discovery.
@@ -129,7 +137,7 @@ async function advancePOI(next) {
     }
     // A node may have changed HP / effects / inventory — pull fresh state so the
     // stats bar reflects it while the overlay stays open.
-    await refreshGameState(true);
+    await refreshStats();
     handleStepData(json.data);
 }
 
@@ -220,7 +228,7 @@ async function pickInWalk(node) {
         showMessage(r.message || "You can't pick that.", 'error');
         return;
     }
-    await refreshGameState(true);
+    await refreshStats();
     if (r.data?.step) renderStep(r.data.step);
 }
 
@@ -237,7 +245,7 @@ async function fishInWalk(node) {
         hideOverlay();
         return;
     }
-    await refreshGameState(true);
+    await refreshStats();
     if (r.data?.step) renderStep(r.data.step);
     else advancePOI(node + '#fish'); // left without casting: show the node again
 }
@@ -250,7 +258,7 @@ async function mineInWalk(node) {
         showMessage(r.message || "You can't work that rock.", 'error');
         return;
     }
-    await refreshGameState(true);
+    await refreshStats();
     if (r.data?.death) {
         // A cave-in killed you: the walk is over server-side.
         hideOverlay();
@@ -282,7 +290,7 @@ export async function walkEndedByCombat() {
 async function closeOverlay() {
     hideSceneSpeech();
     smoothClock.release('poi'); // back to the player's play/pause choice
-    await refreshGameState(true);
+    await refreshStats();
     // Re-render the scene we returned to so the travel markers/progress refresh.
     try {
         const m = await import('./locationDisplay.js');

@@ -97,10 +97,18 @@ func HandleVaultWithdrawAt(state *types.SaveFile, itemID string, qty, entry int)
 		qty = have
 	}
 
+	// Clicked a plain stack (no wear, no freshness): it's those that come
+	// out, not the damaged copies banked beside them.
+	plainClicked := false
+	if e, ok := vault.EntryAt(state, entry); entry >= 0 && ok && e.ItemID == itemID && len(e.State) == 0 {
+		plainClicked = true
+		qty = min(qty, e.Quantity)
+	}
+
 	// Banked items with condition come out one entry at a time, as they went
 	// in: the clicked one first.
 	stateful := 0
-	if entry >= 0 {
+	if entry >= 0 && !plainClicked {
 		if e, at, ok := vault.TakeAt(state, entry, itemID); ok {
 			got, err := AddItemWithState(state, itemID, e.Quantity, e.State)
 			if err != nil || got < e.Quantity {
@@ -118,7 +126,7 @@ func HandleVaultWithdrawAt(state *types.SaveFile, itemID string, qty, entry int)
 			}
 		}
 	}
-	for stateful < qty {
+	for !plainClicked && stateful < qty {
 		e, ok := vault.TakeStateful(state, itemID)
 		if !ok {
 			break

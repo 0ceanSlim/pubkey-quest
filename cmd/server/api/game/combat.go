@@ -15,6 +15,7 @@ import (
 	"pubkey-quest/cmd/server/game/character"
 	"pubkey-quest/cmd/server/game/combat"
 	"pubkey-quest/cmd/server/game/condition"
+	"pubkey-quest/cmd/server/game/effects"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/poi"
 	"pubkey-quest/cmd/server/presence"
@@ -77,6 +78,11 @@ type CombatPlayerView struct {
 	MaxHP              int  `json:"max_hp"               example:"10"`
 	Mana               int  `json:"mana"                 example:"6"`
 	MaxMana            int  `json:"max_mana"             example:"12"`
+	// Hunger, fatigue and the (enriched) active effects: the clock is frozen in
+	// a fight, so eating or drinking mid-fight shows only through here.
+	Hunger        *int                   `json:"hunger,omitempty"`
+	Fatigue       *int                   `json:"fatigue,omitempty"`
+	ActiveEffects []types.EnrichedEffect `json:"active_effects,omitempty"`
 	DeathSaveSuccesses int  `json:"death_save_successes" example:"0"`
 	DeathSaveFailures  int  `json:"death_save_failures"  example:"0"`
 	IsUnconscious      bool `json:"is_unconscious"       example:"false"`
@@ -322,6 +328,9 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 	if save != nil {
 		player.Mana = save.Mana
 		player.MaxMana = save.MaxMana
+		hunger, fatigue := save.Hunger, save.Fatigue
+		player.Hunger, player.Fatigue = &hunger, &fatigue
+		player.ActiveEffects = effects.EnrichActiveEffects(save.ActiveEffects, save)
 	}
 
 	monsters := make([]CombatMonsterView, 0, len(cs.Monsters))
@@ -1498,6 +1507,17 @@ func applyVictoryOutcome(sess *session.GameSession, cs *types.CombatSession) Com
 	for _, d := range placed {
 		noteAcquired(save, d.Item)
 	}
+	// What doesn't fit drops at your feet (yours until a kept save), as a full
+	// pack does when fishing or mining. Food is made now.
+	for _, d := range overflow {
+		if condition.NewState(d.Item, 0) != nil {
+			for i := 0; i < d.Quantity; i++ { // items with condition stack 1
+				sess.Ground.AddWithState(groundSpot(sess), d.Item, 1, condition.NewState(d.Item, condition.Now(save)))
+			}
+			continue
+		}
+		sess.Ground.Add(groundSpot(sess), d.Item, d.Quantity)
+	}
 
 	msg := fmt.Sprintf("You are victorious! +%d XP.", combat.Actor(cs).XPEarned)
 	switch {
@@ -1510,7 +1530,7 @@ func applyVictoryOutcome(sess *session.GameSession, cs *types.CombatSession) Com
 		msg += fmt.Sprintf(" %d item type(s) added to inventory.", len(placed))
 	}
 	if len(overflow) > 0 {
-		msg += fmt.Sprintf(" %d item type(s) had no space and were lost.", len(overflow))
+		msg += fmt.Sprintf(" %d item type(s) had no space and were dropped at your feet.", len(overflow))
 	}
 
 	resp := CombatEndResponse{

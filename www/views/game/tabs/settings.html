@@ -34,6 +34,19 @@
             <p class="mt-0.5 text-gray-500" style="font-size: 7px; line-height: 1.5;">Click the speech box to skip to the full line.</p>
         </div>
 
+        <!-- Combat -->
+        <div class="border border-gray-700 p-1.5" style="background: #1a1a1a;">
+            <h3 class="font-bold text-yellow-400 mb-1" style="font-size: 9px;">Combat</h3>
+            <label for="combat-speed-select" class="block mb-0.5 text-gray-300" style="font-size: 7px;">Fight speed</label>
+            <select id="combat-speed-select" onchange="window.setCombatSpeed && window.setCombatSpeed(this.value)"
+                    class="w-full py-0.5 px-1 text-white" style="font-size: 8px; background: #2a2a2a; border-top: 2px solid #4a4a4a; border-left: 2px solid #4a4a4a; border-right: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a;">
+                <option value="normal">Normal</option>
+                <option value="fast">Fast (2×)</option>
+                <option value="faster">Faster (3×)</option>
+            </select>
+            <p class="mt-0.5 text-gray-500" style="font-size: 7px; line-height: 1.5;">How long the log, dice and moves take to play out.</p>
+        </div>
+
         <!-- About this game -->
         <div class="border border-gray-700 p-1.5" style="background: #1a1a1a;">
             <h3 class="font-bold text-yellow-400 mb-1" style="font-size: 9px;">About</h3>
