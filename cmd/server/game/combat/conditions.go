@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"pubkey-quest/cmd/server/game/character"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -269,7 +270,7 @@ func applyMonsterConditionRider(cs *types.CombatSession, save *types.SaveFile, a
 	}
 	total := playerSaveTotal(&actor(cs).CombatState, save, stat)
 	if total >= dc {
-		return []string{fmt.Sprintf("  You resist %s (%s save %d vs DC %d).", cond, stat, total, dc)}
+		return []string{sfx.Tag(fmt.Sprintf("  You resist %s (%s save %d vs DC %d).", cond, stat, total, dc), sfx.For(sfx.SaveOK, actor(cs).ID))}
 	}
 
 	rounds, reSaveDC, reSaveStat := 3, 0, ""
@@ -282,7 +283,7 @@ func applyMonsterConditionRider(cs *types.CombatSession, save *types.SaveFile, a
 	ApplyCondition(&actor(cs).CombatState.Conditions, types.CombatCondition{
 		Name: cond, DurationRounds: rounds, SaveDC: reSaveDC, SaveStat: reSaveStat,
 	})
-	return []string{fmt.Sprintf("  ✘ You are %s! (%s save %d vs DC %d)", cond, stat, total, dc)}
+	return []string{sfx.Tag(fmt.Sprintf("  ✘ You are %s! (%s save %d vs DC %d)", cond, stat, total, dc), sfx.For(sfx.SaveFail, actor(cs).ID), sfx.Condition)}
 }
 
 // monsterAbilityScore reads a named ability score off a monster stat block.

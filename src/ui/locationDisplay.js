@@ -35,6 +35,7 @@ import { openSmithRepair } from './smithRepair.js';
 import { openJeweller } from './jeweller.js';
 import { openEnchanter } from './enchanter.js';
 import { attachConditionBar, attachLightBar, attachWearBar, attachChargeBar } from './conditionBar.js';
+import { play as playSfx } from '../systems/sfxSystem.js';
 
 /** Deposit everything carried (imported lazily: inventoryInteractions imports this module). */
 async function depositInventoryToVault() {
@@ -1373,6 +1374,7 @@ export async function selectDialogueOption(npcId, choice) {
             // giver's reply below.
             if (result.data?.quest_accepted) {
                 showMessage(`📜 Quest started: ${result.data.quest_name || result.data.quest_accepted}`, 'success');
+                playSfx('quest-accepted');
                 window.updateQuestTracker?.();
             }
 

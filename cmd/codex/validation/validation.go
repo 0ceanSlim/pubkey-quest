@@ -105,6 +105,13 @@ func ValidateAll() (*Result, error) {
 		result.Issues = append(result.Issues, survivalIssues...)
 	}
 
+	// Validate sfx.json, its cues and its renders
+	if sfxIssues, err := ValidateSfx(); err != nil {
+		return nil, err
+	} else {
+		result.Issues = append(result.Issues, sfxIssues...)
+	}
+
 	// Validate badges.json and its art
 	if badgeIssues, err := ValidateBadges(); err != nil {
 		return nil, err

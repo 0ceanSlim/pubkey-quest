@@ -1,0 +1,748 @@
+{
+  "version": 1,
+  "format": { "rate": 22050, "bits": 8 },
+  "defaults": { "volume": 0.6, "jitter": 0.05 },
+  "sounds": {
+    "miss": {
+      "group": "combat", "trigger": "Any attack roll that misses (yours, a monster's, opportunity or readied attacks).",
+      "volume": 0.45, "jitter": 0.08,
+      "synth": { "wave_type": 3, "p_base_freq": 0.42, "p_freq_ramp": -0.08, "p_env_attack": 0.12, "p_env_sustain": 0.06, "p_env_decay": 0.25, "p_lpf_freq": 0.32, "p_lpf_ramp": 0.25, "p_hpf_freq": 0.18 }
+    },
+    "shot": {
+      "group": "combat", "trigger": "A ranged or thrown attack is loosed, just before its hit or miss.",
+      "volume": 0.5,
+      "layers": [
+        { "noise": { "attack": 0.07, "release": 0.13, "from_hz": 900, "to_hz": 2600, "q": 2, "curve": 1.5 } },
+        { "gain": 0.5, "noise": { "attack": 0.003, "release": 0.05, "from_hz": 260, "mode": "low" } }
+      ]
+    },
+    "hit-slash": {
+      "group": "combat", "trigger": "A slashing attack hits (swords, axes, claws).",
+      "volume": 0.6, "jitter": 0.07,
+      "layers": [
+        { "noise": { "attack": 0.04, "release": 0.1, "from_hz": 1200, "to_hz": 4000, "q": 1.8, "curve": 1.5 } },
+        { "delay": 0.07, "gain": 0.9, "noise": { "attack": 0.002, "hold": 0.02, "release": 0.18, "from_hz": 3200, "to_hz": 2200, "mode": "high", "curve": 2 } },
+        {
+          "delay": 0.07,
+          "gain": 0.25,
+          "tune": { "bpm": 120, "voices": [{ "wave": "fm", "volume": 0.6, "ratio": 3.5, "index": 2, "index_end": 0.2, "index_decay": 0.1, "decay": 0.2, "notes": "E6/8" }] }
+        }
+      ]
+    },
+    "hit-pierce": {
+      "group": "combat", "trigger": "A piercing attack hits (arrows, spears, daggers, bites).",
+      "volume": 0.55, "jitter": 0.07,
+      "layers": [
+        { "synth": { "wave_type": 2, "p_base_freq": 0.56, "p_freq_ramp": -0.55, "p_env_sustain": 0.1, "p_env_punch": 0.6, "p_env_decay": 0.2 } },
+        { "gain": 0.5, "noise": { "attack": 0.002, "release": 0.08, "from_hz": 3000 } },
+        { "gain": 0.6, "noise": { "attack": 0.002, "release": 0.06, "from_hz": 350, "mode": "low" } }
+      ]
+    },
+    "hit-bludgeon": {
+      "group": "combat", "trigger": "A bludgeoning attack hits (maces, hammers, fists, slams).",
+      "volume": 0.7, "jitter": 0.07,
+      "layers": [
+        { "synth": { "wave_type": 3, "p_base_freq": 0.16, "p_freq_ramp": -0.2, "p_env_sustain": 0.06, "p_env_punch": 0.7, "p_env_decay": 0.24, "p_lpf_freq": 0.5 } },
+        { "gain": 0.7, "synth": { "wave_type": 0, "p_base_freq": 0.26, "p_freq_ramp": -0.45, "p_env_sustain": 0.03, "p_env_punch": 0.5, "p_env_decay": 0.14, "p_lpf_freq": 0.6 } }
+      ]
+    },
+    "crit": {
+      "group": "combat", "trigger": "A critical hit (natural 20), on top of the hit sound.",
+      "volume": 0.5, "jitter": 0.02,
+      "layers": [
+        { "noise": { "attack": 0.002, "release": 0.14, "from_hz": 1500, "to_hz": 400, "q": 0.8, "curve": 1.5 } },
+        {
+          "delay": 0.03,
+          "gain": 0.8,
+          "tune": {
+            "bpm": 160,
+            "voices": [
+              { "wave": "square", "duty": 0.25, "volume": 0.6, "decay": 0.08, "sustain": 0.3, "gate": 0.8, "notes": "E6/32 G6/32 B6/32 E7/16" },
+              { "wave": "square", "duty": 0.125, "volume": 0.25, "delay": 0.09, "decay": 0.08, "sustain": 0.3, "gate": 0.8, "notes": "E6/32 G6/32 B6/32 E7/16" }
+            ]
+          }
+        }
+      ]
+    },
+    "resist": {
+      "group": "combat", "trigger": "Resistance or immunity cuts the damage: the blow glances off.",
+      "volume": 0.45,
+      "synth": { "wave_type": 0, "p_base_freq": 0.63, "p_duty": 0.75, "p_vib_strength": 0.3, "p_vib_speed": 0.7, "p_env_sustain": 0.01, "p_env_punch": 0.5, "p_env_decay": 0.3, "p_hpf_freq": 0.2 }
+    },
+
+    "hurt": {
+      "group": "combat", "trigger": "You take damage. In a party fight only you hear it.",
+      "volume": 0.55, "jitter": 0.06, "bits": 16,
+      "variants": {
+        "ez1": { "sample": { "file": "hurt-ez-1.wav", "source": "https://opengameart.org/content/hurt-sound-effects", "license": "CC0" } },
+        "ez2": { "sample": { "file": "hurt-ez-2.wav", "source": "https://opengameart.org/content/hurt-sound-effects", "license": "CC0" } },
+        "ez3": { "sample": { "file": "hurt-ez-3.wav", "source": "https://opengameart.org/content/hurt-sound-effects", "license": "CC0" } },
+        "ez4": { "sample": { "file": "hurt-ez-4.wav", "source": "https://opengameart.org/content/hurt-sound-effects", "license": "CC0" } },
+        "ez5": { "sample": { "file": "hurt-ez-5.wav", "source": "https://opengameart.org/content/hurt-sound-effects", "license": "CC0" } },
+        "ez6": { "sample": { "file": "hurt-ez-6.wav", "source": "https://opengameart.org/content/hurt-sound-effects", "license": "CC0" } },
+        "grunt1": { "sample": { "file": "grunt-hael-1.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } },
+        "grunt2": { "sample": { "file": "grunt-hael-2.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } },
+        "grunt3": { "sample": { "file": "grunt-hael-3.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } },
+        "grunt4": { "sample": { "file": "grunt-hael-4.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } },
+        "grunt5": { "sample": { "file": "grunt-hael-5.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } },
+        "grunt6": { "sample": { "file": "grunt-hael-6.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } }
+      }
+    },
+    "down": {
+      "group": "combat", "trigger": "You drop to 0 HP. In a party fight only you hear it.",
+      "volume": 0.6, "jitter": 0,
+      "tune": { "bpm": 160, "voices": [
+        { "wave": "square", "duty": 0.5, "volume": 0.6, "decay": 0.25, "sustain": 0.3, "notes": "E4/16 Eb4/16 D4/16 Db4/4" },
+        { "wave": "triangle", "volume": 0.7, "notes": "E3/16 Eb3/16 D3/16 Db3/4" }
+      ] }
+    },
+    "save-ok": {
+      "group": "combat", "trigger": "A saving throw you roll succeeds (death saves, conditions, spells against you).",
+      "volume": 0.45, "jitter": 0.02,
+      "synth": { "wave_type": 0, "p_base_freq": 0.58, "p_arp_mod": 0.35, "p_arp_speed": 0.6, "p_duty": 0.5, "p_env_sustain": 0.2, "p_env_decay": 0.28 }
+    },
+    "save-fail": {
+      "group": "combat", "trigger": "A saving throw you roll fails.",
+      "volume": 0.45, "jitter": 0.02,
+      "synth": { "wave_type": 0, "p_base_freq": 0.25, "p_arp_mod": -0.25, "p_arp_speed": 0.6, "p_duty": 0.3, "p_env_sustain": 0.2, "p_env_decay": 0.28 }
+    },
+
+    "cast": {
+      "group": "combat", "trigger": "Every spell or scroll cast, before its effect.",
+      "volume": 0.45, "jitter": 0.04,
+      "synth": { "wave_type": 0, "p_base_freq": 0.24, "p_freq_ramp": 0.22, "p_vib_strength": 0.2, "p_vib_speed": 0.6, "p_duty": 0.2, "p_duty_ramp": 0.2, "p_env_attack": 0.2, "p_env_sustain": 0.25, "p_env_decay": 0.25, "p_pha_offset": 0.15, "p_pha_ramp": 0.1 }
+    },
+    "spell-fire": {
+      "group": "combat", "trigger": "Fire spell damage lands.",
+      "volume": 0.65,
+      "synth": { "wave_type": 3, "p_base_freq": 0.24, "p_freq_ramp": -0.05, "p_env_sustain": 0.16, "p_env_punch": 0.5, "p_env_decay": 0.36, "p_lpf_freq": 0.6, "p_lpf_ramp": -0.1, "p_pha_offset": 0.2, "p_pha_ramp": -0.1 }
+    },
+    "spell-cold": {
+      "group": "combat", "trigger": "Cold spell damage lands.",
+      "volume": 0.5,
+      "layers": [
+        { "synth": { "wave_type": 0, "p_base_freq": 0.74, "p_duty": 0.75, "p_vib_strength": 0.4, "p_vib_speed": 0.8, "p_env_sustain": 0.1, "p_env_decay": 0.34, "p_hpf_freq": 0.3, "p_pha_offset": 0.3 } },
+        { "gain": 0.4, "synth": { "wave_type": 3, "p_base_freq": 0.7, "p_env_sustain": 0.08, "p_env_decay": 0.3, "p_hpf_freq": 0.5 } }
+      ]
+    },
+    "spell-lightning": {
+      "group": "combat", "trigger": "Lightning spell damage lands.",
+      "volume": 0.6,
+      "layers": [
+        { "synth": { "wave_type": 1, "p_base_freq": 0.5, "p_freq_ramp": -0.3, "p_repeat_speed": 0.62, "p_env_sustain": 0.25, "p_env_punch": 0.4, "p_env_decay": 0.3 } },
+        { "gain": 0.7, "synth": { "wave_type": 3, "p_base_freq": 0.55, "p_env_sustain": 0.04, "p_env_punch": 0.8, "p_env_decay": 0.2, "p_hpf_freq": 0.1 } }
+      ]
+    },
+    "spell-acid": {
+      "group": "combat", "trigger": "Acid or poison spell damage lands.",
+      "volume": 0.5,
+      "synth": { "wave_type": 2, "p_base_freq": 0.25, "p_freq_ramp": 0.35, "p_repeat_speed": 0.65, "p_env_sustain": 0.35, "p_env_decay": 0.3, "p_lpf_freq": 0.6 }
+    },
+    "spell-necrotic": {
+      "group": "combat", "trigger": "Necrotic spell damage lands.",
+      "volume": 0.6,
+      "synth": { "wave_type": 1, "p_base_freq": 0.18, "p_freq_ramp": -0.05, "p_vib_strength": 0.5, "p_vib_speed": 0.3, "p_env_sustain": 0.2, "p_env_decay": 0.4, "p_lpf_freq": 0.45, "p_pha_offset": 0.4, "p_pha_ramp": 0.1 }
+    },
+    "spell-radiant": {
+      "group": "combat", "trigger": "Radiant spell damage lands.",
+      "volume": 0.5,
+      "tune": { "bpm": 220, "voices": [
+        { "wave": "square", "duty": 0.125, "volume": 0.5, "decay": 0.3, "notes": "C6/32 E6/32 G6/32 C7/8" },
+        { "wave": "triangle", "volume": 0.6, "delay": 0.04, "decay": 0.4, "notes": "G5/32 C6/32 E6/32 G6/8" }
+      ] }
+    },
+    "spell-force": {
+      "group": "combat", "trigger": "Force, thunder or psychic spell damage lands.",
+      "volume": 0.6,
+      "synth": { "wave_type": 0, "p_base_freq": 0.3, "p_freq_ramp": -0.3, "p_env_sustain": 0.08, "p_env_punch": 0.7, "p_env_decay": 0.3, "p_lpf_freq": 0.8, "p_pha_offset": 0.3, "p_pha_ramp": -0.2 }
+    },
+    "spell-fizzle": {
+      "group": "combat", "trigger": "A spell misses, or the target resists it completely.",
+      "volume": 0.4,
+      "synth": { "wave_type": 3, "p_base_freq": 0.4, "p_freq_ramp": -0.15, "p_repeat_speed": 0.5, "p_env_sustain": 0.3, "p_env_decay": 0.3, "p_lpf_freq": 0.5 }
+    },
+    "heal": {
+      "group": "combat", "trigger": "HP restored: healing spells, potions, a healer's help, getting up from death saves.",
+      "volume": 0.45, "jitter": 0, "repeat": { "per": 5, "max": 8, "gap": 0.18 },
+      "tune": {
+        "bpm": 200,
+        "voices": [
+          { "wave": "triangle", "volume": 0.7, "decay": 0.3, "sustain": 0.2, "notes": "C5/32 E5/32 G5/32 C6/16" },
+          { "wave": "square", "duty": 0.25, "volume": 0.3, "delay": 0.07, "decay": 0.3, "notes": "C5/32 E5/32 G5/32 C6/16" }
+        ]
+      }
+    },
+    "buff": {
+      "group": "combat", "trigger": "A buff, temporary HP or a cure lands on you or an ally.",
+      "volume": 0.45,
+      "synth": { "wave_type": 0, "p_base_freq": 0.3, "p_freq_ramp": 0.2, "p_vib_strength": 0.2, "p_vib_speed": 0.5, "p_duty": 0.4, "p_duty_ramp": -0.2, "p_env_sustain": 0.3, "p_env_decay": 0.32 }
+    },
+    "condition": {
+      "group": "combat", "trigger": "A condition lands on anyone (poisoned, frightened, prone, ...).",
+      "volume": 0.45,
+      "synth": { "wave_type": 0, "p_base_freq": 0.4, "p_freq_ramp": -0.15, "p_vib_strength": 0.5, "p_vib_speed": 0.5, "p_duty": 0.4, "p_env_sustain": 0.3, "p_env_decay": 0.32 }
+    },
+
+    "drink": {
+      "group": "combat", "trigger": "Drinking a potion or a drink.",
+      "volume": 0.5, "bits": 16,
+      "variants": { "bubble": { "sample": { "file": "bubble-ad3.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } } }
+    },
+    "drink-water": {
+      "group": "jingle", "trigger": "Drinking water: the waterskin, a well or a stream (desert thirst).",
+      "volume": 0.5, "bits": 16,
+      "variants": { "bottle": { "sample": { "file": "bottle-ad.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } } }
+    },
+    "rage": {
+      "group": "combat", "trigger": "A barbarian's Rage starts.",
+      "volume": 0.65, "jitter": 0.03, "bits": 16,
+      "variants": {
+        "roar": {
+          "layers": [
+            {
+              "voice": {
+                "seconds": 0.9,
+                "pitch": [[0, 110], [0.15, 150], [0.7, 140], [1, 90]],
+                "vowels": "a a o",
+                "shift": 0.85,
+                "breath": 0.45,
+                "growl": 0.7,
+                "jitter": 0.6,
+                "vib_rate": 7,
+                "vib_depth": 0.5,
+                "attack": 0.06,
+                "release": 0.25
+              }
+            },
+            { "gain": 0.5, "noise": { "attack": 0.05, "hold": 0.4, "release": 0.3, "from_hz": 180, "mode": "low" } }
+          ]
+        }
+      }
+    },
+    "ki": {
+      "group": "combat", "trigger": "A monk's ki ability (Flurry of Blows and the rest).",
+      "volume": 0.5,
+      "layers": [
+        { "gain": 0.7, "noise": { "attack": 0.003, "release": 0.14, "from_hz": 110, "mode": "low" } },
+        {
+          "tune": { "bpm": 160, "voices": [{ "wave": "fm", "volume": 0.8, "ratio": 2, "index": 3, "index_end": 0.4, "index_decay": 0.5, "feedback": 0.3, "decay": 0.6, "sustain": 0.3, "notes": "C3/2" }] }
+        },
+        { "gain": 0.55, "voice": { "seconds": 0.6, "pitch": [[0, 112], [1, 108]], "vowels": "o u", "breath": 0.1, "attack": 0.06, "release": 0.25 } },
+        { "delay": 0.05, "gain": 0.35, "noise": { "attack": 0.002, "release": 0.16, "from_hz": 3000, "to_hz": 6000, "q": 8 } }
+      ]
+    },
+    "sneak-attack": {
+      "group": "combat", "trigger": "A rogue's Sneak Attack dice land.",
+      "volume": 0.55,
+      "layers": [
+        { "noise": { "attack": 0.08, "release": 0.05, "from_hz": 700, "to_hz": 2500, "q": 1.5 } },
+        { "delay": 0.12, "gain": 0.7, "noise": { "attack": 0.001, "release": 0.07, "from_hz": 2500 } },
+        { "delay": 0.12, "synth": { "wave_type": 2, "p_base_freq": 0.45, "p_freq_ramp": -0.5, "p_env_sustain": 0.05, "p_env_punch": 0.6, "p_env_decay": 0.15 } },
+        { "delay": 0.12, "gain": 0.6, "noise": { "attack": 0.002, "release": 0.08, "from_hz": 300, "mode": "low" } }
+      ]
+    },
+
+    "cry-beast": {
+      "group": "combat", "trigger": "A beast: the fight opens against one, or one dies.",
+      "volume": 0.55, "jitter": 0.08, "bits": 16,
+      "variants": {
+        "snarl": { "voice": { "seconds": 0.7, "pitch": [[0, 120], [0.3, 140], [1, 105]], "vowels": "a uh", "shift": 0.8, "breath": 0.5, "growl": 0.9, "jitter": 0.8, "attack": 0.04, "release": 0.15 } },
+        "bellow": { "voice": { "seconds": 0.8, "pitch": [[0, 90], [0.3, 120], [1, 80]], "vowels": "o a", "shift": 0.7, "breath": 0.5, "growl": 0.7, "jitter": 0.6, "attack": 0.05, "release": 0.2 } },
+        "screech": { "voice": { "seconds": 0.35, "pitch": [[0, 1200], [0.3, 1600], [1, 900]], "vowels": "i e", "shift": 1.8, "breath": 0.3, "jitter": 0.5, "attack": 0.01, "release": 0.1 } }
+      }
+    },
+    "cry-humanoid": {
+      "group": "combat", "trigger": "A humanoid: the fight opens against one, or one dies. The server sends the kind and the client plays a random take whose name starts with it: caster (tag caster, or a mage, priest(ess), shaman or wizard), small (Small or Tiny: goblins, kobolds), brute (orcs, bugbears, hobgoblins, gnolls, quaggoths), beastfolk (lizardfolk, kuo-toa, sahuagin, bullywugs, troglodytes, yuan-ti, thri-kreen, grimlocks, kenku, aarakocra, merfolk), else warrior. Shapechangers use cry-beast.",
+      "volume": 0.5, "jitter": 0.1, "bits": 16,
+      "variants": {
+        "warrior-1": { "sample": { "file": "shout-hael-4.wav", "source": "https://opengameart.org/content/male-gruntyelling-sounds", "license": "CC0" } },
+        "warrior-5": { "sample": { "file": "cry-warrior-5.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-6": { "sample": { "file": "cry-warrior-6.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-7": { "sample": { "file": "cry-warrior-7.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-8": { "sample": { "file": "cry-warrior-8.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-9": { "sample": { "file": "cry-warrior-9.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-10": { "sample": { "file": "cry-warrior-10.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-11": { "sample": { "file": "cry-warrior-11.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "warrior-12": { "sample": { "file": "cry-warrior-12.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "caster-1": { "sample": { "file": "cry-caster-1.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "caster-2": { "sample": { "file": "cry-caster-2.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "caster-3": { "sample": { "file": "cry-caster-3.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "brute-1": { "sample": { "file": "cry-brute-1.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-2": { "sample": { "file": "cry-brute-2.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-3": { "sample": { "file": "cry-brute-3.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-4": { "sample": { "file": "cry-brute-4.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-5": { "sample": { "file": "cry-brute-5.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-6": { "sample": { "file": "cry-brute-6.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-7": { "sample": { "file": "cry-brute-7.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-8": { "sample": { "file": "cry-brute-8.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "brute-9": { "sample": { "file": "cry-brute-9.wav", "source": "https://opengameart.org/node/153625", "license": "CC0" } },
+        "small-5": { "sample": { "file": "cry-small-5.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "small-6": { "sample": { "file": "cry-small-6.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "beastfolk-1": { "sample": { "file": "cry-beastfolk-1.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "beastfolk-2": { "sample": { "file": "cry-beastfolk-2.wav", "source": "https://opengameart.org/content/steampunk-fantasy-voices", "license": "CC0" } },
+        "beastfolk-3": { "sample": { "file": "cry-beastfolk-3.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } },
+        "beastfolk-4": { "sample": { "file": "cry-beastfolk-4.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } },
+        "beastfolk-5": { "sample": { "file": "cry-beastfolk-5.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } }
+      }
+    },
+    "cry-undead": {
+      "group": "combat", "trigger": "An undead creature: the fight opens against one, or one dies.",
+      "volume": 0.55, "jitter": 0.06,
+      "variants": {
+        "moan": { "voice": { "seconds": 1.4, "pitch": [[0, 120], [0.5, 105], [1, 95]], "vowels": "o u o", "shift": 0.9, "breath": 0.35, "vib_rate": 3, "vib_depth": 0.6, "attack": 0.25, "release": 0.4 } },
+        "wail": { "voice": { "seconds": 1.3, "pitch": [[0, 500], [0.4, 700], [1, 450]], "vowels": "u o", "shift": 1.2, "breath": 0.5, "vib_rate": 5, "vib_depth": 0.8, "attack": 0.2, "release": 0.4 } },
+        "rattle": {
+          "layers": [
+            { "repeat": 9, "every": 0.05, "scatter": 0.4, "fade": 0.92, "noise": { "attack": 0.001, "release": 0.03, "from_hz": 2500, "q": 3 } },
+            { "delay": 0.15, "gain": 0.3, "noise": { "attack": 0.05, "hold": 0.1, "release": 0.25, "from_hz": 5000, "mode": "high" } }
+          ]
+        },
+        "groan": { "voice": { "seconds": 1.0, "pitch": [[0, 90], [1, 78]], "vowels": "uh er", "shift": 0.85, "breath": 0.5, "growl": 0.6, "jitter": 0.5, "attack": 0.12, "release": 0.3 } }
+      }
+    },
+    "cry-monstrosity": {
+      "group": "combat", "trigger": "A monstrosity: the fight opens against one, or one dies.",
+      "volume": 0.5, "jitter": 0.06,
+      "variants": {
+        "roar": {
+          "layers": [
+            { "voice": { "seconds": 1.1, "pitch": [[0, 80], [0.25, 110], [1, 70]], "vowels": "a o", "shift": 0.65, "breath": 0.55, "growl": 0.9, "jitter": 0.8, "attack": 0.06, "release": 0.3 } },
+            { "gain": 0.5, "noise": { "attack": 0.08, "hold": 0.4, "release": 0.5, "from_hz": 120, "mode": "low" } }
+          ]
+        },
+        "shriek": { "voice": { "seconds": 0.6, "pitch": [[0, 900], [0.3, 1300], [1, 700]], "vowels": "i ae", "shift": 1.6, "breath": 0.4, "growl": 0.3, "jitter": 0.7, "attack": 0.02, "release": 0.15 } },
+        "chitter": {
+          "layers": [
+            { "repeat": 12, "every": 0.035, "scatter": 0.3, "fade": 0.95, "noise": { "attack": 0.001, "release": 0.025, "from_hz": 3500, "q": 4 } },
+            { "gain": 0.35, "voice": { "seconds": 0.42, "pitch": [[0, 260], [1, 240]], "vowels": "i", "shift": 1.5, "breath": 0.3, "growl": 0.8, "jitter": 0.6 } }
+          ]
+        },
+        "hiss": {
+          "layers": [
+            { "noise": { "attack": 0.06, "hold": 0.4, "release": 0.35, "from_hz": 4000, "mode": "high" } },
+            { "gain": 0.5, "noise": { "attack": 0.06, "hold": 0.35, "release": 0.3, "from_hz": 6500, "q": 2 } }
+          ]
+        }
+      }
+    },
+    "cry-other": {
+      "group": "combat", "trigger": "Any other creature (plant, elemental, giant, fey, ooze, dragon, construct, aberration): the fight opens, or one dies.",
+      "volume": 0.5, "jitter": 0.06,
+      "variants": {
+        "plant": {
+          "layers": [
+            { "noise": { "attack": 0.1, "hold": 0.25, "release": 0.25, "from_hz": 300, "to_hz": 200, "q": 6 } },
+            { "repeat": 6, "every": 0.09, "scatter": 0.5, "gain": 0.4, "fade": 0.9, "noise": { "attack": 0.002, "release": 0.04, "from_hz": 3000, "mode": "high" } }
+          ]
+        },
+        "elemental": {
+          "layers": [
+            { "noise": { "attack": 0.15, "hold": 0.4, "release": 0.5, "from_hz": 120, "mode": "low" } },
+            { "gain": 0.6, "noise": { "attack": 0.2, "hold": 0.3, "release": 0.5, "from_hz": 400, "to_hz": 1500, "q": 1 } }
+          ]
+        },
+        "giant": {
+          "voice": { "seconds": 0.9, "pitch": [[0, 70], [0.3, 85], [1, 60]], "vowels": "a o", "shift": 0.6, "breath": 0.3, "growl": 0.5, "jitter": 0.4, "aspirate": 0.04, "attack": 0.05, "release": 0.25 }
+        },
+        "fey": {
+          "layers": [
+            {
+              "tune": { "bpm": 220, "voices": [{ "wave": "fm", "volume": 0.5, "ratio": 3.01, "index": 1.5, "index_end": 0.3, "index_decay": 0.08, "decay": 0.15, "notes": "E7/32 C7/32 A6/32 E7/32 G7/16" }] }
+            },
+            {
+              "delay": 0.25,
+              "repeat": 4,
+              "every": 0.09,
+              "scatter": 0.1,
+              "gain": 0.45,
+              "fade": 0.85,
+              "voice": { "seconds": 0.07, "pitch": [[0, 650], [1, 600]], "vowels": "i", "aspirate": 0.02, "breath": 0.25, "release": 0.03 }
+            }
+          ]
+        },
+        "ooze": {
+          "layers": [
+            { "synth": { "wave_type": 2, "p_base_freq": 0.15, "p_freq_ramp": 0.2, "p_repeat_speed": 0.3, "p_env_sustain": 0.6, "p_env_decay": 0.3, "p_lpf_freq": 0.3 } },
+            { "gain": 0.5, "noise": { "attack": 0.05, "hold": 0.3, "release": 0.4, "from_hz": 250, "q": 4 } }
+          ]
+        },
+        "dragon": {
+          "layers": [
+            {
+              "voice": { "seconds": 1.5, "pitch": [[0, 65], [0.25, 90], [0.8, 80], [1, 55]], "vowels": "a o u", "shift": 0.55, "breath": 0.6, "growl": 0.95, "jitter": 0.9, "attack": 0.08, "release": 0.4 }
+            },
+            { "gain": 0.6, "noise": { "attack": 0.1, "hold": 0.6, "release": 0.6, "from_hz": 100, "mode": "low" } },
+            { "delay": 0.4, "gain": 0.3, "noise": { "attack": 0.3, "hold": 0.2, "release": 0.5, "from_hz": 600, "to_hz": 2000, "q": 0.8 } }
+          ]
+        },
+        "construct": {
+          "layers": [
+            { "repeat": 3, "every": 0.18, "fade": 0.8, "noise": { "attack": 0.001, "release": 0.15, "from_hz": 1800, "q": 10 } },
+            { "tune": { "bpm": 90, "voices": [{ "wave": "fm", "volume": 0.6, "ratio": 1.41, "index": 4, "index_end": 0.5, "index_decay": 0.4, "decay": 0.6, "sustain": 0.2, "notes": "C3/4." }] } },
+            { "gain": 0.4, "noise": { "attack": 0.1, "hold": 0.3, "release": 0.3, "from_hz": 500, "q": 3 } }
+          ]
+        },
+        "aberration": {
+          "layers": [
+            {
+              "voice": { "seconds": 1.1, "pitch": [[0, 300], [1, 200]], "vowels": "i u i u e", "shift": 1.3, "breath": 0.3, "growl": 0.4, "vib_rate": 11, "vib_depth": 3, "attack": 0.1, "release": 0.3 }
+            },
+            { "gain": 0.4, "tune": { "bpm": 110, "voices": [{ "wave": "fm", "volume": 0.4, "ratio": 1.007, "index": 2, "feedback": 0.4, "decay": 0.9, "sustain": 0.2, "notes": "C#4/2" }] } }
+          ]
+        }
+      }
+    },
+
+    "fight-start": {
+      "group": "combat", "trigger": "A fight opens (the opening line).",
+      "volume": 0.55, "jitter": 0, "priority": 50,
+      "variants": {
+        "grassland": {
+          "tune": {
+            "bpm": 140,
+            "voices": [
+              { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.2, "sustain": 0.4, "notes": "D5/16 D5/16 D5/16 A5/4." },
+              { "wave": "square", "duty": 0.25, "volume": 0.4, "decay": 0.2, "sustain": 0.4, "notes": "A4/16 A4/16 A4/16 E5/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "D3/16 D3/16 D3/16 D2/4." },
+              { "wave": "noise", "volume": 0.4, "notes": "k/16 s/16 s/16 k/4." }
+            ]
+          }
+        },
+        "forest": {
+          "tune": {
+            "bpm": 140,
+            "voices": [
+              { "wave": "square", "duty": 0.125, "volume": 0.5, "decay": 0.2, "sustain": 0.4, "notes": "A4/16 C5/16 E5/16 D5/4." },
+              { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.2, "sustain": 0.4, "notes": "E4/16 A4/16 C5/16 A4/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "A2/8. A2/4." },
+              { "wave": "noise", "volume": 0.35, "notes": "s/16 s/16 s/16 k/4." }
+            ]
+          }
+        },
+        "hill": {
+          "tune": {
+            "bpm": 130,
+            "voices": [
+              { "wave": "fm", "volume": 0.55, "index": 2, "feedback": 0.3, "decay": 0.3, "sustain": 0.6, "notes": "E4/8 B4/16 E5/4." },
+              { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.2, "sustain": 0.4, "notes": "B3/8 G4/16 B4/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "E2/8 E2/16 E2/4." },
+              { "wave": "noise", "volume": 0.4, "notes": "k/8 s/16 k/4." }
+            ]
+          }
+        },
+        "mountain": {
+          "tune": {
+            "bpm": 120,
+            "voices": [
+              { "wave": "fm", "volume": 0.6, "index": 2.5, "feedback": 0.35, "decay": 0.3, "sustain": 0.6, "notes": "G3/16 G3/16 G3/16 D4/4." },
+              { "wave": "fm", "volume": 0.45, "index": 2, "feedback": 0.3, "decay": 0.3, "sustain": 0.6, "notes": "D3/16 D3/16 D3/16 A3/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "G1/16 G1/16 G1/16 G2/4." },
+              { "wave": "noise", "volume": 0.45, "notes": "k/16 k/16 k/16 k/4." },
+              { "wave": "noise", "volume": 0.2, "decay": 0.8, "notes": "r/16 r/16 r/16 C8/4." }
+            ]
+          }
+        },
+        "arctic": {
+          "tune": {
+            "bpm": 130,
+            "voices": [
+              { "wave": "fm", "volume": 0.6, "ratio": 3.5, "index": 2, "index_end": 0.2, "index_decay": 0.3, "decay": 0.5, "notes": "B5/16 F#5/16 D5/16 B4/4." },
+              { "wave": "square", "duty": 0.125, "volume": 0.25, "delay": 0.12, "decay": 0.3, "notes": "B5/16 F#5/16 D5/16 B4/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "B1/4 B1/4." },
+              { "wave": "noise", "volume": 0.3, "notes": "h/16 h/16 h/16 s/4." }
+            ]
+          }
+        },
+        "desert": {
+          "tune": {
+            "bpm": 150,
+            "voices": [
+              { "wave": "square", "duty": 0.25, "volume": 0.5, "decay": 0.2, "sustain": 0.4, "notes": "E5/16 F5/16 G#5/16 F5/16 E5/4." },
+              { "wave": "triangle", "volume": 0.4, "notes": "E3/16 F3/16 G#3/16 F3/16 E3/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "E2/8 E2/8 E2/4." },
+              { "wave": "noise", "volume": 0.4, "notes": "k/16 s/16 k/16 s/16 k/4." }
+            ]
+          }
+        },
+        "swamp": {
+          "tune": {
+            "bpm": 120,
+            "voices": [
+              { "wave": "square", "duty": 0.125, "volume": 0.5, "decay": 0.3, "sustain": 0.5, "notes": "C4/16 Db4/16 C4/16 G3/4." },
+              { "wave": "saw", "volume": 0.3, "decay": 0.4, "sustain": 0.5, "notes": "G3/8. Gb3/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "C2/8. C2/4." },
+              { "wave": "noise", "volume": 0.35, "notes": "k/8. s/4." }
+            ]
+          }
+        },
+        "coast": {
+          "tune": {
+            "bpm": 140,
+            "voices": [
+              { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.2, "sustain": 0.4, "notes": "D5/16 G5/16 Bb5/16 A5/4." },
+              { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.2, "sustain": 0.4, "notes": "Bb4/16 D5/16 G5/16 F#5/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "G2/8. D3/4." },
+              { "wave": "noise", "volume": 0.35, "notes": "k/16 h/16 s/16 k/4." }
+            ]
+          }
+        },
+        "urban": {
+          "tune": {
+            "bpm": 140,
+            "voices": [
+              { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.2, "sustain": 0.4, "notes": "C5/16 C5/16 C5/16 G5/4." },
+              { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.2, "sustain": 0.4, "notes": "G4/16 G4/16 G4/16 Eb5/4." },
+              { "wave": "triangle", "volume": 0.7, "notes": "C3/16 C3/16 C3/16 C2/4." },
+              { "wave": "noise", "volume": 0.4, "notes": "s/32 s/32 s/32 s/32 s/32 s/32 k/4." }
+            ]
+          }
+        },
+        "underground": {
+          "tune": {
+            "bpm": 110,
+            "voices": [
+              { "wave": "triangle", "volume": 0.7, "notes": "D3/16 F3/16 Ab3/16 G3/4." },
+              { "wave": "square", "duty": 0.125, "volume": 0.3, "delay": 0.15, "decay": 0.4, "sustain": 0.3, "notes": "D3/16 F3/16 Ab3/16 G3/4." },
+              { "wave": "fm", "volume": 0.4, "ratio": 0.5, "index": 1.5, "decay": 0.8, "sustain": 0.3, "notes": "D2/4." },
+              { "wave": "noise", "volume": 0.45, "notes": "k/8 r/16 k/4." }
+            ]
+          }
+        }
+      }
+    },
+    "flee": {
+      "group": "combat", "trigger": "You get away (a flee or a party retreat succeeds).",
+      "volume": 0.45, "jitter": 0,
+      "layers": [
+        { "repeat": 4, "every": 0.17, "scatter": 0.12, "fade": 0.85, "noise": { "attack": 0.002, "release": 0.05, "from_hz": 500, "q": 1.2 } },
+        { "delay": 0.085, "repeat": 4, "every": 0.17, "scatter": 0.12, "fade": 0.85, "noise": { "attack": 0.002, "release": 0.05, "from_hz": 380, "q": 1.2 } },
+        { "delay": 0.55, "gain": 0.4, "noise": { "attack": 0.03, "release": 0.15, "from_hz": 1500, "to_hz": 600, "q": 1.2 } }
+      ]
+    },
+    "victory": {
+      "group": "jingle", "trigger": "The last foe falls: the fight is won.",
+      "volume": 0.5, "jitter": 0, "priority": 80, "duck": true,
+      "tune": { "bpm": 160, "voices": [
+        { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.3, "sustain": 0.5, "notes": "G4/16 C5/16 E5/16 G5/8 E5/16 G5/2" },
+        { "wave": "square", "duty": 0.25, "volume": 0.4, "decay": 0.3, "sustain": 0.5, "notes": "E4/16 G4/16 C5/16 E5/8 C5/16 E5/2" },
+        { "wave": "triangle", "volume": 0.7, "notes": "C3/8 G3/8 C3/8. C4/2" },
+        { "wave": "noise", "volume": 0.3, "notes": "r/8 r/8 s/16 s/16 k/2" }
+      ] }
+    },
+    "defeat": {
+      "group": "jingle", "trigger": "You fall in the fight.",
+      "volume": 0.5, "jitter": 0, "priority": 80, "duck": true,
+      "tune": { "bpm": 90, "voices": [
+        { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.4, "sustain": 0.4, "notes": "G4/8 F#4/8 F4/8 E4/2" },
+        { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.4, "sustain": 0.4, "notes": "C4/8 B3/8 Bb3/8 A3/2" },
+        { "wave": "triangle", "volume": 0.7, "notes": "C3/4. A2/2" }
+      ] }
+    },
+    "your-turn": {
+      "group": "combat", "trigger": "Party fights: your turn starts.",
+      "volume": 0.4, "jitter": 0,
+      "tune": { "bpm": 180, "voices": [
+        { "wave": "square", "duty": 0.25, "volume": 0.5, "decay": 0.25, "notes": "E6/16 B6/8" }
+      ] }
+    },
+
+    "level-up": {
+      "group": "jingle", "trigger": "You reach a new level (from any XP).",
+      "volume": 0.55, "jitter": 0, "priority": 100, "duck": true,
+      "tune": {
+        "bpm": 140,
+        "voices": [
+          {
+            "wave": "fm",
+            "volume": 0.55,
+            "index": 2.5,
+            "index_end": 0.6,
+            "index_decay": 0.25,
+            "feedback": 0.25,
+            "decay": 0.4,
+            "sustain": 0.6,
+            "gate": 0.95,
+            "notes": "C5/16 E5/16 G5/16 C6/16 E6/8. C6/16 D6/8 E6/8 F6/8 E6/8 D6/8 B5/8 C6/2"
+          },
+          { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.3, "sustain": 0.5, "notes": "r/4 G5/8. E5/16 F5/8 G5/8 A5/8 G5/8 F5/8 D5/8 E5/2" },
+          { "wave": "triangle", "volume": 0.75, "notes": "C3/4 C3/8 G3/8 B2/8 G3/8 F3/8 A3/8 G3/8 G2/8 C3/2" },
+          { "wave": "square", "duty": 0.125, "volume": 0.2, "decay": 0.1, "sustain": 0.3, "notes": "r/1 r/4 C6/32 E6/32 G6/32 C7/32 G6/32 C7/32 E7/32 G7/32 C8/4" },
+          { "wave": "noise", "volume": 0.35, "notes": "k/4 k/8 h/16 h/16 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/4" },
+          { "wave": "noise", "volume": 0.2, "decay": 1.0, "notes": "r/1 r/4 C8/2" }
+        ]
+      }
+    },
+    "quest-accepted": {
+      "group": "jingle", "trigger": "You take on a quest.",
+      "volume": 0.5, "jitter": 0, "priority": 60, "duck": true,
+      "tune": { "bpm": 170, "voices": [
+        { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.25, "sustain": 0.4, "notes": "D5/16 G5/16 D6/8." },
+        { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.25, "sustain": 0.4, "notes": "B4/16 D5/16 B5/8." },
+        { "wave": "triangle", "volume": 0.7, "notes": "G3/16 B3/16 G3/8." }
+      ] }
+    },
+    "quest-step": {
+      "group": "jingle", "trigger": "A quest moves on to its next step.",
+      "volume": 0.45, "jitter": 0, "priority": 40,
+      "tune": { "bpm": 180, "voices": [
+        { "wave": "triangle", "volume": 0.7, "decay": 0.3, "sustain": 0.3, "notes": "A5/16 D6/8" },
+        { "wave": "square", "duty": 0.125, "volume": 0.3, "decay": 0.25, "notes": "F#5/16 A5/8" }
+      ] }
+    },
+    "quest-complete": {
+      "group": "jingle", "trigger": "A quest is finished (the rewards screen).",
+      "volume": 0.55, "jitter": 0, "priority": 90, "duck": true,
+      "tune": {
+        "bpm": 130,
+        "voices": [
+          { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.3, "sustain": 0.5, "notes": "C5/16 G5/16 E5/16 C6/8. G5/16 C6/4" },
+          { "wave": "square", "duty": 0.25, "volume": 0.35, "decay": 0.3, "sustain": 0.5, "notes": "E4/16 E5/16 C5/16 G5/8. E5/16 G5/4" },
+          { "wave": "triangle", "volume": 0.7, "notes": "C3/8 G3/8 F3/8 G3/16 C3/4" },
+          { "wave": "noise", "volume": 0.25, "notes": "k/8 h/8 s/8 h/16 k/4" }
+        ]
+      }
+    },
+    "badge": {
+      "group": "jingle", "trigger": "A kept save earns a badge.",
+      "volume": 0.5, "jitter": 0, "priority": 95, "duck": true,
+      "tune": { "bpm": 200, "voices": [
+        { "wave": "square", "duty": 0.125, "volume": 0.5, "decay": 0.2, "sustain": 0.3, "notes": "E6/32 G6/32 B6/32 E7/16 r/32 E7/32 B6/32 E7/8." },
+        { "wave": "triangle", "volume": 0.6, "delay": 0.05, "decay": 0.3, "notes": "B5/32 E6/32 G6/32 B6/16 r/32 B6/32 G6/32 B6/8." },
+        { "wave": "noise", "volume": 0.2, "notes": "h/32 h/32 h/32 h/16 r/32 h/32 h/32 h/8." }
+      ] }
+    },
+    "discover": {
+      "group": "jingle", "trigger": "You find a new place.",
+      "volume": 0.5, "jitter": 0, "priority": 70, "duck": true,
+      "tune": { "bpm": 150, "voices": [
+        { "wave": "triangle", "volume": 0.7, "decay": 0.5, "sustain": 0.4, "notes": "D5/8 A5/8 F#5/8 D6/4" },
+        { "wave": "square", "duty": 0.25, "volume": 0.25, "delay": 0.12, "decay": 0.4, "sustain": 0.3, "notes": "D5/8 A5/8 F#5/8 D6/4" }
+      ] }
+    },
+    "save-kept": {
+      "group": "jingle", "trigger": "A deliberate save is kept.",
+      "volume": 0.45, "jitter": 0, "priority": 30,
+      "tune": { "bpm": 180, "voices": [
+        { "wave": "triangle", "volume": 0.7, "decay": 0.3, "sustain": 0.3, "notes": "G5/16 C6/8" },
+        { "wave": "square", "duty": 0.125, "volume": 0.25, "decay": 0.25, "notes": "E5/16 G5/8" }
+      ] }
+    },
+
+    "coins": {
+      "group": "jingle", "trigger": "A buy or sell at a shop goes through.",
+      "volume": 0.25, "jitter": 0.03, "bits": 16,
+      "variants": {
+        "coin1": { "sample": { "file": "coin-ad1.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } },
+        "coin2": { "sample": { "file": "coin-ad2.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } },
+        "coin3": { "sample": { "file": "coin-ad3.wav", "source": "https://opengameart.org/content/rpg-sound-pack", "license": "CC0" } }
+      }
+    },
+    "error": {
+      "group": "jingle", "trigger": "You try something the game refuses (an action fails, a combat move isn't allowed).",
+      "volume": 0.35, "jitter": 0,
+      "tune": {
+        "bpm": 160,
+        "voices": [
+          { "wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.1, "sustain": 0.6, "gate": 0.85, "notes": "A3/16 r/32 F3/8" },
+          { "wave": "triangle", "volume": 0.6, "gate": 0.85, "notes": "A2/16 r/32 F2/8" }
+        ]
+      }
+    },
+    "music-fight-easy": {
+      "group": "music", "trigger": "Fight music for a trivial or easy fight (the guardrail's bands): bright skirmish. Loops; a random take each fight.",
+      "volume": 0.5, "jitter": 0,
+      "variants": {
+        "a": { "tune": {
+          "bpm": 156,
+          "voices": [
+            {"wave": "square", "duty": 0.5, "decay": 0.25, "sustain": 0.5, "gate": 0.85, "volume": 0.45, "notes": "D5/8 F#5/8 A5/8 F#5/8 D6/4 A5/4 G5/8 E5/8 C5/8 E5/8 G5/4. E5/8 D5/8 E5/8 F#5/8 G5/8 B5/4 A5/4 A5/2 r/4 F#5/8 G5/8 A5/8 F#5/8 D5/8 F#5/8 A5/4 D6/4 C6/8 B5/8 A5/8 G5/8 E5/4 G5/4 B5/8 A5/8 G5/8 F#5/8 G5/4 B5/4 A5/2. r/4 F#5/4 D5/8 F#5/8 B5/4 A5/4 G5/4 B4/8 D5/8 G5/4 F#5/4 F#5/8 E5/8 D5/8 E5/8 F#5/4 A5/4 E5/2 C#5/4 E5/4 D5/8 G5/8 B5/8 G5/8 D6/4 B5/4 C6/8 G5/8 E5/8 G5/8 C6/4 E6/4 D6/4 A5/8 F#5/8 D5/4 F#5/4 D5/2 r/2"},
+            {"wave": "triangle", "volume": 0.7, "gate": 0.8, "notes": "D2/4 A2/4 D2/4 A2/4 C2/4 G2/4 C2/4 G2/4 G2/4 D3/4 G2/4 D3/4 D2/4 A2/4 D2/4 A2/4 D2/4 A2/4 D2/4 A2/4 C2/4 G2/4 C2/4 G2/4 G2/4 D3/4 G2/4 D3/4 A2/4 E3/4 A2/4 E3/4 B2/4 F#3/4 B2/4 F#3/4 G2/4 D3/4 G2/4 D3/4 D2/4 A2/4 D2/4 A2/4 A2/4 E3/4 A2/4 E3/4 G2/4 D3/4 G2/4 D3/4 C2/4 G2/4 C2/4 G2/4 D2/4 A2/4 D2/4 A2/4 D2/4 A2/4 D2/4 A2/4"},
+            {"wave": "square", "duty": 0.125, "decay": 0.1, "sustain": 0.3, "gate": 0.7, "volume": 0.15, "notes": "D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 C4/8 E4/8 G4/8 E4/8 C4/8 E4/8 G4/8 E4/8 G4/8 B4/8 D5/8 B4/8 G4/8 B4/8 D5/8 B4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 C4/8 E4/8 G4/8 E4/8 C4/8 E4/8 G4/8 E4/8 G4/8 B4/8 D5/8 B4/8 G4/8 B4/8 D5/8 B4/8 A4/8 C#5/8 E5/8 C#5/8 A4/8 C#5/8 E5/8 C#5/8 B4/8 D5/8 F#5/8 D5/8 B4/8 D5/8 F#5/8 D5/8 G4/8 B4/8 D5/8 B4/8 G4/8 B4/8 D5/8 B4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 A4/8 C#5/8 E5/8 C#5/8 A4/8 C#5/8 E5/8 C#5/8 G4/8 B4/8 D5/8 B4/8 G4/8 B4/8 D5/8 B4/8 C4/8 E4/8 G4/8 E4/8 C4/8 E4/8 G4/8 E4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 A4/8 F#4/8"},
+            {"wave": "noise", "volume": 0.28, "notes": "k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 s/16 s/16 s/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 s/16 s/16 s/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 s/16 s/16 s/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 h/8 s/8 h/8 k/8 h/8 s/8 s/16 s/16 k/8 s/16 s/16 s/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16"}
+          ]
+        } },
+        "b": { "tune": {
+          "bpm": 168,
+          "voices": [
+            {"wave": "square", "duty": 0.25, "decay": 0.2, "sustain": 0.5, "gate": 0.85, "volume": 0.45, "notes": "E5/8 F#5/8 G5/8 B5/8 A5/8 G5/8 F#5/8 E5/8 D5/8 A5/8 F#5/8 D5/8 E5/8 G5/8 B5/8 E6/8 D6/8 B5/8 A5/4 F#5/8 D5/4 F#5/8 G5/8 F#5/8 E5/8 B5/8 E5/8 G5/8 A5/8 F#5/8 D5/8 F#5/8 A5/8 D6/8 E6/8 D6/8 C6/8 G5/8 E5/8 G5/8 F#5/4. D#5/4. D6/8 B5/8 G5/8 B5/8 D6/8 G6/8 F#6/8 E6/8 D6/8 A5/8 F#5/8 A5/8 B5/8 G5/8 E5/8 G5/8 B5/8 E6/8 E6/4 C6/8 G5/4 E5/8 A5/8 C6/8 E6/8 C6/8 A5/8 E5/8 D#5/8 F#5/8 B5/8 A5/8 F#5/8 D#5/8 E5/8 G5/8 B5/8 G5/8 E5/8 B4/8 E5/4. r/4."},
+            {"wave": "triangle", "volume": 0.7, "gate": 0.8, "notes": "E2/4 B2/8 E2/4 B2/8 D2/4 A2/8 D2/4 A2/8 E2/4 B2/8 E2/4 B2/8 D2/4 A2/8 D2/4 A2/8 E2/4 B2/8 E2/4 B2/8 D2/4 A2/8 D2/4 A2/8 C2/4 G2/8 C2/4 G2/8 B2/4 F#3/8 B2/4 F#3/8 G2/4 D3/8 G2/4 D3/8 D2/4 A2/8 D2/4 A2/8 E2/4 B2/8 E2/4 B2/8 C2/4 G2/8 C2/4 G2/8 A2/4 E3/8 A2/4 E3/8 B2/4 F#3/8 B2/4 F#3/8 E2/4 B2/8 E2/4 B2/8 E2/4 B2/8 E2/4 B2/8"},
+            {"wave": "square", "duty": 0.5, "decay": 0.08, "sustain": 0.2, "gate": 0.6, "volume": 0.14, "notes": "E4/8 G4/8 B4/8 G4/8 E4/8 G4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 E4/8 G4/8 B4/8 G4/8 E4/8 G4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 E4/8 G4/8 B4/8 G4/8 E4/8 G4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 C4/8 E4/8 G4/8 E4/8 C4/8 E4/8 B4/8 D#5/8 F#5/8 D#5/8 B4/8 D#5/8 G4/8 B4/8 D5/8 B4/8 G4/8 B4/8 D4/8 F#4/8 A4/8 F#4/8 D4/8 F#4/8 E4/8 G4/8 B4/8 G4/8 E4/8 G4/8 C4/8 E4/8 G4/8 E4/8 C4/8 E4/8 A4/8 C5/8 E5/8 C5/8 A4/8 C5/8 B4/8 D#5/8 F#5/8 D#5/8 B4/8 D#5/8 E4/8 G4/8 B4/8 G4/8 E4/8 G4/8 E4/8 G4/8 B4/8 G4/8 E4/8 G4/8"},
+            {"wave": "noise", "volume": 0.26, "notes": "k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 s/16 s/16 s/8 s/16 s/16 s/8 k/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 h/8 h/8 s/8 h/8 h/8 k/8 s/16 s/16 s/8 s/16 s/16 s/8 k/8"}
+          ]
+        } }
+      }
+    },
+    "music-fight-fair": {
+      "group": "music", "trigger": "Fight music for a fair fight. Loops; a random take each fight.",
+      "volume": 0.5, "jitter": 0,
+      "variants": {
+        "b": { "tune": {
+          "bpm": 144,
+          "voices": [
+            {"wave": "fm", "ratio": 1, "index": 2.5, "index_end": 0.6, "index_decay": 0.2, "feedback": 0.3, "decay": 0.35, "sustain": 0.55, "gate": 0.92, "volume": 0.5, "notes": "D5/4. E5/8 F5/4 A5/4 G5/8 F5/8 E5/8 F5/8 D5/2 D5/4 F5/8 Bb5/8 A5/4 F5/4 G5/4. A5/8 G5/4 E5/4 D5/4. E5/8 F5/4 A5/4 D6/8 C6/8 A5/8 G5/8 A5/2 Bb5/4 A5/8 G5/8 F5/4 D5/4 E5/2 C#5/2 Bb5/4. A5/8 G5/4 D5/4 G5/8 A5/8 Bb5/8 C6/8 D6/2 F5/4. E5/8 D5/4 A4/4 D5/2. r/4 F5/8 G5/8 A5/8 Bb5/8 C6/4 D6/4 E6/4 D6/8 C6/8 G5/4 E5/4 C#6/4 E6/4 A5/4 G5/4 F5/8 E5/8 D5/8 C#5/8 E5/2"},
+            {"wave": "fm", "ratio": 1, "index": 1.6, "index_end": 0.4, "index_decay": 0.08, "feedback": 0.5, "decay": 0.12, "sustain": 0.5, "gate": 0.8, "volume": 0.5, "notes": "D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 C2/8 C2/16 C2/16 C2/8 C2/16 C2/16 C2/8 C2/16 C2/16 C2/8 C2/16 C2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 G2/8 G2/16 G2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 A#2/8 A#2/16 A#2/16 C2/8 C2/16 C2/16 C2/8 C2/16 C2/16 C2/8 C2/16 C2/16 C2/8 C2/16 C2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16"},
+            {"wave": "square", "duty": 0.25, "decay": 0.08, "sustain": 0.3, "gate": 0.6, "volume": 0.16, "notes": "r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 D5/8 r/8 F5/8 r/8 D5/8 r/8 F5/8 r/8 E4/8 r/8 G4/8 r/8 E4/8 r/8 G4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 D5/8 r/8 F5/8 r/8 D5/8 r/8 F5/8 r/8 C#5/8 r/8 E5/8 r/8 C#5/8 r/8 E5/8 r/8 A#4/8 r/8 D5/8 r/8 A#4/8 r/8 D5/8 r/8 A#4/8 r/8 D5/8 r/8 A#4/8 r/8 D5/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 F4/8 r/8 A4/8 r/8 D5/8 r/8 F5/8 r/8 D5/8 r/8 F5/8 r/8 E4/8 r/8 G4/8 r/8 E4/8 r/8 G4/8 r/8 C#5/8 r/8 E5/8 r/8 C#5/8 r/8 E5/8 r/8 C#5/8 r/8 E5/8 r/8 C#5/8 r/8 E5/8"},
+            {"wave": "noise", "volume": 0.3, "notes": "k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/8 s/8 h/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/16 h/16 s/8 h/8 k/8 k/16 h/16 s/8 h/8 k/8 h/8 s/8 h/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16"}
+          ]
+        } }
+      }
+    },
+    "music-fight-tough": {
+      "group": "music", "trigger": "Fight music for a tough fight: darker, heavier. Loops; a random take each fight.",
+      "volume": 0.5, "jitter": 0,
+      "variants": {
+        "a": { "tune": {
+          "bpm": 138,
+          "voices": [
+            {"wave": "square", "duty": 0.25, "decay": 0.3, "sustain": 0.5, "gate": 0.9, "volume": 0.45, "notes": "E5/8 F5/8 G#5/8 F5/8 E5/4 B4/4 C5/8 B4/8 A4/8 G#4/8 A4/2 B4/8 C5/8 D5/8 C5/8 B4/4 G#4/4 A4/4. C5/8 F5/2 E5/8 F5/8 G#5/8 B5/8 A5/4 G#5/4 F5/8 E5/8 D5/8 F5/8 A5/2 C6/4 B5/8 A5/8 G#5/4 F5/4 E5/2. r/4 A4/8 C5/8 E5/8 A5/8 G#5/4 E5/4 F5/8 E5/8 D5/8 C5/8 B4/2 D5/8 F5/8 A5/8 D6/8 C6/4 A5/4 B5/8 A5/8 G#5/8 F5/8 E5/2 F5/4 A5/4 C6/4 B5/8 A5/8 G#5/4 F5/8 E5/8 F5/4 G#5/4 A5/8 B5/8 C6/8 D6/8 C6/4 A5/4 G#5/8 F5/8 E5/8 D5/8 E5/2"},
+            {"wave": "fm", "ratio": 1, "index": 2.2, "index_end": 0.4, "index_decay": 0.08, "feedback": 0.6, "decay": 0.12, "sustain": 0.5, "gate": 0.8, "volume": 0.55, "notes": "E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 A2/8 A2/16 A2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 D2/8 D2/16 D2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 F2/8 F2/16 F2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16 E2/8 E2/16 E2/16"},
+            {"wave": "triangle", "volume": 0.55, "decay": 0.2, "sustain": 0.3, "notes": "E1/4 B1/4 E1/4 B1/4 F1/4 C2/4 F1/4 C2/4 E1/4 B1/4 E1/4 B1/4 F1/4 C2/4 F1/4 C2/4 E1/4 B1/4 E1/4 B1/4 D1/4 A1/4 D1/4 A1/4 F1/4 C2/4 F1/4 C2/4 E1/4 B1/4 E1/4 B1/4 A1/4 E2/4 A1/4 E2/4 A1/4 E2/4 A1/4 E2/4 D1/4 A1/4 D1/4 A1/4 D1/4 A1/4 D1/4 A1/4 F1/4 C2/4 F1/4 C2/4 E1/4 B1/4 E1/4 B1/4 F1/4 C2/4 F1/4 C2/4 E1/4 B1/4 E1/4 B1/4"},
+            {"wave": "saw", "decay": 0.6, "sustain": 0.6, "gate": 0.95, "volume": 0.12, "notes": "G#3/1 A3/1 G#3/1 A3/1 G#3/1 F3/1 A3/1 G#3/1 C4/1 C4/1 F3/1 F3/1 A3/1 G#3/1 A3/1 G#3/1"},
+            {"wave": "noise", "volume": 0.32, "notes": "k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/8 s/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/16 k/16 s/8 h/8 k/8 k/16 k/16 s/8 s/8 k/8 k/8 s/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16"}
+          ]
+        } },
+        "b": { "tune": {
+          "bpm": 126,
+          "voices": [
+            {"wave": "fm", "ratio": 1, "index": 3, "index_end": 0.6, "index_decay": 0.2, "feedback": 0.4, "decay": 0.35, "sustain": 0.55, "gate": 0.92, "volume": 0.5, "notes": "C5/2 Eb5/4 G5/4 F5/8 Eb5/8 D5/8 Eb5/8 C5/2 C5/4. Eb5/8 Ab5/4 G5/4 F5/2. r/4 F5/4 Ab5/4 C6/4 Ab5/4 G5/8 F5/8 Eb5/8 F5/8 Ab5/2 G5/4. F5/8 Eb5/4 D5/4 B4/2 D5/2 C5/2 G5/4 C6/4 Bb5/8 Ab5/8 G5/8 Ab5/8 G5/2 Ab5/4. G5/8 F5/4 Eb5/4 C5/2. r/4 F5/4 Ab5/4 C6/4 Eb6/4 D6/4. C6/8 B5/4 G5/4 C6/4 G5/4 Eb5/4 C5/4 D5/8 Eb5/8 F5/8 D5/8 B4/2"},
+            {"wave": "fm", "ratio": 1, "index": 1.6, "index_end": 0.4, "index_decay": 0.08, "feedback": 0.5, "decay": 0.12, "sustain": 0.5, "gate": 0.8, "volume": 0.5, "notes": "C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 G#2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 F2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 C2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8 G2/8"},
+            {"wave": "fm", "ratio": 1, "index": 2.5, "index_end": 0.6, "index_decay": 0.2, "feedback": 0.3, "decay": 0.15, "sustain": 0.2, "gate": 0.92, "volume": 0.3, "notes": "C4/8. C4/16 r/4 C4/8. C4/16 r/4 C4/8. C4/16 r/4 C4/8. C4/16 r/4 G#4/8. G#4/16 r/4 G#4/8. G#4/16 r/4 G#4/8. G#4/16 r/4 G#4/8. G#4/16 r/4 F4/8. F4/16 r/4 F4/8. F4/16 r/4 F4/8. F4/16 r/4 F4/8. F4/16 r/4 G4/8. G4/16 r/4 G4/8. G4/16 r/4 G4/8. G4/16 r/4 G4/8. G4/16 r/4 C4/8. C4/16 r/4 C4/8. C4/16 r/4 C4/8. C4/16 r/4 C4/8. C4/16 r/4 G#4/8. G#4/16 r/4 G#4/8. G#4/16 r/4 G#4/8. G#4/16 r/4 G#4/8. G#4/16 r/4 F4/8. F4/16 r/4 F4/8. F4/16 r/4 G4/8. G4/16 r/4 G4/8. G4/16 r/4 C4/8. C4/16 r/4 C4/8. C4/16 r/4 G4/8. G4/16 r/4 G4/8. G4/16 r/4"},
+            {"wave": "triangle", "volume": 0.6, "decay": 0.15, "sustain": 0.2, "notes": "C1/4 C1/4 C1/4 C1/8 C1/8 C1/4 C1/4 C1/4 C1/8 C1/8 G#1/4 G#1/4 G#1/4 G#1/8 G#1/8 G#1/4 G#1/4 G#1/4 G#1/8 G#1/8 F1/4 F1/4 F1/4 F1/8 F1/8 F1/4 F1/4 F1/4 F1/8 F1/8 G1/4 G1/4 G1/4 G1/8 G1/8 G1/4 G1/4 G1/4 G1/8 G1/8 C1/4 C1/4 C1/4 C1/8 C1/8 C1/4 C1/4 C1/4 C1/8 C1/8 G#1/4 G#1/4 G#1/4 G#1/8 G#1/8 G#1/4 G#1/4 G#1/4 G#1/8 G#1/8 F1/4 F1/4 F1/4 F1/8 F1/8 G1/4 G1/4 G1/4 G1/8 G1/8 C1/4 C1/4 C1/4 C1/8 C1/8 G1/4 G1/4 G1/4 G1/8 G1/8"},
+            {"wave": "noise", "volume": 0.32, "notes": "k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 k/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 s/8 k/8 k/8 k/8 s/8 s/16 s/16 k/8 k/8 k/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16"}
+          ]
+        } }
+      }
+    },
+    "music-fight-deadly": {
+      "group": "music", "trigger": "Fight music for a deadly fight: urgent, low and ominous. Loops; a random take each fight.",
+      "volume": 0.5, "jitter": 0,
+      "variants": {
+        "a": { "tune": {
+          "bpm": 138,
+          "voices": [
+            {"wave": "fm", "ratio": 1, "index": 1.8, "index_end": 0.6, "index_decay": 0.2, "feedback": 0.2, "decay": 0.35, "sustain": 0.55, "gate": 0.92, "volume": 0.45, "notes": "B4/2. C5/4 B4/2 G4/2 F#4/4 B4/4 D5/4 C5/4 B4/1 D5/2. E5/4 F5/4 E5/4 C5/2 D5/4. B4/8 G4/2 A#4/2 C#5/2 E5/2. G5/4 F#5/4 G5/4 B4/2 C5/4. E5/8 G5/4 F5/4 E5/1 D5/2 F5/2 F5/4 A5/4 C6/2 C#6/2. A#5/4 F#5/1"},
+            {"wave": "fm", "ratio": 1, "index": 3, "index_end": 1, "index_decay": 0.08, "feedback": 0.6, "decay": 0.15, "sustain": 0.5, "gate": 0.85, "volume": 0.55, "notes": "B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 G1/8 G1/8 G1/8 G1/8 G1/8 G1/8 G1/8 G1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 E1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 C1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 B1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8 F#1/8"},
+            {"wave": "fm", "ratio": 1, "index": 0.8, "feedback": 0.1, "gate": 0.98, "volume": 0.2, "notes": "D4/1 E3/1 D4/1 A3/1 D4/1 E3/1 B3/1 A#3/1 G3/1 G3/1 E3/1 E3/1 D4/1 A3/1 A#3/1 A#3/1"},
+            {"wave": "fm", "ratio": 1, "index": 0.8, "feedback": 0.1, "gate": 0.98, "volume": 0.18, "notes": "F#4/1 G3/1 F#4/1 C4/1 F#4/1 G3/1 D4/1 C#4/1 B3/1 B3/1 G3/1 G3/1 F#4/1 C4/1 C#4/1 C#4/1"},
+            {"wave": "fm", "ratio": 1, "index": 0.8, "feedback": 0.1, "gate": 0.98, "volume": 0.1, "notes": "C4/1 C#3/1 C4/1 F#3/1 C4/1 C#3/1 G#3/1 G3/1 F3/1 F3/1 C#3/1 C#3/1 C4/1 F#3/1 G3/1 G3/1"},
+            {"wave": "triangle", "volume": 0.7, "decay": 0.25, "sustain": 0.1, "notes": "B1/4 B1/4 B1/4 B1/8 B1/8 C1/4 C1/4 C1/4 C1/8 C1/8 B1/4 B1/4 B1/4 B1/8 B1/8 F1/4 F1/4 F1/4 F1/8 F1/8 B1/4 B1/4 B1/4 B1/8 B1/8 C1/4 C1/4 C1/4 C1/8 C1/8 G1/4 G1/4 G1/4 G1/8 G1/8 F#1/4 F#1/4 F#1/4 F#1/8 F#1/8 E1/4 E1/4 E1/4 E1/8 E1/8 E1/4 E1/4 E1/4 E1/8 E1/8 C1/4 C1/4 C1/4 C1/8 C1/8 C1/4 C1/4 C1/4 C1/8 C1/8 B1/4 B1/4 B1/4 B1/8 B1/8 F1/4 F1/4 F1/4 F1/8 F1/8 F#1/4 F#1/4 F#1/4 F#1/8 F#1/8 F#1/4 F#1/4 F#1/4 F#1/8 F#1/8"},
+            {"wave": "noise", "volume": 0.32, "notes": "k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/8 k/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/16 k/16 s/8 h/16 k/16 k/8 k/16 k/16 s/8 s/16 s/16 k/8 k/8 k/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16"},
+            {"wave": "noise", "volume": 0.2, "decay": 1.0, "notes": "C8/1 r/1 r/1 r/1 C8/1 r/1 r/1 r/1 C8/1 r/1 r/1 r/1 C8/1 r/1 r/1 r/1"}
+          ]
+        } },
+        "b": { "tune": {
+          "bpm": 150,
+          "voices": [
+            {"wave": "fm", "ratio": 1, "index": 3, "index_end": 0.6, "index_decay": 0.2, "feedback": 0.45, "decay": 0.35, "sustain": 0.55, "gate": 0.92, "volume": 0.45, "notes": "G4/4 Bb4/4 D5/4 C#5/4 D5/2. Bb4/4 Eb5/4. D5/8 C5/4 Bb4/4 A4/2 F#4/2 G4/4 Bb4/4 D5/4 G5/4 F#5/4. G5/8 A5/4 Bb5/4 C6/4 Bb5/4 G5/4 Eb5/4 D5/1 G5/2 Bb5/2 Ab5/4. G5/8 F5/4 Eb5/4 Eb5/2 G5/4 C6/4 B5/4. C6/8 D6/2 D6/4 C#6/4 D6/4 Bb5/4 C6/4 Ab5/4 Eb5/4 C5/4 D5/4 F#5/4 A5/4 C6/4 D6/2 A5/4 F#5/4"},
+            {"wave": "fm", "ratio": 1, "index": 1.6, "index_end": 0.4, "index_decay": 0.08, "feedback": 0.5, "decay": 0.06, "sustain": 0.4, "gate": 0.7, "volume": 0.5, "notes": "G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 D#2/16 D#2/16 D#3/16 D#2/16 E2/16 D#2/16 A2/16 D#2/16 D#2/16 D#2/16 D#3/16 D#2/16 E2/16 D#2/16 A2/16 D#2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 C2/16 C2/16 C3/16 C2/16 C#2/16 C2/16 F#2/16 C2/16 C2/16 C2/16 C3/16 C2/16 C#2/16 C2/16 F#2/16 C2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 D#2/16 D#2/16 D#3/16 D#2/16 E2/16 D#2/16 A2/16 D#2/16 D#2/16 D#2/16 D#3/16 D#2/16 E2/16 D#2/16 A2/16 D#2/16 D#2/16 D#2/16 D#3/16 D#2/16 E2/16 D#2/16 A2/16 D#2/16 D#2/16 D#2/16 D#3/16 D#2/16 E2/16 D#2/16 A2/16 D#2/16 C2/16 C2/16 C3/16 C2/16 C#2/16 C2/16 F#2/16 C2/16 C2/16 C2/16 C3/16 C2/16 C#2/16 C2/16 F#2/16 C2/16 C2/16 C2/16 C3/16 C2/16 C#2/16 C2/16 F#2/16 C2/16 C2/16 C2/16 C3/16 C2/16 C#2/16 C2/16 F#2/16 C2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G2/16 G2/16 G3/16 G2/16 G#2/16 G2/16 C#3/16 G2/16 G#2/16 G#2/16 G#3/16 G#2/16 A2/16 G#2/16 D3/16 G#2/16 G#2/16 G#2/16 G#3/16 G#2/16 A2/16 G#2/16 D3/16 G#2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16 D2/16 D2/16 D3/16 D2/16 D#2/16 D2/16 G#2/16 D2/16"},
+            {"wave": "fm", "ratio": 1, "index": 0.8, "feedback": 0.1, "gate": 0.98, "volume": 0.18, "notes": "A#3/1 A#3/1 G3/1 F#3/1 A#3/1 A#3/1 D#3/1 F#3/1 G3/1 G3/1 D#3/1 D#3/1 A#3/1 C4/1 F#3/1 F#3/1"},
+            {"wave": "fm", "ratio": 1, "index": 0.8, "feedback": 0.1, "gate": 0.98, "volume": 0.09, "notes": "G#3/1 G#3/1 E3/1 D#3/1 G#3/1 G#3/1 C#3/1 D#3/1 E3/1 E3/1 C#3/1 C#3/1 G#3/1 A3/1 D#3/1 D#3/1"},
+            {"wave": "square", "duty": 0.125, "gate": 0.98, "volume": 0.06, "notes": "D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1 D6/1"},
+            {"wave": "triangle", "volume": 0.6, "decay": 0.15, "sustain": 0.2, "notes": "G1/4 G1/4 G1/4 G1/8 G1/8 G1/4 G1/4 G1/4 G1/8 G1/8 D#1/4 D#1/4 D#1/4 D#1/8 D#1/8 D1/4 D1/4 D1/4 D1/8 D1/8 G1/4 G1/4 G1/4 G1/8 G1/8 G1/4 G1/4 G1/4 G1/8 G1/8 C1/4 C1/4 C1/4 C1/8 C1/8 D1/4 D1/4 D1/4 D1/8 D1/8 D#1/4 D#1/4 D#1/4 D#1/8 D#1/8 D#1/4 D#1/4 D#1/4 D#1/8 D#1/8 C1/4 C1/4 C1/4 C1/8 C1/8 C1/4 C1/4 C1/4 C1/8 C1/8 G1/4 G1/4 G1/4 G1/8 G1/8 G#1/4 G#1/4 G#1/4 G#1/8 G#1/8 D1/4 D1/4 D1/4 D1/8 D1/8 D1/4 D1/4 D1/4 D1/8 D1/8"},
+            {"wave": "noise", "volume": 0.3, "notes": "k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 k/8 s/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 h/16 h/16 k/8 h/16 h/16 s/8 h/16 h/16 k/16 k/16 s/16 s/16 k/8 k/8 s/8 k/8 s/16 s/16 s/16 s/16 s/16 s/16 s/16 s/16"}
+          ]
+        } }
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import (
 
 	gamedata "pubkey-quest/cmd/server/api/data"
 	"pubkey-quest/cmd/server/game/character"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -146,7 +147,7 @@ func applyPlayerDamageRiders(state *types.PlayerCombatState, dmg int, isCrit boo
 	if state.PendingSneakDice != "" {
 		sneak := RollDice(state.PendingSneakDice, isCrit)
 		dmg += sneak
-		log = append(log, fmt.Sprintf("  🗡️ Sneak Attack +%d (%s).", sneak, state.PendingSneakDice))
+		log = append(log, sfx.Tag(fmt.Sprintf("  🗡️ Sneak Attack +%d (%s).", sneak, state.PendingSneakDice), sfx.SneakAttack))
 		state.PendingSneakDice = "" // consumed on the first hit of the turn
 	}
 	return dmg, log
@@ -468,7 +469,7 @@ func useAbility(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, a *ab
 		*state = before
 		return nil, err
 	}
-	log := append([]string{fmt.Sprintf("✦ %s!", a.Name)}, lines...)
+	log := append([]string{sfx.Tag(fmt.Sprintf("✦ %s!", a.Name), abilityCue(a.ID, state.Resource.Type, lines))}, lines...)
 
 	state.Resource.Current = max(state.Resource.Current-cost, 0)
 	switch a.Cooldown {

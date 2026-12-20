@@ -1,0 +1,481 @@
+{
+  "version": "c151444c13cc",
+  "sounds": {
+    "badge": {
+      "file": "/res/sfx/badge.wav?v=7fa17c74",
+      "group": "jingle",
+      "volume": 0.5,
+      "jitter": 0,
+      "priority": 95,
+      "duck": true,
+      "seconds": 0.574
+    },
+    "buff": {
+      "file": "/res/sfx/buff.wav?v=6cf5c295",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.05,
+      "seconds": 0.436
+    },
+    "cast": {
+      "file": "/res/sfx/cast.wav?v=e192a218",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.04,
+      "seconds": 0.374
+    },
+    "coins": {
+      "variants": {
+        "coin1": "/res/sfx/coins.coin1.wav?v=789b3eb3",
+        "coin2": "/res/sfx/coins.coin2.wav?v=53eedad7",
+        "coin3": "/res/sfx/coins.coin3.wav?v=7c3259f6"
+      },
+      "group": "jingle",
+      "volume": 0.25,
+      "jitter": 0.03,
+      "seconds": 0.889
+    },
+    "condition": {
+      "file": "/res/sfx/condition.wav?v=d9fa1ce9",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.05,
+      "seconds": 0.436
+    },
+    "crit": {
+      "file": "/res/sfx/crit.wav?v=31d87e4d",
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.02,
+      "seconds": 0.354
+    },
+    "cry-beast": {
+      "variants": {
+        "bellow": "/res/sfx/cry-beast.bellow.wav?v=9e67fda1",
+        "screech": "/res/sfx/cry-beast.screech.wav?v=f55768f9",
+        "snarl": "/res/sfx/cry-beast.snarl.wav?v=cce05717"
+      },
+      "group": "combat",
+      "volume": 0.55,
+      "jitter": 0.08,
+      "seconds": 0.8
+    },
+    "cry-humanoid": {
+      "variants": {
+        "beastfolk-1": "/res/sfx/cry-humanoid.beastfolk-1.wav?v=c1c9ffcd",
+        "beastfolk-2": "/res/sfx/cry-humanoid.beastfolk-2.wav?v=0c983e4f",
+        "beastfolk-3": "/res/sfx/cry-humanoid.beastfolk-3.wav?v=64c3baf0",
+        "beastfolk-4": "/res/sfx/cry-humanoid.beastfolk-4.wav?v=62840983",
+        "beastfolk-5": "/res/sfx/cry-humanoid.beastfolk-5.wav?v=8bde0af0",
+        "brute-1": "/res/sfx/cry-humanoid.brute-1.wav?v=cbad31de",
+        "brute-2": "/res/sfx/cry-humanoid.brute-2.wav?v=2d9ac036",
+        "brute-3": "/res/sfx/cry-humanoid.brute-3.wav?v=8dab50f0",
+        "brute-4": "/res/sfx/cry-humanoid.brute-4.wav?v=83de8d08",
+        "brute-5": "/res/sfx/cry-humanoid.brute-5.wav?v=b74f3ce7",
+        "brute-6": "/res/sfx/cry-humanoid.brute-6.wav?v=c717dd1d",
+        "brute-7": "/res/sfx/cry-humanoid.brute-7.wav?v=f958818b",
+        "brute-8": "/res/sfx/cry-humanoid.brute-8.wav?v=1a9012e3",
+        "brute-9": "/res/sfx/cry-humanoid.brute-9.wav?v=13198fb6",
+        "caster-1": "/res/sfx/cry-humanoid.caster-1.wav?v=cd772b72",
+        "caster-2": "/res/sfx/cry-humanoid.caster-2.wav?v=1bfbffb4",
+        "caster-3": "/res/sfx/cry-humanoid.caster-3.wav?v=43f38dc3",
+        "small-5": "/res/sfx/cry-humanoid.small-5.wav?v=ab780550",
+        "small-6": "/res/sfx/cry-humanoid.small-6.wav?v=16f0a0a7",
+        "warrior-1": "/res/sfx/cry-humanoid.warrior-1.wav?v=acb0990e",
+        "warrior-10": "/res/sfx/cry-humanoid.warrior-10.wav?v=481959f4",
+        "warrior-11": "/res/sfx/cry-humanoid.warrior-11.wav?v=4fb11d8e",
+        "warrior-12": "/res/sfx/cry-humanoid.warrior-12.wav?v=f427d646",
+        "warrior-5": "/res/sfx/cry-humanoid.warrior-5.wav?v=f4cc95da",
+        "warrior-6": "/res/sfx/cry-humanoid.warrior-6.wav?v=98905149",
+        "warrior-7": "/res/sfx/cry-humanoid.warrior-7.wav?v=8cf569a1",
+        "warrior-8": "/res/sfx/cry-humanoid.warrior-8.wav?v=439d092f",
+        "warrior-9": "/res/sfx/cry-humanoid.warrior-9.wav?v=78312da9"
+      },
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.1,
+      "seconds": 2.768
+    },
+    "cry-monstrosity": {
+      "variants": {
+        "chitter": "/res/sfx/cry-monstrosity.chitter.wav?v=53f57d8b",
+        "hiss": "/res/sfx/cry-monstrosity.hiss.wav?v=8268540f",
+        "roar": "/res/sfx/cry-monstrosity.roar.wav?v=3fac8a02",
+        "shriek": "/res/sfx/cry-monstrosity.shriek.wav?v=2b2c28fc"
+      },
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.06,
+      "seconds": 1.1
+    },
+    "cry-other": {
+      "variants": {
+        "aberration": "/res/sfx/cry-other.aberration.wav?v=210610e1",
+        "construct": "/res/sfx/cry-other.construct.wav?v=40494d5b",
+        "dragon": "/res/sfx/cry-other.dragon.wav?v=7c783ca0",
+        "elemental": "/res/sfx/cry-other.elemental.wav?v=80e35567",
+        "fey": "/res/sfx/cry-other.fey.wav?v=9dfa9a17",
+        "giant": "/res/sfx/cry-other.giant.wav?v=cb33c374",
+        "ooze": "/res/sfx/cry-other.ooze.wav?v=e45f11e8",
+        "plant": "/res/sfx/cry-other.plant.wav?v=42f0e844"
+      },
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.06,
+      "seconds": 1.5
+    },
+    "cry-undead": {
+      "variants": {
+        "groan": "/res/sfx/cry-undead.groan.wav?v=3148b6a3",
+        "moan": "/res/sfx/cry-undead.moan.wav?v=df33e8d9",
+        "rattle": "/res/sfx/cry-undead.rattle.wav?v=e5520419",
+        "wail": "/res/sfx/cry-undead.wail.wav?v=f7bb853a"
+      },
+      "group": "combat",
+      "volume": 0.55,
+      "jitter": 0.06,
+      "seconds": 1.399
+    },
+    "defeat": {
+      "file": "/res/sfx/defeat.wav?v=221a41ca",
+      "group": "jingle",
+      "volume": 0.5,
+      "jitter": 0,
+      "priority": 80,
+      "duck": true,
+      "seconds": 2.333
+    },
+    "discover": {
+      "file": "/res/sfx/discover.wav?v=447aec3f",
+      "group": "jingle",
+      "volume": 0.5,
+      "jitter": 0,
+      "priority": 70,
+      "duck": true,
+      "seconds": 1.12
+    },
+    "down": {
+      "file": "/res/sfx/down.wav?v=1544f9eb",
+      "group": "combat",
+      "volume": 0.6,
+      "jitter": 0,
+      "seconds": 0.656
+    },
+    "drink": {
+      "variants": {
+        "bubble": "/res/sfx/drink.bubble.wav?v=56ce9496"
+      },
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.622
+    },
+    "drink-water": {
+      "variants": {
+        "bottle": "/res/sfx/drink-water.bottle.wav?v=c3ebeaae"
+      },
+      "group": "jingle",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.385
+    },
+    "error": {
+      "file": "/res/sfx/error.wav?v=f1a1cb3f",
+      "group": "jingle",
+      "volume": 0.35,
+      "jitter": 0,
+      "seconds": 0.328
+    },
+    "fight-start": {
+      "variants": {
+        "arctic": "/res/sfx/fight-start.arctic.wav?v=eae75665",
+        "coast": "/res/sfx/fight-start.coast.wav?v=18c0ef08",
+        "desert": "/res/sfx/fight-start.desert.wav?v=db37db41",
+        "forest": "/res/sfx/fight-start.forest.wav?v=a3ab4c87",
+        "grassland": "/res/sfx/fight-start.grassland.wav?v=11579b3d",
+        "hill": "/res/sfx/fight-start.hill.wav?v=06576693",
+        "mountain": "/res/sfx/fight-start.mountain.wav?v=10484ba2",
+        "swamp": "/res/sfx/fight-start.swamp.wav?v=6c792445",
+        "underground": "/res/sfx/fight-start.underground.wav?v=49fb30ab",
+        "urban": "/res/sfx/fight-start.urban.wav?v=384c47f1"
+      },
+      "group": "combat",
+      "volume": 0.55,
+      "jitter": 0,
+      "priority": 50,
+      "seconds": 1.377
+    },
+    "flee": {
+      "file": "/res/sfx/flee.wav?v=8982fb73",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0,
+      "seconds": 0.729
+    },
+    "heal": {
+      "file": "/res/sfx/heal.wav?v=d4776be0",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0,
+      "repeat": {
+        "per": 5,
+        "max": 8,
+        "gap": 0.18
+      },
+      "seconds": 0.257
+    },
+    "hit-bludgeon": {
+      "file": "/res/sfx/hit-bludgeon.wav?v=77245213",
+      "group": "combat",
+      "volume": 0.7,
+      "jitter": 0.07,
+      "seconds": 0.138
+    },
+    "hit-pierce": {
+      "file": "/res/sfx/hit-pierce.wav?v=474bcd6e",
+      "group": "combat",
+      "volume": 0.55,
+      "jitter": 0.07,
+      "seconds": 0.113
+    },
+    "hit-slash": {
+      "file": "/res/sfx/hit-slash.wav?v=4445c8ac",
+      "group": "combat",
+      "volume": 0.6,
+      "jitter": 0.07,
+      "seconds": 0.32
+    },
+    "hurt": {
+      "variants": {
+        "ez1": "/res/sfx/hurt.ez1.wav?v=aa14d3c6",
+        "ez2": "/res/sfx/hurt.ez2.wav?v=823826aa",
+        "ez3": "/res/sfx/hurt.ez3.wav?v=2aa85c48",
+        "ez4": "/res/sfx/hurt.ez4.wav?v=3d266af5",
+        "ez5": "/res/sfx/hurt.ez5.wav?v=144a4e4a",
+        "ez6": "/res/sfx/hurt.ez6.wav?v=cfa07f1a",
+        "grunt1": "/res/sfx/hurt.grunt1.wav?v=5600c7f8",
+        "grunt2": "/res/sfx/hurt.grunt2.wav?v=9ff21fd8",
+        "grunt3": "/res/sfx/hurt.grunt3.wav?v=f7868784",
+        "grunt4": "/res/sfx/hurt.grunt4.wav?v=f592fea8",
+        "grunt5": "/res/sfx/hurt.grunt5.wav?v=61e0310a",
+        "grunt6": "/res/sfx/hurt.grunt6.wav?v=1c941536"
+      },
+      "group": "combat",
+      "volume": 0.55,
+      "jitter": 0.06,
+      "seconds": 1.085
+    },
+    "ki": {
+      "file": "/res/sfx/ki.wav?v=209e572a",
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.749
+    },
+    "level-up": {
+      "file": "/res/sfx/level-up.wav?v=22b1c6f4",
+      "group": "jingle",
+      "volume": 0.55,
+      "jitter": 0,
+      "priority": 100,
+      "duck": true,
+      "seconds": 3
+    },
+    "miss": {
+      "file": "/res/sfx/miss.wav?v=21b51170",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.08,
+      "seconds": 0.182
+    },
+    "music-fight-deadly": {
+      "variants": {
+        "a": "/res/sfx/music-fight-deadly.a.wav?v=fdb0e3c2",
+        "b": "/res/sfx/music-fight-deadly.b.wav?v=0b8922de"
+      },
+      "group": "music",
+      "volume": 0.5,
+      "jitter": 0,
+      "seconds": 27.825
+    },
+    "music-fight-easy": {
+      "variants": {
+        "a": "/res/sfx/music-fight-easy.a.wav?v=d2cd4701",
+        "b": "/res/sfx/music-fight-easy.b.wav?v=5c138f08"
+      },
+      "group": "music",
+      "volume": 0.5,
+      "jitter": 0,
+      "seconds": 24.614
+    },
+    "music-fight-fair": {
+      "variants": {
+        "b": "/res/sfx/music-fight-fair.b.wav?v=95cc05b3"
+      },
+      "group": "music",
+      "volume": 0.5,
+      "jitter": 0,
+      "seconds": 26.666
+    },
+    "music-fight-tough": {
+      "variants": {
+        "a": "/res/sfx/music-fight-tough.a.wav?v=efee21cc",
+        "b": "/res/sfx/music-fight-tough.b.wav?v=359f12ce"
+      },
+      "group": "music",
+      "volume": 0.5,
+      "jitter": 0,
+      "seconds": 30.476
+    },
+    "quest-accepted": {
+      "file": "/res/sfx/quest-accepted.wav?v=ecc8df67",
+      "group": "jingle",
+      "volume": 0.5,
+      "jitter": 0,
+      "priority": 60,
+      "duck": true,
+      "seconds": 0.441
+    },
+    "quest-complete": {
+      "file": "/res/sfx/quest-complete.wav?v=bc90b4f4",
+      "group": "jingle",
+      "volume": 0.55,
+      "jitter": 0,
+      "priority": 90,
+      "duck": true,
+      "seconds": 1.269
+    },
+    "quest-step": {
+      "file": "/res/sfx/quest-step.wav?v=998259e1",
+      "group": "jingle",
+      "volume": 0.45,
+      "jitter": 0,
+      "priority": 40,
+      "seconds": 0.249
+    },
+    "rage": {
+      "variants": {
+        "roar": "/res/sfx/rage.roar.wav?v=5f24de1d"
+      },
+      "group": "combat",
+      "volume": 0.65,
+      "jitter": 0.03,
+      "seconds": 0.9
+    },
+    "resist": {
+      "file": "/res/sfx/resist.wav?v=10a6e6e0",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.05,
+      "seconds": 0.204
+    },
+    "save-fail": {
+      "file": "/res/sfx/save-fail.wav?v=00a29b5e",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.02,
+      "seconds": 0.268
+    },
+    "save-kept": {
+      "file": "/res/sfx/save-kept.wav?v=eb9d0ab2",
+      "group": "jingle",
+      "volume": 0.45,
+      "jitter": 0,
+      "priority": 30,
+      "seconds": 0.249
+    },
+    "save-ok": {
+      "file": "/res/sfx/save-ok.wav?v=433b9f92",
+      "group": "combat",
+      "volume": 0.45,
+      "jitter": 0.02,
+      "seconds": 0.268
+    },
+    "shot": {
+      "file": "/res/sfx/shot.wav?v=2ff3e2de",
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.2
+    },
+    "sneak-attack": {
+      "file": "/res/sfx/sneak-attack.wav?v=8f6049f3",
+      "group": "combat",
+      "volume": 0.55,
+      "jitter": 0.05,
+      "seconds": 0.201
+    },
+    "spell-acid": {
+      "file": "/res/sfx/spell-acid.wav?v=6f36b952",
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.481
+    },
+    "spell-cold": {
+      "file": "/res/sfx/spell-cold.wav?v=86449772",
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.284
+    },
+    "spell-fire": {
+      "file": "/res/sfx/spell-fire.wav?v=5a8cd813",
+      "group": "combat",
+      "volume": 0.65,
+      "jitter": 0.05,
+      "seconds": 0.351
+    },
+    "spell-fizzle": {
+      "file": "/res/sfx/spell-fizzle.wav?v=5d52b797",
+      "group": "combat",
+      "volume": 0.4,
+      "jitter": 0.05,
+      "seconds": 0.408
+    },
+    "spell-force": {
+      "file": "/res/sfx/spell-force.wav?v=a2105dd2",
+      "group": "combat",
+      "volume": 0.6,
+      "jitter": 0.05,
+      "seconds": 0.218
+    },
+    "spell-lightning": {
+      "file": "/res/sfx/spell-lightning.wav?v=f462f866",
+      "group": "combat",
+      "volume": 0.6,
+      "jitter": 0.05,
+      "seconds": 0.345
+    },
+    "spell-necrotic": {
+      "file": "/res/sfx/spell-necrotic.wav?v=cd6e5889",
+      "group": "combat",
+      "volume": 0.6,
+      "jitter": 0.05,
+      "seconds": 0.453
+    },
+    "spell-radiant": {
+      "file": "/res/sfx/spell-radiant.wav?v=f17e5ac9",
+      "group": "combat",
+      "volume": 0.5,
+      "jitter": 0.05,
+      "seconds": 0.278
+    },
+    "victory": {
+      "file": "/res/sfx/victory.wav?v=a8ff4f22",
+      "group": "jingle",
+      "volume": 0.5,
+      "jitter": 0,
+      "priority": 80,
+      "duck": true,
+      "seconds": 1.406
+    },
+    "your-turn": {
+      "file": "/res/sfx/your-turn.wav?v=7a9ca207",
+      "group": "combat",
+      "volume": 0.4,
+      "jitter": 0,
+      "seconds": 0.249
+    }
+  }
+}

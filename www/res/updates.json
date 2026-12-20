@@ -2,6 +2,20 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-20-sound-effects",
+      "when": "December 20, 2026",
+      "icon": "🔊",
+      "size": "major",
+      "title": "Sound effects and fight music",
+      "summary": "The game has sound now, in a retro style. Swords slash, arrows fly, spells crackle in their own element, and you grunt when you're hit. Goblins, orcs, wolves and the undead each have their own cries, and the place you fight in has its own opening sting. Fights get their own music, and the more dangerous the fight, the darker and faster it gets. Levelling up, finishing a quest, a new badge, a sale and a found place each have a jingle. Turn the sound effects down or off in Settings → Sound; the music keeps its own volume in the music player.",
+      "highlights": [
+        "Sounds for hits, spells, cries, potions and coins",
+        "Fight music by danger: easy, fair, tough and deadly",
+        "Jingles for level ups, quests, badges and saves",
+        "Settings → Sound: volume and mute"
+      ]
+    },
+    {
       "id": "2026-12-15-bug-reports-3",
       "when": "December 15, 2026",
       "icon": "🛠️",

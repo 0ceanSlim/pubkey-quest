@@ -34,6 +34,7 @@ import (
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/social"
 	"pubkey-quest/cmd/server/utils"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -1068,16 +1069,19 @@ func handleUseItemAction(state *SaveFile, params map[string]any) (*GameActionRes
 	resp, err := inventory.HandleUseItemAction(state, paramsIface)
 	if resp != nil {
 		msg := resp.Message
+		var cues []string
 		// A potion or a tea is a drink: it keeps the desert's heat off a while.
 		if itemID, _ := params["item_id"].(string); resp.Success && itemID != "" {
 			if item, err := data.LoadItemByID(serverdb.GetDB(), itemID); err == nil && combat.IsPotion(item) {
 				effects.Drink(state, 0)
+				cues = append(cues, sfx.Drink)
 			}
 		}
 		if scrollMsg != "" {
 			msg = scrollMsg // the scroll's cast line reads better than "you used a scroll"
+			cues = append(cues, sfx.Cast)
 		}
-		return &GameActionResponse{Success: resp.Success, Message: msg}, err
+		return &GameActionResponse{Success: resp.Success, Message: msg, SFX: cues}, err
 	}
 	return nil, err
 }
@@ -1237,7 +1241,7 @@ func handleCastSpellAction(state *SaveFile, params map[string]any) (*GameActionR
 		msg = fmt.Sprintf("You cast %s.", res.SpellName)
 	}
 
-	return &GameActionResponse{Success: true, Message: msg}, nil
+	return &GameActionResponse{Success: true, Message: msg, SFX: append([]string{sfx.Cast}, combat.CastCues(res, nil)...)}, nil
 }
 
 // handleUpdateTimeAction syncs time from frontend clock to backend state

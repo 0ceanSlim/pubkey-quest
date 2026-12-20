@@ -12,6 +12,7 @@ import (
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/travel"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -70,7 +71,7 @@ func handleDrink(state *types.SaveFile, params map[string]any) (*GameActionRespo
 	if left == 0 {
 		msg = fmt.Sprintf("You drain the last of your %s.", condition.ItemName(id))
 	}
-	return &GameActionResponse{Success: true, Message: msg, Color: "blue"}, nil
+	return &GameActionResponse{Success: true, Message: msg, Color: "blue", SFX: []string{sfx.DrinkWater}}, nil
 }
 
 // handleFillWater fills every waterskin you carry, where there's water.

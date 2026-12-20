@@ -16,6 +16,7 @@ import (
 	"pubkey-quest/cmd/server/game/gems"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/stats"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -281,11 +282,16 @@ func makeElite(m *types.MonsterInstance, extraPlayers int) {
 }
 
 // encounterOpeningLine announces the foes and how far off the nearest one is.
+// Its sounds: the battlefield's fight-start and the first foe's cry.
 func encounterOpeningLine(cs *types.CombatSession) string {
-	if len(cs.Monsters) == 1 {
-		return fmt.Sprintf("⚔️  Combat begins! %s appears at range %d.", cs.Monsters[0].Name, nearestRange(cs))
+	cues := []string{sfx.FightStartFor(cs.Battlefield)}
+	if len(cs.Monsters) > 0 {
+		cues = append(cues, sfx.CryFor(&cs.Monsters[0].Data))
 	}
-	return fmt.Sprintf("⚔️  Combat begins! %s appear — the nearest at range %d.", foeLabel(cs), nearestRange(cs))
+	if len(cs.Monsters) == 1 {
+		return sfx.Tag(fmt.Sprintf("⚔️  Combat begins! %s appears at range %d.", cs.Monsters[0].Name, nearestRange(cs)), cues...)
+	}
+	return sfx.Tag(fmt.Sprintf("⚔️  Combat begins! %s appear — the nearest at range %d.", foeLabel(cs), nearestRange(cs)), cues...)
 }
 
 // foeLabel names the opposition for log lines: "Goblin" for one, "3 Goblins" for
@@ -745,12 +751,12 @@ func escapeFight(cs *types.CombatSession, line string) []string {
 		me := actor(cs)
 		me.Fled = true
 		me.Loot = nil
-		log := []string{fmt.Sprintf("  %s breaks away and escapes the fight!", me.Name)}
+		log := []string{sfx.Tag(fmt.Sprintf("  %s breaks away and escapes the fight!", me.Name), sfx.For(sfx.Flee, me.ID))}
 		return append(log, partyAfterDeparture(cs)...)
 	}
 	cs.Phase = "loot"
 	actor(cs).Loot = nil
-	return []string{line}
+	return []string{sfx.Tag(line, sfx.Flee)}
 }
 
 // athleticsScore computes the athletics speed value from three raw ability scores.
@@ -907,7 +913,7 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	result := ResolveAttackRoll(attackBonus, ac, advantage)
 	critMult, critLog := abilityCritRoll(state, &result)
 
-	log = append(log, formatAttackRoll(save.D, item, isUnarmed, result))
+	log = append(log, sfx.Tag(formatAttackRoll(save.D, item, isUnarmed, result), shotCue(item, isUnarmed, thrown)))
 	log = append(log, critLog...)
 	log = append(log, outcomeLine(result))
 	// Attacking ends sanctuary and invisibility, hit or miss.
@@ -943,7 +949,7 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	} else {
 		dmg = resolvePlayerDamage(item, stats, monster, isUnarmed, offhandEmpty, result.IsCrit, thrown)
 	}
-	log = append(log, formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty))
+	log = append(log, sfx.Tag(formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty), weaponCue(item, isUnarmed, monster)))
 
 	// Class-ability multipliers on the weapon's own damage.
 	if critMult > 2 {
@@ -1373,16 +1379,17 @@ func formatAttackRoll(playerName string, item map[string]interface{}, isUnarmed 
 }
 
 // outcomeLine renders the hit/miss/crit verdict as its own log entry.
+// A miss and a crit have their sounds here; a hit's sound rides its damage line.
 func outcomeLine(r AttackResult) string {
 	switch {
 	case r.IsCrit:
-		return "  💥 CRITICAL HIT!"
+		return sfx.Tag("  💥 CRITICAL HIT!", sfx.Crit)
 	case r.IsCritMiss:
-		return "  ✘ Critical miss!"
+		return sfx.Tag("  ✘ Critical miss!", sfx.Miss)
 	case r.IsHit:
 		return fmt.Sprintf("  ⚔ HIT! (vs AC %d)", r.Total)
 	default:
-		return "  ✘ MISS"
+		return sfx.Tag("  ✘ MISS", sfx.Miss)
 	}
 }
 
@@ -1495,7 +1502,7 @@ func handleMonsterKill(cs *types.CombatSession, monster *types.MonsterInstance, 
 // credit, loot and kill-bonus XP. An area spell that drops several monsters
 // pays each kill, then checks for victory once.
 func killRewards(cs *types.CombatSession, monster *types.MonsterInstance, save *types.SaveFile, advancement []types.AdvancementEntry) []string {
-	log := []string{fmt.Sprintf("  %s is defeated!", monster.Name)}
+	log := []string{sfx.Tag(fmt.Sprintf("  %s is defeated!", monster.Name), sfx.CryFor(&monster.Data))}
 	log = append(log, bloodFrenzy(cs, save, advancement)...)
 	members := inFightMembers(cs)
 	if len(members) == 0 {
@@ -1663,12 +1670,12 @@ func checkVictory(cs *types.CombatSession) []string {
 	for _, m := range cs.Monsters {
 		if !m.IsAlive {
 			if PartyFight(cs) {
-				return []string{"  Victory!"}
+				return []string{sfx.Tag("  Victory!", sfx.Victory)}
 			}
-			return []string{fmt.Sprintf("  Victory! +%d XP this fight.", actor(cs).XPEarned)}
+			return []string{sfx.Tag(fmt.Sprintf("  Victory! +%d XP this fight.", actor(cs).XPEarned), sfx.Victory)}
 		}
 	}
-	return []string{"  The battlefield falls quiet — your foes have fled."}
+	return []string{sfx.Tag("  The battlefield falls quiet — your foes have fled.", sfx.Victory)}
 }
 
 // executePlayerOA resolves the player's opportunity attack against the monster
@@ -1723,7 +1730,7 @@ func executePlayerOA(cs *types.CombatSession, save *types.SaveFile, db *sql.DB, 
 	}
 	offhandEmpty := isOffhandEmpty(save.Inventory)
 	dmg := resolvePlayerDamage(item, effectiveStats(save), monster, isUnarmed, offhandEmpty, result.IsCrit, false)
-	log = append(log, formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty))
+	log = append(log, sfx.Tag(formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty), weaponCue(item, isUnarmed, monster)))
 	dealt := applyDamageToMonster(monster, dmg)
 
 	xp := awardDamageXP(cs, monster, dealt, save.TimeOfDay, level, advancement)
@@ -1780,7 +1787,7 @@ func executeReadiedAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 
 	offhandEmpty := isOffhandEmpty(save.Inventory)
 	dmg := resolvePlayerDamage(item, effectiveStats(save), monster, isUnarmed, offhandEmpty, result.IsCrit, false)
-	log = append(log, formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty))
+	log = append(log, sfx.Tag(formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty), weaponCue(item, isUnarmed, monster)))
 	dealt := applyDamageToMonster(monster, dmg)
 
 	xp := awardDamageXP(cs, monster, dealt, save.TimeOfDay, level, advancement)
@@ -1858,12 +1865,12 @@ func applyDamageToPlayer(cs *types.CombatSession, dmg int) []string {
 			// In a party, a downed member waits for help; only a wipe ends it.
 			if len(standingMembers(cs)) == 0 {
 				cs.Phase = "defeat"
-				return []string{fmt.Sprintf("  %s falls. The whole party is down…", actor(cs).Name)}
+				return []string{sfx.Tag(fmt.Sprintf("  %s falls. The whole party is down…", actor(cs).Name), sfx.Defeat)}
 			}
-			return []string{fmt.Sprintf("  💀 %s falls unconscious! Heal them or help them up.", actor(cs).Name)}
+			return []string{sfx.Tag(fmt.Sprintf("  💀 %s falls unconscious! Heal them or help them up.", actor(cs).Name), sfx.For(sfx.Down, actor(cs).ID))}
 		}
 		cs.Phase = "death_saves"
-		return []string{"  You fall unconscious. Make death saving throws."}
+		return []string{sfx.Tag("  You fall unconscious. Make death saving throws.", sfx.Down)}
 	}
 	return nil
 }
@@ -1894,7 +1901,7 @@ func resolveDeathSaveRoll(state *types.PlayerCombatState, cs *types.CombatSessio
 func reviveFromDeathSave(state *types.PlayerCombatState, cs *types.CombatSession) string {
 	reviveAtOneHP(state)
 	cs.Phase = "active"
-	return "  Natural 20! You regain consciousness with 1 HP."
+	return sfx.Tag("  Natural 20! You regain consciousness with 1 HP.", sfx.SaveOK, sfx.Heal)
 }
 
 // reviveAtOneHP puts a downed player back on their feet at 1 HP with fresh
@@ -1911,9 +1918,9 @@ func reviveAtOneHP(state *types.PlayerCombatState) {
 func twoDeathSaveFailures(state *types.PlayerCombatState, cs *types.CombatSession) string {
 	addDeathSaveFailures(state, cs, 2)
 	if cs.Phase == "defeat" {
-		return "  Natural 1 — two failures. You have died."
+		return sfx.Tag("  Natural 1 — two failures. You have died.", sfx.SaveFail, sfx.Defeat)
 	}
-	return fmt.Sprintf("  Natural 1 — two failures. (%d/3 failures)", state.DeathSaveFailures)
+	return sfx.Tag(fmt.Sprintf("  Natural 1 — two failures. (%d/3 failures)", state.DeathSaveFailures), sfx.SaveFail)
 }
 
 // oneDeathSaveSuccess handles a roll of 10+: one success, stable at three.
@@ -1923,18 +1930,18 @@ func oneDeathSaveSuccess(state *types.PlayerCombatState, cs *types.CombatSession
 		// Back on your feet at 1 HP; whatever's still here is still here.
 		reviveAtOneHP(state)
 		cs.Phase = "active"
-		return "  Success! You drag yourself back to your feet with 1 HP."
+		return sfx.Tag("  Success! You drag yourself back to your feet with 1 HP.", sfx.SaveOK, sfx.Heal)
 	}
-	return fmt.Sprintf("  Success. (%d/3 successes)", state.DeathSaveSuccesses)
+	return sfx.Tag(fmt.Sprintf("  Success. (%d/3 successes)", state.DeathSaveSuccesses), sfx.SaveOK)
 }
 
 // oneDeathSaveFailure handles a roll of 2–9: one failure, dead at three.
 func oneDeathSaveFailure(state *types.PlayerCombatState, cs *types.CombatSession) string {
 	addDeathSaveFailures(state, cs, 1)
 	if cs.Phase == "defeat" {
-		return "  Failure. You have died."
+		return sfx.Tag("  Failure. You have died.", sfx.SaveFail, sfx.Defeat)
 	}
-	return fmt.Sprintf("  Failure. (%d/3 failures)", state.DeathSaveFailures)
+	return sfx.Tag(fmt.Sprintf("  Failure. (%d/3 failures)", state.DeathSaveFailures), sfx.SaveFail)
 }
 
 // applyDeathSaveHit records 1 (hit) or 2 (crit) automatic death save failures.
@@ -1947,9 +1954,9 @@ func applyDeathSaveHit(cs *types.CombatSession, isCrit bool) string {
 	}
 	addDeathSaveFailures(state, cs, n)
 	if cs.Phase == "defeat" {
-		return fmt.Sprintf("  Hit — %d failure(s). You have died.", n)
+		return sfx.Tag(fmt.Sprintf("  Hit — %d failure(s). You have died.", n), sfx.Defeat)
 	}
-	return fmt.Sprintf("  Hit — %d failure(s). (%d/3 failures)", n, state.DeathSaveFailures)
+	return sfx.Tag(fmt.Sprintf("  Hit — %d failure(s). (%d/3 failures)", n, state.DeathSaveFailures), sfx.For(sfx.Hurt, actor(cs).ID))
 }
 
 // stringOf reads a string out of a loosely-typed item field ("" otherwise).

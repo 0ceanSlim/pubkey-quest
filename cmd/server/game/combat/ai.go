@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -563,10 +564,10 @@ func ApplyMonsterAction(cs *types.CombatSession, monster *types.MonsterInstance,
 			if result.IsCrit {
 				critStr = " CRITICAL HIT!"
 			}
-			logEntries = append(logEntries, fmt.Sprintf(
+			logEntries = append(logEntries, sfx.Tag(fmt.Sprintf(
 				"  %s deals %d %s damage (%s).%s",
 				monster.Name, dmg, action.Hit.Type, DiceLabel(action.Hit.Dice, action.Hit.Mod, result.IsCrit), critStr,
-			))
+			), hurtCues(cs, target, action.Hit.Type)...))
 			// Disarmed or slowed, it hits softer.
 			var weakLog []string
 			dmg, weakLog = weakenedDamage(monster, dmg)

@@ -47,6 +47,19 @@
             <p class="mt-0.5 text-gray-500" style="font-size: 7px; line-height: 1.5;">How long the log, dice and moves take to play out.</p>
         </div>
 
+        <!-- Sound -->
+        <div class="border border-gray-700 p-1.5" style="background: #1a1a1a;">
+            <h3 class="font-bold text-yellow-400 mb-1" style="font-size: 9px;">Sound</h3>
+            <label for="sfx-volume" class="block mb-0.5 text-gray-300" style="font-size: 7px;">Sound effects volume</label>
+            <input id="sfx-volume" type="range" min="0" max="100" step="5" value="50" class="w-full"
+                   onchange="window.setSfxVolume && window.setSfxVolume(this.value / 100)">
+            <label class="flex items-center gap-1 mt-1 text-gray-300" style="font-size: 7px;">
+                <input id="sfx-muted" type="checkbox" onchange="window.setSfxMuted && window.setSfxMuted(this.checked)">
+                Mute sound effects
+            </label>
+            <p class="mt-0.5 text-gray-500" style="font-size: 7px; line-height: 1.5;">Hits, spells, cries and jingles. Music has its own volume in the music player.</p>
+        </div>
+
         <!-- About this game -->
         <div class="border border-gray-700 p-1.5" style="background: #1a1a1a;">
             <h3 class="font-bold text-yellow-400 mb-1" style="font-size: 9px;">About</h3>

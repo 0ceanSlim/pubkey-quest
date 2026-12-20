@@ -8,6 +8,7 @@
 
 import { logger } from '../lib/logger.js';
 import { gameAPI, announceQuestNews } from '../lib/api.js';
+import { play as playSfx } from './sfxSystem.js';
 import { getGameStateSync, refreshGameState } from '../state/gameState.js';
 import { showMessage } from '../ui/messaging.js';
 import { updateAllDisplays } from '../ui/displayCoordinator.js';
@@ -569,7 +570,7 @@ async function buyItemNow(itemID, name, quantity, price, maxStock) {
         }
 
         showMessage(`Bought ${quantity}x ${name}!`, 'success');
-        announceQuestNews(result);
+        announceQuestNews(result, ['coins']);
 
         // Refresh shop and game state
         await refreshGameState();
@@ -809,6 +810,7 @@ async function confirmSellTransaction() {
         showMessage(`${refused}. Unsold items are back in your pack.`, 'error');
     } else {
         showMessage('Sale complete!', 'success');
+        playSfx('coins');
     }
 }
 

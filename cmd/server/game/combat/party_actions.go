@@ -3,6 +3,7 @@ package combat
 import (
 	"fmt"
 
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -17,7 +18,7 @@ func partyAfterDeparture(cs *types.CombatSession) []string {
 	}
 	if len(inFightMembers(cs)) > 0 {
 		cs.Phase = "defeat"
-		return []string{"  With no one left standing, the fallen are overrun…"}
+		return []string{sfx.Tag("  With no one left standing, the fallen are overrun…", sfx.Defeat)}
 	}
 	cs.Phase = "loot"
 	return []string{"  The party has scattered."}
@@ -88,7 +89,7 @@ func ProcessPartyRetreat(cs *types.CombatSession, save *types.SaveFile) ([]strin
 		for i := range cs.Party {
 			cs.Party[i].Loot = nil
 		}
-		return append(log, "  The party falls back together, carrying the wounded — you got away!"), nil
+		return append(log, sfx.Tag("  The party falls back together, carrying the wounded — you got away!", sfx.Flee)), nil
 	}
 	actor(cs).CombatState.ActionUsed = true
 	return append(log, fmt.Sprintf("  %s cuts off the retreat! You're still in the fight.", pursuer.Name)), nil

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 
+	"pubkey-quest/cmd/codex/sfx"
 	"pubkey-quest/types"
 
 	_ "modernc.org/sqlite"
@@ -400,6 +401,12 @@ func migrateFromJSON(callback StatusCallback) error {
 	}
 	if err := generateGemItems(); err != nil {
 		log.Printf("⚠️ Warning: failed to generate gem items: %v", err)
+	}
+	// Sound effects: sfx.json's numbers → www/res/sfx/*.wav + manifest.json.
+	if res, err := sfx.Render(sfx.DataPath, sfx.OutDir); err != nil {
+		return fmt.Errorf("failed to render sound effects: %v", err)
+	} else {
+		log.Printf("Rendered sound effects: %d written, %d unchanged, %d removed", res.Written, res.Unchanged, res.Removed)
 	}
 
 	// Migrate content data (monsters, locations, NPCs)

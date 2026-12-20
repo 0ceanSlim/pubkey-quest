@@ -10,6 +10,7 @@ import (
 	"pubkey-quest/cmd/server/game/character"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/spells"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -169,7 +170,7 @@ func ProcessPlayerCast(db *sql.DB, cs *types.CombatSession, save *types.SaveFile
 		return nil, err
 	}
 
-	log := append(preLog, res.Log...)
+	log := append(preLog, tagCast(res.Log, res, monster)...)
 	if dugOut {
 		state.BonusActionUsed = true
 		log = append([]string{"  You dig the components out of your pack (bonus action)."}, log...)
@@ -334,7 +335,7 @@ func applySpellCondition(res *spells.CastResult, monster *types.MonsterInstance,
 	if line == "" {
 		return nil
 	}
-	return []string{line}
+	return []string{sfx.Tag(line, sfx.Condition)}
 }
 
 // applySpellCover checks the player can see the spell's target and, if it has
@@ -527,6 +528,20 @@ func ProcessPlayerUseItem(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 	case fromPack:
 		log = append([]string{fmt.Sprintf("  You dig the %s out of your pack (bonus action).", name)}, log...)
 	}
+	// Its sounds: a potion's gulp (water's own), then the heal or the cure.
+	var cues []string
+	switch {
+	case potion:
+		cues = append(cues, sfx.Drink)
+	case strings.Contains(itemID, "water"):
+		cues = append(cues, sfx.DrinkWater)
+	}
+	if healed := tstate.CurrentHP - before; healed > 0 {
+		cues = append(cues, sfx.Amount(sfx.Heal, healed))
+	} else if len(cured) > 0 {
+		cues = append(cues, sfx.Buff)
+	}
+	log = sfx.TagLast(log, cues...)
 	for _, c := range cured {
 		log = append(log, fmt.Sprintf("  %s is no longer %s.", target.Name, c))
 	}
@@ -709,7 +724,7 @@ func processScrollUse(db *sql.DB, cs *types.CombatSession, save *types.SaveFile,
 	}
 
 	log := append([]string{fmt.Sprintf("  You read the %s.", itemName)}, coverLog...)
-	log = append(log, res.Log...)
+	log = append(log, tagCast(res.Log, res, monster)...)
 	decrementSlotStack(slot)
 	state.ActionUsed = true
 	if fromPack {

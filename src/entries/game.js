@@ -30,6 +30,7 @@ import { initSlotInteractions } from '../systems/slotInteractions.js';
 import { openContainer, closeContainer } from '../systems/containers.js';
 import { initTimeClock, cleanupTimeClock } from '../systems/timeClock.js';
 import { initMusicSystem } from '../systems/musicSystem.js';
+import { initSfx, getSfxVolume, isSfxMuted, setSfxVolume, setSfxMuted } from '../systems/sfxSystem.js';
 import '../systems/shopSystem.js'; // Auto-initializes shop functions on window
 import '../systems/waitModal.js'; // Auto-initializes wait modal functions on window
 import '../systems/levelGuideModal.js'; // Auto-initializes level-guide modal functions on window
@@ -145,7 +146,15 @@ function initTextSpeedSelect() {
     if (sel) sel.value = getTextSpeed();
     const fight = document.getElementById('combat-speed-select');
     if (fight) fight.value = combatSystem.getCombatSpeed();
+    const vol = document.getElementById('sfx-volume');
+    if (vol) vol.value = String(Math.round(getSfxVolume() * 100));
+    const mute = document.getElementById('sfx-muted');
+    if (mute) mute.checked = isSfxMuted();
 }
+// Sound effects (Settings → Sound): wait for the first click to unlock audio.
+initSfx();
+window.setSfxVolume = setSfxVolume;
+window.setSfxMuted = setSfxMuted;
 // Combat speed (Settings → Combat), the same way.
 window.setCombatSpeed = combatSystem.setCombatSpeed;
 

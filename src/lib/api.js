@@ -12,6 +12,7 @@ import { requireSigner } from '../systems/millLogin.js';
 import { eventBus } from './events.js';
 import { API_BASE_URL } from '../config/constants.js';
 import { handleWorldHandoff } from '../systems/worldHandoff.js';
+import { play as playSfx, playCues, cuesFromResponse } from '../systems/sfxSystem.js';
 
 /**
  * A quest finished or moved on (quests_completed / quests_advanced on a
@@ -20,7 +21,8 @@ import { handleWorldHandoff } from '../systems/worldHandoff.js';
  * saving all carry it.
  * @param {object} data - the response (or its data) carrying the quest news
  */
-export function announceQuestNews(data) {
+export function announceQuestNews(data, extraCues = []) {
+    playCues([...extraCues, ...cuesFromResponse(data)]);
     const done = data?.quests_completed ?? [];
     const moved = data?.quests_advanced ?? [];
     const turnedIn = data?.turned_in; // a turn-in: the giver's closing line
@@ -101,6 +103,7 @@ class GameAPI {
                 // Surface the server's human-readable reason. Handlers put the
                 // explanation in `message` (e.g. "Head to your rented room to
                 // sleep."); fall back to `error`, then a generic string.
+                playSfx('error');
                 throw new Error(result.error || result.message || 'Action failed');
             }
 
@@ -114,7 +117,7 @@ class GameAPI {
             if (result.data && 'fishing_spot' in result.data) {
                 eventBus.emit('fishing:spot', result.data.fishing_spot);
             }
-            announceQuestNews(result.data);
+            announceQuestNews(result.data, result.sfx ?? []);
             // Death outside a fight (starving, a hazard on the road): the server
             // already woke the player in town; offer the last save instead.
             if (result.data?.death) {
@@ -226,12 +229,12 @@ class GameAPI {
                     throw new Error(out.error || `Save not stored (${pub.status})`);
                 }
                 logger.info(`Signed save stored on ${out.relays?.length ?? 0} relay(s)`);
-                announceQuestNews(result);
+                announceQuestNews({ ...result, badges_earned: out.badges_earned }, ['save-kept']);
                 window.showBadgesEarned?.(out.badges_earned);
                 return true;
             }
 
-            announceQuestNews(result);
+            announceQuestNews(result, ['save-kept']);
             window.showBadgesEarned?.(result.badges_earned);
             logger.info('Game saved to disk');
             return true;

@@ -17,6 +17,7 @@ import (
 	"pubkey-quest/cmd/codex/migration"
 	"pubkey-quest/cmd/codex/openai"
 	"pubkey-quest/cmd/codex/pixellab"
+	"pubkey-quest/cmd/codex/sfx"
 	"pubkey-quest/cmd/codex/staging"
 	"pubkey-quest/cmd/codex/systemseditor"
 	"pubkey-quest/cmd/codex/validation"
@@ -52,6 +53,7 @@ func main() {
 	configFlag := flag.String("config", "", "Path to config file (default: ./codex-config.yml)")
 	decodeSaveFlag := flag.String("decode-save", "", "Print a save (compact, a signed save event, or a disk save file) as a readable character sheet and exit")
 	wikiFlag := flag.String("wiki", "", "Generate the Gollum wiki's reference pages from game-data into this wiki repo checkout and exit")
+	renderSfxFlag := flag.Bool("render-sfx", false, "Render game-data/systems/sfx.json into www/res/sfx (the sound effects) and exit")
 	wikiBaseFlag := flag.String("wiki-base", "/wiki", "With -wiki: the path the wiki is served under (gollum --base-path)")
 	flag.Parse()
 
@@ -67,6 +69,16 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("✅ Wrote %d pages, %d images; removed %d stale pages\n", res.Pages, res.Images, res.Removed)
+		os.Exit(0)
+	}
+
+	if *renderSfxFlag {
+		res, err := sfx.Render(sfx.DataPath, sfx.OutDir)
+		if err != nil {
+			fmt.Printf("❌ Sound render failed: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("✅ Sounds: %d written, %d unchanged, %d removed\n", res.Written, res.Unchanged, res.Removed)
 		os.Exit(0)
 	}
 

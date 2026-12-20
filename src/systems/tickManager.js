@@ -21,6 +21,7 @@ import { eventBus } from '../lib/events.js';
 import { effectsDisplay } from '../ui/effectsDisplay.js';
 import { refreshGameState, setGroundItems, getGameStateSync } from '../state/gameState.js';
 import { attachLightBar } from '../ui/conditionBar.js';
+import { play as playSfx } from './sfxSystem.js';
 
 // Constants
 const TICK_INTERVAL_MS = 417; // 1 in-game minute at 144x speed
@@ -141,6 +142,7 @@ class TickManager {
 
             if (data && data.poi_discovered) {
                 window.showMessage?.(`🗺️ ${data.poi_discovered.message}`, 'info');
+                playSfx('discover');
                 // On the road the server stopped you beside it: redraw the road
                 // from fresh state (its marker, Enter, Continue Journey, Turn
                 // Back) and the discovery XP. In a city: a new place to enter

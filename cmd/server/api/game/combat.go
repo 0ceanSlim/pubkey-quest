@@ -18,6 +18,7 @@ import (
 	"pubkey-quest/cmd/server/game/effects"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/poi"
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/cmd/server/presence"
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/social"
@@ -196,6 +197,10 @@ type CombatStateResponse struct {
 	CurrentTurnIndex     int                     `json:"current_turn_index"     example:"0"`
 	Log                  []string                `json:"log"`
 	NewLog               []string                `json:"new_log,omitempty"`
+	// Sound cues (cmd/server/game/sfx): SFX indexes new_log; LogSFX indexes log
+	// (party fights, whose clients slice the shared log themselves).
+	SFX    []sfx.LineCue `json:"sfx,omitempty"`
+	LogSFX []sfx.LineCue `json:"log_sfx,omitempty"`
 	XPEarned             int                     `json:"xp_earned"              example:"12"`
 	LootRolled           []types.LootDrop        `json:"loot_rolled,omitempty"`
 	LevelUpPending       bool                    `json:"level_up_pending"       example:"false"`
@@ -412,6 +417,12 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 	if m := combat.CurrentMember(cs); m != nil {
 		turnName = m.Name
 	}
+	// The log's lines carry their sound cues; no client ever sees a tag.
+	log, logCues := sfx.Strip(cs.Log, viewer.ID)
+	newLog, newCues := sfx.Strip(newLog, viewer.ID)
+	if !combat.PartyFight(cs) {
+		logCues = nil
+	}
 
 	return CombatStateResponse{
 		Success:              true,
@@ -438,8 +449,10 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 		Monsters:             monsters,
 		Initiative:           cs.Initiative,
 		CurrentTurnIndex:     cs.CurrentTurnIndex,
-		Log:                  cs.Log,
+		Log:                  log,
 		NewLog:               newLog,
+		SFX:                  newCues,
+		LogSFX:               logCues,
 		XPEarned:             combat.Actor(cs).XPEarned,
 		LootRolled:           combat.Actor(cs).Loot,
 		LevelUpPending:       combat.Actor(cs).LevelUpPending,

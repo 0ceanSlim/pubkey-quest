@@ -15,6 +15,8 @@ import { crestSVG }   from '../ui/crest.js';
 import { portraitSrc } from '../ui/portraitDialog.js';
 import { showSceneSpeech, hideSceneSpeech } from '../ui/sceneSpeech.js';
 import { effectIconName, effectsDisplay } from '../ui/effectsDisplay.js';
+import { play as playSfx, playLineCues, loadGroup as loadSfxGroup, fightMusicFile } from './sfxSystem.js';
+import { startFightMusic, endFightMusic } from './musicSystem.js';
 
 // ─── Range descriptions ────────────────────────────────────────────────────────
 const RANGE_LABELS = {
@@ -131,12 +133,34 @@ export function enterCombatMode(cs) {
     if (bar && bar.style.display === 'none') bar.style.display = '';
     _replaceActionButtons(cs);
     _show('combat-overlay');
+    // Sounds: the fight's cues load now; the music turns to the fight's band.
+    loadSfxGroup('combat');
+    _fightMusicOn = false;
+    _syncFightMusic(cs);
     renderCombatState(cs);
+}
+
+// The fight's music plays while the fight is on, and fades back to the place's
+// track once the last log line (the victory or defeat jingle) has played.
+let _fightMusicOn = false;
+let _fightMusicEnd = null;
+function _syncFightMusic(cs) {
+    if (cs?.phase === 'active') {
+        clearTimeout(_fightMusicEnd); _fightMusicEnd = null;
+        if (_fightMusicOn) return;
+        _fightMusicOn = true;
+        fightMusicFile(cs.difficulty).then(f => { if (_fightMusicOn) startFightMusic(f); });
+    } else if (_fightMusicOn && !_fightMusicEnd) {
+        const wait = Math.max(0, _logQueueTailAt - performance.now()) + 1500;
+        _fightMusicEnd = setTimeout(() => { _fightMusicEnd = null; _fightMusicOn = false; endFightMusic(); }, wait);
+    }
 }
 
 export function exitCombatMode() {
     logger.info('🏳️  Exiting combat mode');
     smoothClock.release('combat'); // the clock returns to the player's choice
+    clearTimeout(_fightMusicEnd); _fightMusicEnd = null;
+    if (_fightMusicOn) { _fightMusicOn = false; endFightMusic(); }
     _hide('combat-overlay');
     _restoreGameText();
     _restoreActionButtons();
@@ -170,13 +194,19 @@ export function exitCombatMode() {
 /** Single re-render function — reads cs and updates every DOM region. */
 export function renderCombatState(cs) {
     if (!cs) return;
+    // Sound cues per new_log line (the server strips them off the text).
+    let lineCues = _cuesByLine(cs.sfx, Array.isArray(cs.new_log) ? cs.new_log.length : 0, 0);
     // Party fights share one log: show whatever was added since we last looked
     // (our own action, or other players' and monsters' turns in between).
     if (cs.party_fight) {
+        const from = _logIndex;
         if (_logIndex === null) cs.new_log = undefined; // first look: dump the log
         else cs.new_log = (cs.log ?? []).slice(_logIndex);
+        lineCues = from === null ? [] : _cuesByLine(cs.log_sfx, cs.new_log.length, from);
         _logIndex = cs.log_index ?? (cs.log?.length ?? 0);
         _startPartyTimers(cs);
+        // Your turn comes round (not on the first look).
+        if (_lastState && cs.your_turn && !_lastState.your_turn && cs.phase === 'active') playSfx('your-turn');
     }
     // Where each monster was last drawn. On combat start, monsters that won
     // initiative carry `pos_before` (their spawn cell, before the opening move)
@@ -236,9 +266,11 @@ export function renderCombatState(cs) {
 
         if (entries.length) {
             const fixed = isResume ? LOG_MS_INITIAL : null;
-            _appendLogEntriesStaggered(logEl, entries, false, fixed, gridCtx);
+            // A resume dumps the log silently: no burst of old sounds.
+            _appendLogEntriesStaggered(logEl, entries, false, fixed, gridCtx, hasNew ? lineCues : null);
         }
     }
+    _syncFightMusic(cs);
     // Any mover whose move line never played (rare) still animates, right away.
     for (const [id, mv] of Object.entries(movers)) {
         if (!mv.scheduled) _scheduleGridSteps(cs, id, mv, performance.now());
@@ -1523,8 +1555,11 @@ function _isOutcomeLine(line) {
 // When `gridCtx` carries movers, each monster's grid animation is launched at
 // the exact moment its own "<Name> moves toward/away" line emits — keeping
 // sprite motion in lock-step with the narration, one monster at a time.
-function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval = null, gridCtx = null) {
-    const filtered = lines.map(r => r.trim()).filter(Boolean);
+function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval = null, gridCtx = null, cues = null) {
+    // Blank lines drop out; each kept line keeps its own sound cues.
+    const kept = lines.map((r, i) => [r.trim(), cues?.[i] ?? null]).filter(([l]) => l);
+    const filtered = kept.map(([l]) => l);
+    const filteredCues = kept.map(([, c]) => c);
     if (!filtered.length) return;
 
     const now = performance.now();
@@ -1588,7 +1623,9 @@ function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval
             }
         }
 
+        const lineSfx = filteredCues[i];
         setTimeout(() => {
+            if (lineSfx) playLineCues(lineSfx);
             _appendSingleEntry(logEl, line, isError);
             _scrollLogToBottom();
             // Flair on outcome lines (HIT!/MISS/CRIT) and non-roll narrative;
@@ -1613,7 +1650,18 @@ function _appendLogEntriesStaggered(logEl, lines, isError = false, fixedInterval
     }
 }
 
+/** The server's `[{line, id}]` cues as one list per line (lines from `from`). */
+function _cuesByLine(list, n, from) {
+    const out = new Array(n).fill(null);
+    for (const c of list ?? []) {
+        const i = c.line - from;
+        if (i >= 0 && i < n) (out[i] ??= []).push(c.id);
+    }
+    return out;
+}
+
 function _logError(msg) {
+    playSfx('error');
     const logEl = $id('combat-log');
     if (logEl) {
         _appendSingleEntry(logEl, `⚠ ${msg}`, true);

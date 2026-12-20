@@ -9,6 +9,9 @@ type GameActionResponse struct {
 	Delta   map[string]interface{} `json:"delta,omitempty"` // Only changed fields (for optimization)
 	Data    map[string]interface{} `json:"data,omitempty"`  // Additional response data
 	Error   string                 `json:"error,omitempty"`
+	// SFX names sound cues to play (cmd/server/game/sfx). Progress jingles
+	// aren't here: the client reads them off the data (level_up, quests_*).
+	SFX []string `json:"sfx,omitempty"`
 }
 
 // EffectMessage contains the message to display when an effect is applied

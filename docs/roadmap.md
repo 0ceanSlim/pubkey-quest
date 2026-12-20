@@ -335,6 +335,7 @@ The targeted fixes, in priority order:
 - [x] **Right rail content (tab layout stays exactly as it is — no merging)**: quest log goes real (M3); the Equipment tab gains the stats your gear actually produces, shown on the page (AC, main/off-hand attack + damage, ranged + ammo count); the Stats tab — skills and effects are already in — fills out with the missing character numbers: level + XP-to-next, proficiency bonus, AC, attack summary, carry weight vs capacity (exact list to workshop)
 - [ ] **Rooms navigation polish** (from M2): Rooms column with occupant count badges ("Common Room (3)"), Exit always last, consistent ordering
 - [x] **Save ritual UI** (from M1): win95 save modal, "last saved" indicator, decline-able save prompts at inns/arrivals
+- [x] **Sound effects + fight music** (2026-12-20, built, unplaytested): 51 sounds in `game-data/systems/sfx.json` (synth, tunes and CC0 recordings), rendered by `codex --render-sfx` into `www/res/sfx/`; combat cues ride log lines (`game/sfx`), progress jingles come off response fields, fight music by difficulty band; Settings → Sound. Plan and decisions: `docs/draft/sound-effects.md`
 - [ ] Replace remaining native `confirm()`s with the win95 modal; hide the Badges button until badges exist *(Badges button → became the 😊 Friends panel ✅; native `confirm()`s still to replace)*
 
 ### M7 — Alpha content pass (L, parallelizable with M6)

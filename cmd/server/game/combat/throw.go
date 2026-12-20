@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -52,7 +53,7 @@ func throwItem(cs *types.CombatSession, save *types.SaveFile, item, throw map[st
 	}
 	bonus := StatMod(GetStatFromMap(effectiveStats(save), "dexterity"))
 	result := ResolveAttackRoll(bonus, monster.ArmorClass, adv)
-	log = append(log, fmt.Sprintf("  You throw the %s at %s: rolled %d%s%s", name, monster.Name, result.Roll, formatModifier(result.Modifier), AdvNote(result)), outcomeLine(result))
+	log = append(log, sfx.Tag(fmt.Sprintf("  You throw the %s at %s: rolled %d%s%s", name, monster.Name, result.Roll, formatModifier(result.Modifier), AdvNote(result)), sfx.Shot), outcomeLine(result))
 
 	decrementSlotStack(slot)
 	state.ActionUsed = true
@@ -88,7 +89,7 @@ func throwItem(cs *types.CombatSession, save *types.SaveFile, item, throw map[st
 		if result.IsCrit {
 			crit = " Critical hit!"
 		}
-		log = append(log, fmt.Sprintf("  You deal %d %s damage (%s).%s", dmg, dtype, DiceLabel(dice, 0, result.IsCrit), crit))
+		log = append(log, sfx.Tag(fmt.Sprintf("  You deal %d %s damage (%s).%s", dmg, dtype, DiceLabel(dice, 0, result.IsCrit), crit), damageCue(dtype, monster)))
 		log = append(log, spellDamageToMonster(cs, me, save, monster, dmg)...)
 	}
 	return log, nil

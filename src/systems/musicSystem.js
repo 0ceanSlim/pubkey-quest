@@ -18,6 +18,32 @@ let loopEnabled = true;
 let allTracks = []; // Loaded from music.json
 let manuallyPaused = false; // Track if user manually paused
 let currentVolume = 0.5; // Default volume
+let duck = 1;            // a jingle dips the music to 30% while it plays
+let duckTimer = null;
+let fightMusic = false;  // a fight's track is playing over the place's
+let placeTrack = null;   // what played before the fight
+
+/** The music's volume right now: the slider, dipped under a jingle. */
+function musicLevel() {
+    return currentVolume * duck;
+}
+
+// A jingle (level up, quest done) dips the music, then brings it back.
+window.addEventListener('sfx:duck', (e) => {
+    const ms = Math.max(300, e.detail?.ms ?? 1000);
+    clearTimeout(duckTimer);
+    duck = 0.3;
+    if (currentAudio && !currentAudio.paused) currentAudio.volume = musicLevel();
+    duckTimer = setTimeout(() => {
+        const t0 = performance.now();
+        const timer = setInterval(() => {
+            const k = Math.min(1, (performance.now() - t0) / 600);
+            duck = 0.3 + 0.7 * k;
+            if (currentAudio && !currentAudio.paused) currentAudio.volume = musicLevel();
+            if (k >= 1) clearInterval(timer);
+        }, 50);
+    }, ms);
+});
 
 /**
  * Initialize the music system
@@ -153,7 +179,7 @@ function fadeIn(audio) {
             return;
         }
         const k = Math.min(1, (performance.now() - t0) / FADE_MS);
-        audio.volume = currentVolume * k; // follows the volume slider while fading
+        audio.volume = musicLevel() * k; // follows the volume slider while fading
         if (k >= 1) clearInterval(timer);
     }, FADE_STEP_MS);
 }
@@ -228,6 +254,7 @@ export function playTrack(track, forcePlay = false) {
  * Play the current location's music (auto mode)
  */
 export function playLocationMusic() {
+    if (fightMusic) return; // the fight's track holds until the fight ends
     const state = getGameStateSync();
     const currentLocation = state.location?.current;
 
@@ -258,6 +285,50 @@ export function playLocationMusic() {
             const unlockedTrack = { ...defaultTrack, unlocked: true };
             playTrack(unlockedTrack);
         }
+    }
+}
+
+/**
+ * A fight opens: cross-fade from the place's track to a fight track (a WAV
+ * from /res/sfx, picked by sfxSystem.fightMusicFile). Music the player paused
+ * stays paused.
+ * @param {string} file - the fight track's url
+ */
+export function startFightMusic(file) {
+    if (!file || fightMusic || manuallyPaused) return;
+    placeTrack = currentTrack;
+    fightMusic = true;
+    const previous = currentAudio;
+    currentAudio = null;
+    fadeOutAndStop(previous);
+    currentTrack = { title: 'Battle', file, unlocked: true, fight: true };
+    currentAudio = new Audio(file);
+    currentAudio.loop = true;
+    currentAudio.volume = 0;
+    currentAudio.play().catch(err => logger.debug('Fight music autoplay prevented:', err));
+    fadeIn(currentAudio);
+    document.dispatchEvent(new CustomEvent('musicTrackChange', { detail: { track: currentTrack, mode: playbackMode, loop: true } }));
+}
+
+/** The fight is over: cross-fade back to the place's track. */
+export function endFightMusic() {
+    if (!fightMusic) return;
+    fightMusic = false;
+    const fightAudio = currentAudio;
+    const back = placeTrack;
+    placeTrack = null;
+    if (playbackMode === 'auto') {
+        currentTrack = null; // let the place's track start fresh
+        playLocationMusic();
+    } else if (back) {
+        currentTrack = null;
+        playTrack(back, true);
+    }
+    // Nothing to go back to: just fade the fight out.
+    if (currentAudio === fightAudio) {
+        fadeOutAndStop(fightAudio);
+        currentAudio = null;
+        currentTrack = null;
     }
 }
 
@@ -326,7 +397,7 @@ export function setVolume(volume) {
     localStorage.setItem('musicVolume', currentVolume.toString());
 
     if (currentAudio) {
-        currentAudio.volume = currentVolume;
+        currentAudio.volume = musicLevel();
     }
 
     // Trigger event to update UI
