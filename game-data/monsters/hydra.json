@@ -1,0 +1,133 @@
+{
+  "id": "hydra",
+  "name": "Hydra",
+  "challenge_rating": 8,
+  "xp": 3900,
+  "kill_bonus_xp": 975,
+  "type": "Monstrosity",
+  "size": "Huge",
+  "armor_class": 15,
+  "hit_points": 172,
+  "hp_dice": "15d12+75",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/hydra.svg",
+  "environment": ["swamp", "coast"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 30,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 20,
+    "dexterity": 12,
+    "constitution": 20,
+    "intelligence": 2,
+    "wisdom": 10,
+    "charisma": 7
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 6
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 16
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The hydra makes as many bite attacks as it has heads (five).",
+      "sequences": [["Bite", "Bite", "Bite", "Bite", "Bite"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 8,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "1d10",
+        "mod": 5,
+        "type": "piercing"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Hold Breath",
+      "description": "The hydra can hold its breath for 1 hour.",
+      "type": "passive"
+    },
+    {
+      "name": "Multiple Heads",
+      "description": "The hydra has five heads. Whenever it takes 25 or more damage in a single turn, one of its heads dies; at the end of its turn it grows two heads for each head that died since its last turn, unless it has taken fire damage since its last turn, regaining 10 hit points for each head regrown. (Not run yet: it bites five times.)",
+      "type": "passive"
+    },
+    {
+      "name": "Reactive Heads",
+      "description": "For each head the hydra has beyond one, it gets an extra reaction that can be used only for opportunity attacks.",
+      "type": "passive"
+    },
+    {
+      "name": "Wakeful",
+      "description": "While the hydra sleeps, at least one of its heads is awake.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "raw-meat", "quantity": [4, 8]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [8000, 48000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [20000, 120000]},
+          {"item": "nothing", "weight": 730}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

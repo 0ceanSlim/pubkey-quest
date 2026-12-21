@@ -1,0 +1,136 @@
+{
+  "id": "ettin",
+  "name": "Ettin",
+  "challenge_rating": 4,
+  "xp": 1100,
+  "kill_bonus_xp": 275,
+  "type": "Giant",
+  "size": "Large",
+  "armor_class": 12,
+  "hit_points": 85,
+  "hp_dice": "10d10+30",
+  "alignment": "chaotic evil",
+  "tags": ["Giant"],
+  "img": "/static/img/monster/ettin.svg",
+  "environment": ["hill", "mountain", "grassland"],
+
+  "speed": {
+    "walk": 40,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 21,
+    "dexterity": 8,
+    "constitution": 17,
+    "intelligence": 6,
+    "wisdom": 10,
+    "charisma": 8
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The ettin makes two attacks: one with its battleaxe and one with its morningstar.",
+      "sequences": [["Battleaxe", "Morningstar"]]
+    },
+    {
+      "name": "Battleaxe",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d8",
+        "mod": 5,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Morningstar",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d8",
+        "mod": 5,
+        "type": "piercing"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Two Heads",
+      "description": "The ettin has advantage on Wisdom (Perception) checks and on saving throws against being blinded, charmed, deafened, frightened, stunned, and knocked unconscious.",
+      "type": "passive"
+    },
+    {
+      "name": "Wakeful",
+      "description": "When one of the ettin's heads is asleep, its other head is awake.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [100, 600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [800, 4800]},
+          {"item": "gold-piece", "weight": 50, "quantity": [2400, 14400]},
+          {"item": "raw-meat", "weight": 150, "quantity": [1, 3]},
+          {"item": "nothing", "weight": 430}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 160,
+        "entries": [
+          {"item": "battleaxe", "weight": 30, "quantity": [1, 1]},
+          {"item": "morningstar", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

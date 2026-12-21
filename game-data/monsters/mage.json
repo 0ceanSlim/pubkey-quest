@@ -1,0 +1,204 @@
+{
+  "id": "mage",
+  "name": "Mage",
+  "challenge_rating": 6,
+  "xp": 2300,
+  "kill_bonus_xp": 575,
+  "type": "Humanoid",
+  "size": "Medium",
+  "armor_class": 15,
+  "hit_points": 40,
+  "hp_dice": "9d8",
+  "alignment": "any alignment",
+  "tags": ["Human", "caster"],
+  "img": "/static/img/monster/mage.svg",
+  "environment": ["urban", "forest", "hill"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 9,
+    "dexterity": 14,
+    "constitution": 11,
+    "intelligence": 17,
+    "wisdom": 12,
+    "charisma": 11
+  },
+
+  "saving_throws": {
+    "intelligence": 6,
+    "wisdom": 4
+  },
+
+  "skills": {
+    "arcana": 6,
+    "history": 6
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 11
+  },
+
+  "preferred_range": 4,
+
+  "actions": [
+    {
+      "name": "Cone of Cold",
+      "type": "save",
+      "description": "The mage casts cone of cold (5th level, spell save DC 14): each creature in a 60-foot cone must make a Constitution saving throw, taking 36 (8d8) cold damage on a failed save, or half as much damage on a successful one.",
+      "uses": 1,
+      "area": {
+        "shape": "cone",
+        "radius": 6
+      },
+      "save": {
+        "ability": "constitution",
+        "dc": 14,
+        "half": true
+      },
+      "hit": {
+        "dice": "8d8",
+        "mod": 0,
+        "type": "cold"
+      }
+    },
+    {
+      "name": "Fireball",
+      "type": "save",
+      "description": "The mage casts fireball (3rd level, spell save DC 14): each creature in a 20-foot-radius sphere centred on a point within 150 feet must make a Dexterity saving throw, taking 28 (8d6) fire damage on a failed save, or half as much damage on a successful one.",
+      "range": 5,
+      "uses": 2,
+      "area": {
+        "shape": "sphere",
+        "radius": 3
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 14,
+        "half": true
+      },
+      "hit": {
+        "dice": "8d6",
+        "mod": 0,
+        "type": "fire"
+      }
+    },
+    {
+      "name": "Ice Storm",
+      "type": "save",
+      "description": "The mage casts ice storm (4th level, spell save DC 14): each creature in a 20-foot-radius cylinder within 300 feet must make a Dexterity saving throw, taking 2d8 bludgeoning damage and 4d6 cold damage on a failed save, or half as much damage on a successful one. (Run as 4d6+9 cold.)",
+      "range": 6,
+      "uses": 2,
+      "area": {
+        "shape": "sphere",
+        "radius": 3
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 14,
+        "half": true
+      },
+      "hit": {
+        "dice": "4d6",
+        "mod": 9,
+        "type": "cold"
+      }
+    },
+    {
+      "name": "Fire Bolt",
+      "type": "ranged_attack",
+      "description": "Ranged spell attack (cantrip, 9th-level caster).",
+      "attack_bonus": 6,
+      "reach": null,
+      "range": 4,
+      "range_long": 6,
+      "hit": {
+        "dice": "2d10",
+        "mod": 0,
+        "type": "fire"
+      }
+    },
+    {
+      "name": "Dagger",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d4",
+        "mod": 2,
+        "type": "piercing"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Spellcasting",
+      "description": "The mage is a 9th-level spellcaster (spell save DC 14, +6 to hit with spell attacks). Cantrips: fire bolt, light, mage hand, prestidigitation. 1st: detect magic, mage armor, magic missile, shield. 2nd: misty step, suggestion. 3rd: counterspell, fireball, fly. 4th: greater invisibility, ice storm. 5th: cone of cold. (Run: mage armor is already up; cone of cold once, fireball and ice storm twice each, fire bolt at will.)",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [500, 3000]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "scroll",
+        "weight": 84,
+        "entries": [
+          {"item": "random-scroll", "weight": 1, "quantity": [1, 1]}
+        ]
+      },
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [5000, 30000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [12500, 75000]},
+          {"item": "arcane-powder", "weight": 150, "quantity": [1, 2]},
+          {"item": "mana-crystals", "weight": 100, "quantity": [1, 2]},
+          {"item": "nothing", "weight": 330}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 220,
+        "entries": [
+          {"item": "spellbook", "weight": 20, "quantity": [1, 1]},
+          {"item": "wand", "weight": 20, "quantity": [1, 1]},
+          {"item": "greater-mana-draught", "weight": 40, "quantity": [1, 1]},
+          {"item": "superior-mana-draught", "weight": 20, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.25,
+    "preferred_range": 4,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

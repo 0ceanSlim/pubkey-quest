@@ -1,0 +1,187 @@
+{
+  "id": "assassin",
+  "name": "Assassin",
+  "challenge_rating": 8,
+  "xp": 3900,
+  "kill_bonus_xp": 975,
+  "type": "Humanoid",
+  "size": "Medium",
+  "armor_class": 15,
+  "hit_points": 78,
+  "hp_dice": "12d8+24",
+  "alignment": "any non-good alignment",
+  "tags": ["Human"],
+  "img": "/static/img/monster/assassin.svg",
+  "environment": ["urban", "forest", "desert"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 11,
+    "dexterity": 16,
+    "constitution": 14,
+    "intelligence": 13,
+    "wisdom": 11,
+    "charisma": 10
+  },
+
+  "saving_throws": {
+    "dexterity": 6,
+    "intelligence": 4
+  },
+
+  "skills": {
+    "acrobatics": 6,
+    "deception": 3,
+    "perception": 3,
+    "stealth": 9
+  },
+
+  "damage_resistances": ["poison"],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 13
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The assassin makes two shortsword attacks.",
+      "sequences": [["Shortsword", "Shortsword"], ["Light Crossbow", "Light Crossbow"]]
+    },
+    {
+      "name": "Shortsword",
+      "type": "melee_attack",
+      "description": "The target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one.",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d6",
+        "mod": 3,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "7d6",
+            "type": "poison",
+            "save": {
+              "ability": "constitution",
+              "dc": 15,
+              "half": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Light Crossbow",
+      "type": "ranged_attack",
+      "attack_bonus": 6,
+      "reach": null,
+      "range": 4,
+      "range_long": 6,
+      "hit": {
+        "dice": "1d8",
+        "mod": 3,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "7d6",
+            "type": "poison",
+            "save": {
+              "ability": "constitution",
+              "dc": 15,
+              "half": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Assassinate",
+      "description": "During its first turn, the assassin has advantage on attack rolls against any creature that hasn't taken a turn. Any hit the assassin scores against a surprised creature is a critical hit. (Run as 4d6 more damage on a hit in a surprise round.)",
+      "type": "passive",
+      "mechanic": {
+        "type": "surprise_bonus_damage",
+        "dice": "4d6",
+        "first_round_only": true
+      }
+    },
+    {
+      "name": "Evasion",
+      "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails. (Not run yet.)",
+      "type": "passive"
+    },
+    {
+      "name": "Sneak Attack",
+      "description": "Once per turn, the assassin deals an extra 14 (4d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of the assassin that isn't incapacitated and the assassin doesn't have disadvantage on the attack roll. (Run with an ally beside the target.)",
+      "type": "passive",
+      "mechanic": {
+        "type": "extra_damage",
+        "dice": "4d6",
+        "condition": "ally_adjacent_to_target",
+        "once_per_turn": true
+      }
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [800, 4800]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [8000, 48000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [20000, 120000]},
+          {"item": "poison-basic", "weight": 150, "quantity": [1, 2]},
+          {"item": "crossbow-bolts", "weight": 100, "quantity": [5, 15]},
+          {"item": "nothing", "weight": 330}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 240,
+        "entries": [
+          {"item": "shortsword", "weight": 40, "quantity": [1, 1]},
+          {"item": "crossbow-light", "weight": 30, "quantity": [1, 1]},
+          {"item": "studded-leather-vest", "weight": 30, "quantity": [1, 1]},
+          {"item": "thieves-kit", "weight": 20, "quantity": [1, 1]},
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.3,
+    "preferred_range": 0,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

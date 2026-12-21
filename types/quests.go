@@ -97,6 +97,17 @@ type QuestSite struct {
 	Label     string             `json:"label,omitempty"`
 	StartNode string             `json:"start_node"`
 	Nodes     map[string]POIStep `json:"nodes"`
+	// Revisit, when set, reopens the site once its quest is complete (a boss
+	// to fight again): the entrance shows with its own label and starts at its
+	// own node, at most once per CooldownMinutes of game time.
+	Revisit *QuestSiteRevisit `json:"revisit,omitempty"`
+}
+
+// QuestSiteRevisit is a finished quest's site opened again (QuestSite.Revisit).
+type QuestSiteRevisit struct {
+	Label           string `json:"label"`
+	StartNode       string `json:"start_node"`
+	CooldownMinutes int    `json:"cooldown_minutes"`
 }
 
 // QuestStageEncounter places a quest stage's fight. Location is required; empty

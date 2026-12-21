@@ -1,0 +1,165 @@
+{
+  "id": "half-red-dragon-veteran",
+  "name": "Half-Red Dragon Veteran",
+  "challenge_rating": 5,
+  "xp": 1800,
+  "kill_bonus_xp": 450,
+  "type": "Humanoid",
+  "size": "Medium",
+  "armor_class": 18,
+  "hit_points": 65,
+  "hp_dice": "10d8+20",
+  "alignment": "any alignment",
+  "tags": ["Human"],
+  "img": "/static/img/monster/half-red-dragon-veteran.svg",
+  "environment": ["urban", "mountain"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 16,
+    "dexterity": 13,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 11,
+    "charisma": 10
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "athletics": 5,
+    "perception": 2
+  },
+
+  "damage_resistances": ["fire"],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 12
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The veteran makes two longsword attacks. If it has a shortsword drawn, it can also make a shortsword attack.",
+      "sequences": [["Longsword", "Longsword", "Shortsword"]]
+    },
+    {
+      "name": "Longsword",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d8",
+        "mod": 3,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Shortsword",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d6",
+        "mod": 3,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Heavy Crossbow",
+      "type": "ranged_attack",
+      "attack_bonus": 3,
+      "reach": null,
+      "range": 4,
+      "range_long": 6,
+      "hit": {
+        "dice": "1d10",
+        "mod": 1,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Fire Breath",
+      "type": "save",
+      "description": "The veteran exhales fire in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 24 (7d6) fire damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "cone",
+        "radius": 3
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 15,
+        "half": true
+      },
+      "hit": {
+        "dice": "7d6",
+        "mod": 0,
+        "type": "fire"
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [400, 2400]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [4000, 24000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [10000, 60000]},
+          {"item": "nothing", "weight": 580}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 286,
+        "entries": [
+          {"item": "longsword", "weight": 50, "quantity": [1, 1]},
+          {"item": "shortsword", "weight": 30, "quantity": [1, 1]},
+          {"item": "crossbow-heavy", "weight": 20, "quantity": [1, 1]},
+          {"item": "splint-cuirass", "weight": 15, "quantity": [1, 1]},
+          {"item": "splint-greaves", "weight": 15, "quantity": [1, 1]},
+          {"item": "plate-cuirass", "weight": 3, "quantity": [1, 1]},
+          {"item": "plate-greaves", "weight": 3, "quantity": [1, 1]},
+          {"item": "dragon-scale", "weight": 30, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

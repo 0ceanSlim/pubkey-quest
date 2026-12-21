@@ -1,0 +1,165 @@
+{
+  "id": "young-black-dragon",
+  "name": "Young Black Dragon",
+  "challenge_rating": 7,
+  "xp": 2900,
+  "kill_bonus_xp": 725,
+  "type": "Dragon",
+  "size": "Large",
+  "armor_class": 18,
+  "hit_points": 127,
+  "hp_dice": "15d10+45",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/young-black-dragon.svg",
+  "environment": ["swamp", "coast"],
+  "gem_chance": 0.5,
+
+  "speed": {
+    "walk": 40,
+    "fly": 80,
+    "swim": 40,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 14,
+    "constitution": 17,
+    "intelligence": 12,
+    "wisdom": 11,
+    "charisma": 15
+  },
+
+  "saving_throws": {
+    "dexterity": 5,
+    "constitution": 6,
+    "wisdom": 3,
+    "charisma": 5
+  },
+
+  "skills": {
+    "perception": 6,
+    "stealth": 5
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["acid"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 120,
+    "passive_perception": 16
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The dragon makes three attacks: one with its bite and two with its claws.",
+      "sequences": [["Bite", "Claw", "Claw"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d10",
+        "mod": 4,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "1d8",
+            "type": "acid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claw",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Acid Breath",
+      "type": "save",
+      "description": "The dragon exhales acid in a 30-foot line that is 5 feet wide. Each creature in that line must make a DC 14 Dexterity saving throw, taking 49 (11d8) acid damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "line",
+        "radius": 5
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 14,
+        "half": true
+      },
+      "hit": {
+        "dice": "11d8",
+        "mod": 0,
+        "type": "acid"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Amphibious",
+      "description": "The dragon can breathe air and water.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "dragon-scale", "quantity": [2, 4]},
+      {"item": "gold-piece", "quantity": [600, 3600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [6000, 36000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [15000, 90000]},
+          {"item": "gold-ring", "weight": 60, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 520}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.2,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

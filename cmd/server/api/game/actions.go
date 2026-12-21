@@ -465,6 +465,10 @@ func maybeRollTravelEncounter(sess *GameSession, state *SaveFile, minutesElapsed
 	rollTravelEncounter(sess, state, minutesElapsed, false, response)
 }
 
+// recentEncounterMemory is how many past road monsters the road avoids
+// repeating (when it has other kinds that fit).
+const recentEncounterMemory = 3
+
 // rollTravelEncounter is the road encounter: rolled on a travel tick, or
 // called by a signal whistle (force), which skips the chance roll but not the
 // cooldown. Reports whether a monster came.
@@ -505,25 +509,42 @@ func rollTravelEncounter(sess *GameSession, state *SaveFile, minutesElapsed int,
 		}
 		candidates = append(candidates, encounter.Candidate{ID: r.ID, Name: r.Name, CR: r.CR})
 	}
+	// The fight is built for everyone in it: each member's level adds to the
+	// budget (encounter.Build), so a party isn't scaled up again afterwards.
 	level := character.GetLevelFromXP(state.Experience, advancement)
+	levels := []int{level}
+	if inParty {
+		levels = levels[:0]
+		for _, m := range fightMembers(sess) {
+			levels = append(levels, character.GetLevelFromXP(m.SaveData.Experience, advancement))
+		}
+	}
 	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	rate := 1.0
 	if types.IsNight(state.TimeOfDay) {
 		rate = gametime.Config().NightEncounterMultiplier
 	}
-	pick := func() (encounter.Candidate, bool) {
+	// Each fight rolls a band (most fair, some tough, a few deadly) and skips
+	// the kinds met in the last few road fights when the road has others.
+	recent := sess.RecentEncounterMonsters
+	pick := func() ([]encounter.Candidate, bool) {
 		if force {
-			return encounter.Pick(candidates, level, rng, sess.LastEncounterMonster)
+			g, _, ok := encounter.BuildRoad(candidates, levels, rng, recent)
+			return g, ok
 		}
-		return encounter.RollAtRate(candidates, level, minutesElapsed, rate, rng, sess.LastEncounterMonster)
+		return encounter.RollGroup(candidates, levels, minutesElapsed, rate, rng, recent...)
 	}
-	monster, ok := pick()
-	if !ok {
+	group, ok := pick()
+	if !ok || len(group) == 0 {
 		return false
 	}
+	monster := group[0]
 	sess.SaveData.Lim().LastEncounter = nowAbs
-	sess.LastEncounterMonster = monster.ID
+	sess.RecentEncounterMonsters = append(recent, monster.ID)
+	if n := len(sess.RecentEncounterMonsters); n > recentEncounterMemory {
+		sess.RecentEncounterMonsters = sess.RecentEncounterMonsters[n-recentEncounterMemory:]
+	}
 
 	if response.Data == nil {
 		response.Data = make(map[string]interface{})
@@ -531,7 +552,10 @@ func rollTravelEncounter(sess *GameSession, state *SaveFile, minutesElapsed int,
 
 	// Who noticed whom (party-combat-plan §7): unseen → the player chooses;
 	// spotted first → an ambush; otherwise a normal fight.
-	ids := []string{monster.ID}
+	ids := make([]string, len(group))
+	for i, c := range group {
+		ids[i] = c.ID
+	}
 	spec := combat.EncounterSpec{MonsterIDs: ids, EnvironmentID: state.Location}
 	if aw, err := rollOpening(state, ids); err == nil {
 		switch aw.Opening {
@@ -540,7 +564,7 @@ func rollTravelEncounter(sess *GameSession, state *SaveFile, minutesElapsed int,
 			// that spots them first simply meets them.
 			if !inParty {
 				response.Data["encounter_unaware"] = holdUnawareEncounter(sess, ids, state.Location, aw.Log)
-				log.Printf("👁 Travel encounter (unaware): %s in biome %q", monster.ID, biome)
+				log.Printf("👁 Travel encounter (unaware): %d× %s in biome %q", len(group), monster.ID, biome)
 				return true
 			}
 		case combat.OpeningAmbush:
@@ -550,7 +574,7 @@ func rollTravelEncounter(sess *GameSession, state *SaveFile, minutesElapsed int,
 
 	var cs *types.CombatSession
 	if inParty {
-		cs, err = startFight(sess, spec, advancement, true)
+		cs, err = startFight(sess, spec, advancement, false)
 	} else {
 		cs, err = combat.StartEncounter(serverdb.GetDB(), state, sess.Npub, spec, advancement)
 	}
@@ -565,7 +589,7 @@ func rollTravelEncounter(sess *GameSession, state *SaveFile, minutesElapsed int,
 	combat.ClearSpawnPositions(cs)
 	response.Data["combat_started"] = true
 	response.Data["combat"] = combatPayload
-	log.Printf("⚔️  Travel encounter: %s (CR %.2f) in biome %q at level %d", monster.ID, monster.CR, biome, level)
+	log.Printf("⚔️  Travel encounter: %d× %s (CR %.2f) in biome %q at levels %v", len(group), monster.ID, monster.CR, biome, levels)
 	return true
 }
 

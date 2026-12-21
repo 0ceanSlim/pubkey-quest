@@ -152,6 +152,11 @@
       "room": "cellar",
       "label": "The breach in the wall",
       "start_node": "start",
+      "revisit": {
+        "label": "Go back down after the Rat King",
+        "start_node": "rematch",
+        "cooldown_minutes": 4320
+      },
       "nodes": {
         "start": {
           "type": "choice",
@@ -400,6 +405,34 @@
         "leave": {
           "type": "exit",
           "text": "You step back from the breach.",
+          "is_terminal": true
+        },
+        "rematch": {
+          "type": "narrative",
+          "text": "The scratching is back. Down in the drainage chamber the blue glow has returned: the spoiled brew is still in the water, and the rats have knotted themselves together again.",
+          "next": "rematch-fight"
+        },
+        "rematch-fight": {
+          "type": "monster",
+          "text": "A new Rat King rises from the refuse, every eye burning blue.",
+          "monster_id": "rat-king-boss",
+          "count": 1,
+          "arena": [
+            "...#.....#...",
+            ".....~~~.....",
+            "...~~WWW~~...",
+            "..,~WWWWW~,..",
+            "...~WWWWW~...",
+            "..,~WWWWW~,..",
+            "...~~WWW~~...",
+            ".....~~~.....",
+            "...#.....#..."
+          ],
+          "next": "rematch-dead"
+        },
+        "rematch-dead": {
+          "type": "exit",
+          "text": "The knot comes apart again. Give it a few days and the brew will make another.",
           "is_terminal": true
         }
       }

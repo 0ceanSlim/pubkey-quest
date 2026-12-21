@@ -1,0 +1,137 @@
+{
+  "id": "chain-devil",
+  "name": "Chain Devil",
+  "challenge_rating": 8,
+  "xp": 3900,
+  "kill_bonus_xp": 975,
+  "type": "Fiend",
+  "size": "Medium",
+  "armor_class": 16,
+  "hit_points": 85,
+  "hp_dice": "10d8+40",
+  "alignment": "lawful evil",
+  "tags": ["Devil"],
+  "img": "/static/img/monster/chain-devil.svg",
+  "environment": ["urban", "desert", "dungeon"],
+  "damage_resistance_qualifier": "nonmagical_nonsilvered",
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 15,
+    "constitution": 18,
+    "intelligence": 11,
+    "wisdom": 12,
+    "charisma": 14
+  },
+
+  "saving_throws": {
+    "constitution": 7,
+    "wisdom": 4,
+    "charisma": 5
+  },
+
+  "skills": {},
+
+  "damage_resistances": ["cold", "bludgeoning", "piercing", "slashing"],
+  "damage_immunities": ["fire", "poison"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": ["poisoned"],
+
+  "senses": {
+    "darkvision": 120,
+    "passive_perception": 11
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The devil makes two attacks with its chains.",
+      "sequences": [["Chain", "Chain"]]
+    },
+    {
+      "name": "Chain",
+      "type": "melee_attack",
+      "description": "The target is grappled (escape DC 14) if the devil isn't already grappling a creature. Until this grapple ends, the target is restrained and takes 7 (2d6) piercing damage at the start of each of its turns.",
+      "attack_bonus": 8,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "slashing",
+        "special": {
+          "type": "grapple",
+          "effect": "restrained",
+          "dc": 14,
+          "dice": "2d6",
+          "damage_type": "piercing"
+        }
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Devil's Sight",
+      "description": "Magical darkness doesn't impede the devil's darkvision.",
+      "type": "passive"
+    },
+    {
+      "name": "Magic Resistance",
+      "description": "The devil has advantage on saving throws against spells and other magical effects.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [800, 4800]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [8000, 48000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [20000, 120000]},
+          {"item": "demon-ichor", "weight": 100, "quantity": [1, 1]},
+          {"item": "sulfur", "weight": 100, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 380}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 140,
+        "entries": [
+          {"item": "keyring", "weight": 20, "quantity": [1, 1]},
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

@@ -35,6 +35,26 @@ func TestFleeOncePerTurn(t *testing.T) {
 	}
 }
 
+// A tough or deadly fight can be run from at any range in its first round
+// (the opening warning says so); after that, the range rule is back.
+func TestBreakAwayFromAHardFightOnTheFirstTurn(t *testing.T) {
+	for _, c := range []struct {
+		difficulty string
+		round      int
+		want       float64
+	}{{"deadly", 1, 0.75}, {"tough", 1, 0.5}, {"fair", 1, 0}, {"deadly", 2, 0}} {
+		cs := boardWith(goblinsAt(types.Position{X: 2, Y: 3}))
+		cs.Difficulty, cs.Round = c.difficulty, c.round
+		if got := BreakAwayChance(cs); got != c.want {
+			t.Errorf("%s fight, round %d: break-away %v, want %v", c.difficulty, c.round, got, c.want)
+		}
+		_, err := ProcessPlayerFlee(cs, &types.SaveFile{Stats: map[string]interface{}{}})
+		if (err == nil) != (c.want > 0) {
+			t.Errorf("%s fight, round %d, goblin beside you: flee error %v", c.difficulty, c.round, err)
+		}
+	}
+}
+
 // XP comes from the HP a monster loses, not a blow's overkill (C4).
 func TestNoXPForOverkill(t *testing.T) {
 	m := goblins(1)[0]

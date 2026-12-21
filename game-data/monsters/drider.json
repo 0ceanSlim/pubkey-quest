@@ -1,0 +1,178 @@
+{
+  "id": "drider",
+  "name": "Drider",
+  "challenge_rating": 6,
+  "xp": 2300,
+  "kill_bonus_xp": 575,
+  "type": "Monstrosity",
+  "size": "Large",
+  "armor_class": 19,
+  "hit_points": 123,
+  "hp_dice": "13d10+52",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/drider.svg",
+  "environment": ["forest", "cave", "dungeon"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 30
+  },
+
+  "stats": {
+    "strength": 16,
+    "dexterity": 16,
+    "constitution": 18,
+    "intelligence": 13,
+    "wisdom": 14,
+    "charisma": 12
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 5,
+    "stealth": 9
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 120,
+    "passive_perception": 15
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The drider makes three attacks, either with its longsword or its longbow. It can replace one of those attacks with a bite attack.",
+      "sequences": [["Bite", "Longsword", "Longsword"], ["Longbow", "Longbow", "Longbow"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d4",
+        "mod": 0,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "2d8",
+            "type": "poison"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Longsword",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d8",
+        "mod": 3,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Longbow",
+      "type": "ranged_attack",
+      "attack_bonus": 6,
+      "reach": null,
+      "range": 4,
+      "range_long": 6,
+      "hit": {
+        "dice": "1d8",
+        "mod": 3,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "1d8",
+            "type": "poison"
+          }
+        ]
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Fey Ancestry",
+      "description": "The drider has advantage on saving throws against being charmed, and magic can't put the drider to sleep. (Not run yet.)",
+      "type": "passive"
+    },
+    {
+      "name": "Innate Spellcasting",
+      "description": "The drider's innate spellcasting ability is Wisdom (spell save DC 13). At will: dancing lights. 1/day each: darkness, faerie fire. (Not run yet.)",
+      "type": "passive"
+    },
+    {
+      "name": "Spider Climb",
+      "description": "The drider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.",
+      "type": "passive"
+    },
+    {
+      "name": "Sunlight Sensitivity",
+      "description": "While in sunlight, the drider has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.",
+      "type": "passive"
+    },
+    {
+      "name": "Web Walker",
+      "description": "The drider ignores movement restrictions caused by webbing.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [500, 3000]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [5000, 30000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [12500, 75000]},
+          {"item": "spider-silk", "weight": 200, "quantity": [1, 3]},
+          {"item": "nothing", "weight": 380}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 210,
+        "entries": [
+          {"item": "longsword", "weight": 50, "quantity": [1, 1]},
+          {"item": "longbow", "weight": 40, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

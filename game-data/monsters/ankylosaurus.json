@@ -1,0 +1,108 @@
+{
+  "id": "ankylosaurus",
+  "name": "Ankylosaurus",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Beast",
+  "size": "Huge",
+  "armor_class": 15,
+  "hit_points": 68,
+  "hp_dice": "8d12+16",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/ankylosaurus.svg",
+  "environment": ["grassland", "hill"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 11,
+    "constitution": 15,
+    "intelligence": 2,
+    "wisdom": 12,
+    "charisma": 5
+  },
+
+  "saving_throws": {},
+
+  "skills": {},
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 11
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Tail",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "4d6",
+        "mod": 4,
+        "type": "bludgeoning",
+        "special": {
+          "type": "save",
+          "ability": "strength",
+          "dc": 14,
+          "effect": "prone"
+        }
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "raw-meat", "quantity": [4, 6]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [1500, 9000]},
+          {"item": "nothing", "weight": 730}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 100,
+        "entries": [
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.25,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

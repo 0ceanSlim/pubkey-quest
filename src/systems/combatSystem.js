@@ -2492,8 +2492,13 @@ function _renderCombatButtons(cs) {
                 title="Call a retreat: one roll for the whole party, at the slowest member's pace">📯 Retreat</button>`)
         : '';
 
+    // A tough or deadly fight can be run from at any range in its first round.
+    const breakAway = cs.break_away ?? 0;
     const fleeBtn = actionUsed
         ? _B_GRAYED('🏃 Flee', 'Action already used')
+        : breakAway > 0 && range < 3
+            ? `<button style="${_B('color:#fbbf24;')}" onclick="window.doFlee()"
+                    title="Break away before the fight closes in — about ${breakAway}% before speed; only this round">🏃 Flee now</button>`
         : range < 3
             ? _B_GRAYED('🏃 Flee (need range ≥ 3)', 'Get every enemy to range 3 or more first')
             : `<button style="${_B('color:#fbbf24;')}" onclick="window.doFlee()"

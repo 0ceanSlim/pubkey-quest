@@ -1,0 +1,140 @@
+{
+  "id": "mummy",
+  "name": "Mummy",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Undead",
+  "size": "Medium",
+  "armor_class": 11,
+  "hit_points": 58,
+  "hp_dice": "9d8+18",
+  "alignment": "lawful evil",
+  "tags": ["Undead"],
+  "img": "/static/img/monster/mummy.svg",
+  "environment": ["desert", "graveyard", "dungeon"],
+  "active": "night",
+  "damage_resistance_qualifier": "nonmagical",
+
+  "speed": {
+    "walk": 20,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 16,
+    "dexterity": 8,
+    "constitution": 15,
+    "intelligence": 6,
+    "wisdom": 10,
+    "charisma": 12
+  },
+
+  "saving_throws": {
+    "wisdom": 2
+  },
+
+  "skills": {},
+
+  "damage_resistances": ["bludgeoning", "piercing", "slashing"],
+  "damage_immunities": ["necrotic", "poison"],
+  "damage_vulnerabilities": ["fire"],
+  "condition_immunities": ["charmed", "exhaustion", "frightened", "paralyzed", "poisoned"],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 10
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The mummy can use its Dreadful Glare and makes one attack with its rotting fist.",
+      "sequences": [["Dreadful Glare", "Rotting Fist"]]
+    },
+    {
+      "name": "Rotting Fist",
+      "type": "melee_attack",
+      "description": "If the target is a creature, it must succeed on a DC 12 Constitution saving throw or be cursed with mummy rot. (The curse isn't run yet: the necrotic damage is.)",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 3,
+        "type": "bludgeoning",
+        "extra": [
+          {
+            "dice": "3d6",
+            "type": "necrotic"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Dreadful Glare",
+      "type": "save",
+      "description": "The mummy targets one creature it can see within 60 feet of it. If the target can see the mummy, it must succeed on a DC 11 Wisdom saving throw against this magic or become frightened until the end of the mummy's next turn.",
+      "range": 3,
+      "save": {
+        "ability": "wisdom",
+        "dc": 11
+      },
+      "condition": {
+        "name": "frightened",
+        "rounds": 1
+      },
+      "hit": {
+        "dice": "",
+        "mod": 0,
+        "type": ""
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [50, 400]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [1500, 9000]},
+          {"item": "bone-dust", "weight": 150, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 430}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 140,
+        "entries": [
+          {"item": "gold-ring", "weight": 40, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

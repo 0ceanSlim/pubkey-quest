@@ -51,7 +51,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The manticore makes three attacks: one with its bite and two with its claws, or three with its tail spikes.",
-      "attacks": 3
+      "sequences": [["Bite", "Claw", "Claw"], ["Tail Spike", "Tail Spike", "Tail Spike"]]
     },
     {
       "name": "Bite",

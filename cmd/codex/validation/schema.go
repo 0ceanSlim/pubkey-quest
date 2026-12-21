@@ -562,6 +562,14 @@ func (c *schemaChecker) checkQuest(q types.QuestData) {
 			}
 		}
 		c.checkGraph(site.StartNode, site.Nodes)
+		if rv := site.Revisit; rv != nil {
+			if _, ok := site.Nodes[rv.StartNode]; !ok {
+				c.errf("revisit.start_node %q is not a node", rv.StartNode)
+			}
+			if rv.Label == "" || rv.CooldownMinutes <= 0 || rv.CooldownMinutes > types.EncounterMemoryMinutes {
+				c.errf("revisit needs a label and a cooldown_minutes from 1 to %d (the save keeps no longer)", types.EncounterMemoryMinutes)
+			}
+		}
 		c.context = save
 	}
 	for si, st := range q.Stages {

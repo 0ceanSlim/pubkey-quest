@@ -1,0 +1,126 @@
+{
+  "id": "shambling-mound",
+  "name": "Shambling Mound",
+  "challenge_rating": 5,
+  "xp": 1800,
+  "kill_bonus_xp": 450,
+  "type": "Plant",
+  "size": "Large",
+  "armor_class": 15,
+  "hit_points": 136,
+  "hp_dice": "16d10+48",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/shambling-mound.svg",
+  "environment": ["swamp", "forest"],
+
+  "speed": {
+    "walk": 20,
+    "fly": 0,
+    "swim": 20,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 8,
+    "constitution": 16,
+    "intelligence": 5,
+    "wisdom": 10,
+    "charisma": 5
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "stealth": 2
+  },
+
+  "damage_resistances": ["cold", "fire"],
+  "damage_immunities": ["lightning"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": ["blinded", "deafened", "exhaustion"],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 10
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The shambling mound makes two slam attacks. If both attacks hit a Medium or smaller target, the target is grappled (escape DC 14), and the shambling mound uses its Engulf on it.",
+      "sequences": [["Slam", "Slam"]]
+    },
+    {
+      "name": "Slam",
+      "type": "melee_attack",
+      "description": "Engulf: the engulfed target is blinded, restrained, and unable to breathe, and takes 13 (2d8 + 4) bludgeoning damage at the start of each of the mound's turns until it escapes (DC 14) or the mound dies.",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d8",
+        "mod": 4,
+        "type": "bludgeoning",
+        "special": {
+          "type": "grapple",
+          "effect": "engulfed",
+          "dc": 14,
+          "dice": "2d8+4",
+          "damage_type": "bludgeoning",
+          "after_hits": 2
+        }
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Lightning Absorption",
+      "description": "Whenever the shambling mound is subjected to lightning damage, it takes no damage and regains a number of hit points equal to the lightning damage dealt. (The immunity is run; the healing isn't yet.)",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [4000, 24000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [10000, 60000]},
+          {"item": "marsh-willow-bark", "weight": 150, "quantity": [1, 2]},
+          {"item": "tree-sap", "weight": 150, "quantity": [1, 2]},
+          {"item": "nothing", "weight": 430}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

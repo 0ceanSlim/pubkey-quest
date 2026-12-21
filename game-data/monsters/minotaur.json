@@ -1,0 +1,142 @@
+{
+  "id": "minotaur",
+  "name": "Minotaur",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Monstrosity",
+  "size": "Large",
+  "armor_class": 14,
+  "hit_points": 76,
+  "hp_dice": "9d10+27",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/minotaur.svg",
+  "environment": ["hill", "cave", "dungeon"],
+
+  "speed": {
+    "walk": 40,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 11,
+    "constitution": 16,
+    "intelligence": 6,
+    "wisdom": 16,
+    "charisma": 9
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 7
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 17
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Greataxe",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d12",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Gore",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d8",
+        "mod": 4,
+        "type": "piercing"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Charge",
+      "description": "If the minotaur moves at least 10 feet straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 9 (2d8) piercing damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be pushed up to 10 feet away and knocked prone.",
+      "type": "passive",
+      "mechanic": {
+        "type": "charge",
+        "attack": "Gore",
+        "min_move": 2,
+        "dice": "2d8",
+        "damage_type": "piercing",
+        "save": {
+          "ability": "strength",
+          "dc": 14
+        }
+      }
+    },
+    {
+      "name": "Labyrinthine Recall",
+      "description": "The minotaur can perfectly recall any path it has traveled.",
+      "type": "passive"
+    },
+    {
+      "name": "Reckless",
+      "description": "At the start of its turn, the minotaur can gain advantage on all melee weapon attack rolls it makes during that turn, but attack rolls against it have advantage until the start of its next turn. (Not run yet.)",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [1500, 9000]},
+          {"item": "nothing", "weight": 730}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 150,
+        "entries": [
+          {"item": "greataxe", "weight": 50, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

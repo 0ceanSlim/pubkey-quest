@@ -25,6 +25,10 @@ type ConditionSpec struct {
 	OwnAttacksDisadvantage  bool // the afflicted creature's own attacks roll with disadvantage
 	Incapacitated           bool // cannot take actions or reactions
 	Speed0                  bool // cannot move (informational for now; movement gating is a later slice)
+	// Invisible: its own attacks roll with advantage, attacks against it with
+	// disadvantage.
+	OwnAttacksAdvantage        bool
+	AttacksAgainstDisadvantage bool
 }
 
 // conditionRegistry maps a lowercase condition name to its mechanics. Unknown
@@ -43,6 +47,11 @@ var conditionRegistry = map[string]ConditionSpec{
 	"distracted":  {OwnAttacksDisadvantage: true},  // combat illusion, vicious mockery: its next swing goes wide
 	"exhausted":   {OwnAttacksDisadvantage: true},  // exhausting hex: worn down for the rest of the fight
 	"laughing":    {AttacksAgainstAdvantage: true, Incapacitated: true}, // hideous laughter: helpless with mirth
+	// Monster conditions. invisible: an invisible stalker, always unseen.
+	// engulfed: inside a shambling mound or a water elemental's whelm —
+	// restrained and blind, and it hurts each turn (on the condition).
+	"invisible": {OwnAttacksAdvantage: true, AttacksAgainstDisadvantage: true},
+	"engulfed":  {AttacksAgainstAdvantage: true, OwnAttacksDisadvantage: true, Speed0: true},
 	// Spell conditions whose effect lives elsewhere: baned (−1d4 to its attacks
 	// and saves), dueled (held to its caster), and the ones that hurt at the
 	// start of each turn (burning, moonlit, beset — their damage is on the
@@ -114,13 +123,21 @@ func IsSpeedZero(conds []types.CombatCondition) bool {
 func ConditionAttackAdvantage(attackerConds, targetConds []types.CombatCondition) int {
 	adv := 0
 	for _, c := range targetConds {
-		if specFor(c.Name).AttacksAgainstAdvantage {
+		sp := specFor(c.Name)
+		if sp.AttacksAgainstAdvantage {
 			adv++
+		}
+		if sp.AttacksAgainstDisadvantage {
+			adv--
 		}
 	}
 	for _, c := range attackerConds {
-		if specFor(c.Name).OwnAttacksDisadvantage {
+		sp := specFor(c.Name)
+		if sp.OwnAttacksDisadvantage {
 			adv--
+		}
+		if sp.OwnAttacksAdvantage {
+			adv++
 		}
 	}
 	return adv
@@ -208,6 +225,16 @@ func monsterSaveTotal(m *types.MonsterInstance, stat string) int {
 	return roll + StatMod(monsterAbilityScore(m.Data.Stats, stat))
 }
 
+// monsterSpellSaveTotal is monsterSaveTotal against a spell: Magic Resistance
+// rolls twice and keeps the better.
+func monsterSpellSaveTotal(m *types.MonsterInstance, stat string) int {
+	total := monsterSaveTotal(m, stat)
+	if MagicResistant(m) {
+		total = max(total, monsterSaveTotal(m, stat))
+	}
+	return total
+}
+
 // playerSaveTotal rolls a player's saving throw: d20 + the ability modifier for
 // the given stat, plus what their spell buffs add (bless, resistance).
 func playerSaveTotal(st *types.PlayerCombatState, save *types.SaveFile, stat string) int {
@@ -225,6 +252,9 @@ var monsterEffectCondition = map[string]string{
 	"blinded":       "blinded",
 	"frightened":    "frightened",
 	"stunned":       "stunned",
+	"grappled":      "grappled",
+	"engulfed":      "engulfed",
+	"charmed":       "charmed",
 }
 
 // applyMonsterConditionRider resolves a monster attack's on-hit rider from its
@@ -279,6 +309,9 @@ func applyMonsterConditionRider(cs *types.CombatSession, save *types.SaveFile, a
 		rounds = 1
 	case "restrained", "paralyzed":
 		rounds, reSaveDC, reSaveStat = -1, dc, stat // save at the end of each of your turns
+	}
+	if sp.Rounds > 0 {
+		rounds = sp.Rounds
 	}
 	ApplyCondition(&actor(cs).CombatState.Conditions, types.CombatCondition{
 		Name: cond, DurationRounds: rounds, SaveDC: reSaveDC, SaveStat: reSaveStat,

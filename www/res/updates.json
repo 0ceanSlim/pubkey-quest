@@ -2,6 +2,23 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-20-monsters-fight-in-full",
+      "when": "December 20, 2026",
+      "icon": "🐉",
+      "size": "major",
+      "title": "Monsters fight in full, and 36 new ones",
+      "summary": "Monsters now use their whole stat block. A troll bites and claws twice in one turn, a manticore looses three tail spikes, and a wight drains you and swings its sword. Trolls and vampire spawn regenerate unless you burn them (or catch the spawn in sunlight). The banshee wails, the harpy sings, and breath weapons and other big abilities come back on a roll of the die. The foes you already know hit much harder, so road fights are now built to your level: a pack of weaker monsters or one stronger one, never a fight you've long outgrown, and not the same kind you've just met. Some are easy, most are a fair fight, some are tough, and now and then the road throws something deadly at you, often one of the new monsters. A tough or deadly fight warns you as it opens, and on your first turn you can break away at any range (Flee now) before it closes in. A party's fights are built for everyone in it, so travelling together brings bigger monsters sooner. Thirty-six new monsters join the bestiary, from winter wolves, mummies and minotaurs to hill and frost giants, young dragons that breathe fire, frost, acid and poison, a hydra, a tyrannosaurus, chain devils, assassins and mages. Stronger monsters carry more: their gold grows with their danger, the toughest carry better healing potions, and young dragons sit on hoards with a better chance of a gem. Wights and vampire spawn now pay like the rest of their kind, and rarely drop plate. The Rat King no longer turns up in the streets: he's only found under the Salty Anchor, and once you've finished The Rats of Goldenhaven you can go back down the breach and fight him again every few days.",
+      "highlights": [
+        "Monsters make all their attacks each turn",
+        "Breath weapons, gazes, wails and grapples",
+        "Regeneration: fire and acid stop a troll",
+        "Road fights built to your level: easy, fair, tough or deadly",
+        "Break away from a hard fight on your first turn",
+        "36 new monsters, with loot to match",
+        "Fight the Rat King again after his quest"
+      ]
+    },
+    {
       "id": "2026-12-20-sound-effects",
       "when": "December 20, 2026",
       "icon": "🔊",

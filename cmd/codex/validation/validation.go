@@ -1079,6 +1079,7 @@ func validateMonsterFile(filePath string, validItemIDs map[string]bool) []Issue 
 		}
 	}
 
+	issues = append(issues, validateMonsterMechanics(monster, filename)...)
 	return issues
 }
 

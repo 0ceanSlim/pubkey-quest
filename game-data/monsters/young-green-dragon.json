@@ -1,0 +1,166 @@
+{
+  "id": "young-green-dragon",
+  "name": "Young Green Dragon",
+  "challenge_rating": 8,
+  "xp": 3900,
+  "kill_bonus_xp": 975,
+  "type": "Dragon",
+  "size": "Large",
+  "armor_class": 18,
+  "hit_points": 136,
+  "hp_dice": "16d10+48",
+  "alignment": "lawful evil",
+  "tags": [],
+  "img": "/static/img/monster/young-green-dragon.svg",
+  "environment": ["forest"],
+  "gem_chance": 0.5,
+
+  "speed": {
+    "walk": 40,
+    "fly": 80,
+    "swim": 40,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 12,
+    "constitution": 17,
+    "intelligence": 16,
+    "wisdom": 13,
+    "charisma": 15
+  },
+
+  "saving_throws": {
+    "dexterity": 4,
+    "constitution": 6,
+    "wisdom": 4,
+    "charisma": 5
+  },
+
+  "skills": {
+    "deception": 5,
+    "perception": 7,
+    "stealth": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["poison"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": ["poisoned"],
+
+  "senses": {
+    "darkvision": 120,
+    "passive_perception": 17
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The dragon makes three attacks: one with its bite and two with its claws.",
+      "sequences": [["Bite", "Claw", "Claw"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d10",
+        "mod": 4,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "2d6",
+            "type": "poison"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claw",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Poison Breath",
+      "type": "save",
+      "description": "The dragon exhales poisonous gas in a 30-foot cone. Each creature in that area must make a DC 14 Constitution saving throw, taking 42 (12d6) poison damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "cone",
+        "radius": 5
+      },
+      "save": {
+        "ability": "constitution",
+        "dc": 14,
+        "half": true
+      },
+      "hit": {
+        "dice": "12d6",
+        "mod": 0,
+        "type": "poison"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Amphibious",
+      "description": "The dragon can breathe air and water.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "dragon-scale", "quantity": [2, 4]},
+      {"item": "gold-piece", "quantity": [800, 4800]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [8000, 48000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [20000, 120000]},
+          {"item": "gold-ring", "weight": 60, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 520}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.2,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

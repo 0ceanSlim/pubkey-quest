@@ -53,7 +53,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The troll makes three attacks: one with its bite and two with its claws.",
-      "attacks": 3
+      "sequences": [["Bite", "Claw", "Claw"]]
     },
     {
       "name": "Bite",

@@ -1,0 +1,131 @@
+{
+  "id": "tyrannosaurus-rex",
+  "name": "Tyrannosaurus Rex",
+  "challenge_rating": 8,
+  "xp": 3900,
+  "kill_bonus_xp": 975,
+  "type": "Beast",
+  "size": "Huge",
+  "armor_class": 13,
+  "hit_points": 136,
+  "hp_dice": "13d12+52",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/tyrannosaurus-rex.svg",
+  "environment": ["grassland", "forest", "hill"],
+
+  "speed": {
+    "walk": 50,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 25,
+    "dexterity": 10,
+    "constitution": 19,
+    "intelligence": 2,
+    "wisdom": 12,
+    "charisma": 9
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The tyrannosaurus makes two attacks: one with its bite and one with its tail. It can't make both attacks against the same target.",
+      "sequences": [["Bite", "Tail"]],
+      "distinct_targets": true
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "description": "If the target is a Medium or smaller creature, it is grappled (escape DC 17). Until this grapple ends, the target is restrained, and the tyrannosaurus can't bite another target.",
+      "attack_bonus": 10,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "4d12",
+        "mod": 7,
+        "type": "piercing",
+        "special": {
+          "type": "grapple",
+          "effect": "restrained",
+          "dc": 17
+        }
+      }
+    },
+    {
+      "name": "Tail",
+      "type": "melee_attack",
+      "attack_bonus": 10,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "3d8",
+        "mod": 7,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "raw-meat", "quantity": [6, 10]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [8000, 48000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [20000, 120000]},
+          {"item": "nothing", "weight": 730}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.15,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

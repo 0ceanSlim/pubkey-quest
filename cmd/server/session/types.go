@@ -102,10 +102,10 @@ type GameSession struct {
 	// MineSession is the rock face being worked right now (nil when not
 	// mining). Any other action steps away from it.
 	MineSession *mining.Session `json:"-"`
-	// LastEncounterMonster is the previous biome-encounter monster id, so the
-	// roller can avoid an immediate repeat when the biome has alternatives.
-	// Session-only.
-	LastEncounterMonster string `json:"-"`
+	// RecentEncounterMonsters are the last few road-encounter monster ids,
+	// newest last, so the road doesn't send the same kind again soon. Session
+	// memory only.
+	RecentEncounterMonsters []string `json:"-"`
 
 	// Where the player is standing and when they got there, in absolute in-game
 	// minutes. Event-driven encounters (a district pickpocket, a tavern brawler)

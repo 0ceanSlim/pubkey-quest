@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
 
@@ -169,9 +168,8 @@ func actionReaches(action types.MonsterAction, currentRange int) bool {
 	return false
 }
 
-// selectActionFor returns the index of the monster's first attack it can make
-// against its target from where it stands — in range and with a line of sight.
-// Returns -1 if none.
+// selectActionFor returns the index of the action the monster takes against
+// its target from where it stands (in sight; see chooseMonsterAction), or -1.
 func selectActionFor(cs *types.CombatSession, monster *types.MonsterInstance) int {
 	t := aiTarget(cs, monster)
 	if t == nil {
@@ -180,13 +178,7 @@ func selectActionFor(cs *types.CombatSession, monster *types.MonsterInstance) in
 	if visible, _ := Sight(cs, monster.Pos, t.Pos); !visible {
 		return -1
 	}
-	r := chebyshev(monster.Pos, t.Pos)
-	for i, action := range monster.Data.Actions {
-		if actionReaches(action, r) {
-			return i
-		}
-	}
-	return -1
+	return chooseMonsterAction(cs, monster, t, chebyshev(monster.Pos, t.Pos))
 }
 
 // MonsterMeleeReach returns the max reach among the monster's melee actions.
@@ -442,162 +434,6 @@ func clampInt(v, min, max int) int {
 		return max
 	}
 	return v
-}
-
-// ApplyMonsterAction executes the monster's chosen action (attack/flee/none).
-// Movement must already have been applied. Returns damage dealt and log entries.
-//
-// useReflex: when true, the player makes a reflex save (d20+reflexDEXMod vs DC 12)
-// before damage resolves — on success the attack misses entirely. Pass false normally.
-func ApplyMonsterAction(cs *types.CombatSession, monster *types.MonsterInstance, decision MonsterDecision, playerAC int, useReflex bool, reflexDEXMod int, save *types.SaveFile) (damageDealt int, logEntries []string) {
-	// Stunned / paralyzed / unconscious monsters lose their action entirely.
-	if IsIncapacitated(monster.Conditions) {
-		return 0, []string{fmt.Sprintf("  %s is %s and can't act.", monster.Name, incapacitatingConditionName(monster.Conditions))}
-	}
-	// A charmed monster can't bring itself to attack the one who charmed it.
-	if decision.Action == "attack" && HasCondition(monster.Conditions, "charmed") {
-		return 0, []string{fmt.Sprintf("  %s is charmed and won't attack you.", monster.Name)}
-	}
-	switch decision.Action {
-	case "retreat":
-		// Monster is wounded and scrambling for the grid edge; attack skipped this turn.
-		logEntries = append(logEntries, fmt.Sprintf("  %s is wounded and tries to flee!", monster.Name))
-
-	case "escape":
-		// Monster reached the edge with the player too far to stop it — it leaves
-		// the fight with no kill. The fight ends once nobody hostile is left.
-		logEntries = append(logEntries, fmt.Sprintf("  %s escapes off the edge of the battlefield!", monster.Name))
-		monster.Fled = true
-		logEntries = append(logEntries, checkVictory(cs)...)
-
-	case "none":
-		logEntries = append(logEntries, fmt.Sprintf("  %s has no action available.", monster.Name))
-
-	case "attack":
-		action := monster.Data.Actions[decision.ActionIndex]
-
-		// If the target is dodging this turn, the monster attacks at disadvantage.
-		monsterAdvantage := 0
-		attackBonus := action.AttackBonus
-		var playerConds []types.CombatCondition
-		target := aiTarget(cs, monster) // picked once: "random" targeting must not re-roll mid-attack
-		if t := target; t != nil {
-			if t.CombatState.Dodging {
-				monsterAdvantage = -1
-			}
-			playerConds = t.CombatState.Conditions
-			// Terrain: cover raises your AC, high ground helps its arrows, and a
-			// non-swimmer fights badly in deep water.
-			_, cover := Sight(cs, monster.Pos, t.Pos)
-			if cover > 0 {
-				playerAC += cover
-				logEntries = append(logEntries, fmt.Sprintf("  🛡 You have %s (+%d AC).", coverLabel(cover), cover))
-			}
-			if IsRangedAction(action.Type) {
-				attackBonus += highGroundBonus(cs, monster.Pos, t.Pos)
-			} else if inDeepWater(cs, monster.Pos) && monster.Data.Speed.Swim == 0 {
-				monsterAdvantage--
-			}
-		}
-		// Conditions: the monster's own (poisoned/frightened/…) impose disadvantage;
-		// the player's (prone/restrained/…) grant the monster advantage.
-		monsterAdvantage += ConditionAttackAdvantage(monster.Conditions, playerConds)
-		// Sunlight Sensitivity: the creatures of the dark fight badly by day.
-		if sunlightHampers(cs, monster, save) {
-			monsterAdvantage--
-			logEntries = append(logEntries, fmt.Sprintf("  ☀️ %s squints in the sunlight — disadvantage.", monster.Data.Name))
-		}
-		// Spells: the target's wards (blur, protection from evil, sanctuary) and
-		// what's been cast on the monster (bane, a compelled duel).
-		if target != nil {
-			adv, penalty, lost, defLog := attackDefense(cs, target, monster, IsRangedAction(action.Type))
-			logEntries = append(logEntries, defLog...)
-			if lost {
-				return 0, logEntries
-			}
-			monsterAdvantage += adv
-			attackBonus -= penalty
-		}
-		result := ResolveAttackRoll(attackBonus, playerAC, monsterAdvantage)
-
-		logEntries = append(logEntries,
-			fmt.Sprintf(
-				"  %s attacks with %s: rolled %d%s%s",
-				monster.Name, action.Name,
-				result.Roll, formatModifier(attackBonus), AdvNote(result),
-			),
-			outcomeLine(result),
-		)
-
-		// A hit can still be turned aside: an illusory double takes it, or a
-		// prepared shield spell lifts AC past the roll.
-		if result.IsHit && target != nil {
-			if deflected, defLog := deflectHit(cs, target, save, monster, result, playerAC); deflected {
-				logEntries = append(logEntries, defLog...)
-				break
-			}
-		}
-
-		if result.IsHit {
-			// Reflex save: player hasn't chosen their stance, so they may dodge on instinct.
-			if useReflex {
-				reflexRoll := RollD20() + reflexDEXMod
-				logEntries = append(logEntries, fmt.Sprintf(
-					"  You react on instinct — reflex save: rolled %d (DC 12).", reflexRoll,
-				))
-				if reflexRoll >= 12 {
-					logEntries = append(logEntries, "  You twist away just in time — the attack misses!")
-					break // attack negated
-				}
-				logEntries = append(logEntries, "  Not quick enough to fully evade!")
-			}
-
-			dmg := ResolveDamageToPlayer(action.Hit.Dice, action.Hit.Mod, result.IsCrit)
-			// A monk with Deflect Missiles ready catches it and sends it back.
-			if target != nil {
-				if caught, catchLog := deflectAttack(cs, target, save, monster, action, dmg); caught {
-					logEntries = append(logEntries, catchLog...)
-					break
-				}
-			}
-			critStr := ""
-			if result.IsCrit {
-				critStr = " CRITICAL HIT!"
-			}
-			logEntries = append(logEntries, sfx.Tag(fmt.Sprintf(
-				"  %s deals %d %s damage (%s).%s",
-				monster.Name, dmg, action.Hit.Type, DiceLabel(action.Hit.Dice, action.Hit.Mod, result.IsCrit), critStr,
-			), hurtCues(cs, target, action.Hit.Type)...))
-			// Disarmed or slowed, it hits softer.
-			var weakLog []string
-			dmg, weakLog = weakenedDamage(monster, dmg)
-			logEntries = append(logEntries, weakLog...)
-			if target != nil {
-				var resistLog []string
-				dmg, resistLog = resistDamage(&target.CombatState, action.Hit.Type, dmg)
-				logEntries = append(logEntries, resistLog...)
-			}
-			damageDealt = dmg
-			// On-hit condition rider: the player saves or gains the condition.
-			logEntries = append(logEntries, applyMonsterConditionRider(cs, save, action)...)
-			// Armor of agathys: a melee attacker that hits you pays for it.
-			if target != nil && !IsRangedAction(action.Type) {
-				logEntries = append(logEntries, retaliate(cs, target, save, monster)...)
-			}
-		}
-	}
-	return damageDealt, logEntries
-}
-
-// ExecuteMonsterTurn runs the monster's full turn (move + action).
-// Returns damage dealt and all log entries. No opportunity attacks are resolved
-// here (opening/death-save turns — player either hasn't started or is down).
-func ExecuteMonsterTurn(cs *types.CombatSession, monster *types.MonsterInstance, playerAC int, useReflex bool, reflexDEXMod int, save *types.SaveFile) (damageDealt int, logEntries []string) {
-	decision := DecideMonsterAction(cs, monster)
-	logEntries = append(logEntries, ApplyMonsterMove(cs, monster, decision, 0, nil)...)
-	decision = RefreshAttackDecision(cs, monster, decision)
-	dmg, actionLog := ApplyMonsterAction(cs, monster, decision, playerAC, useReflex, reflexDEXMod, save)
-	return dmg, append(logEntries, actionLog...)
 }
 
 // formatModifier turns an integer into "+N" or "-N" string.

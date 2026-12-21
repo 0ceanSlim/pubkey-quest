@@ -1,0 +1,143 @@
+{
+  "id": "hell-hound",
+  "name": "Hell Hound",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Fiend",
+  "size": "Medium",
+  "armor_class": 15,
+  "hit_points": 45,
+  "hp_dice": "7d8+14",
+  "alignment": "lawful evil",
+  "tags": [],
+  "img": "/static/img/monster/hell-hound.svg",
+  "environment": ["desert", "mountain"],
+
+  "speed": {
+    "walk": 50,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 17,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 6,
+    "wisdom": 13,
+    "charisma": 6
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 5
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["fire"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 15
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d8",
+        "mod": 3,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "2d6",
+            "type": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fire Breath",
+      "type": "save",
+      "description": "The hound exhales fire in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 21 (6d6) fire damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "cone",
+        "radius": 3
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 12,
+        "half": true
+      },
+      "hit": {
+        "dice": "6d6",
+        "mod": 0,
+        "type": "fire"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Keen Hearing and Smell",
+      "description": "The hound has advantage on Wisdom (Perception) checks that rely on hearing or smell.",
+      "type": "passive"
+    },
+    {
+      "name": "Pack Tactics",
+      "description": "The hound has advantage on an attack roll against a creature if at least one of the hound's allies is within 5 feet of the creature and the ally isn't incapacitated.",
+      "type": "passive",
+      "mechanic": {
+        "type": "pack_tactics"
+      }
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [1500, 9000]},
+          {"item": "sulfur", "weight": 200, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 530}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 100,
+        "entries": [
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

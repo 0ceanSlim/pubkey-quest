@@ -27,8 +27,9 @@ package combat_test
 //     saves store them, MaxHP from character.DeriveMaxHP, and gear placed in the
 //     slots the creation auto-equipper (cmd/server/api/character/helpers.go
 //     createInventoryStructure) actually puts it in for the default choices.
-//     Levels 2–3 use the XP thresholds from advancement.json, the derived HP
-//     progression, and spend the level-2 ability point on the class's main stat.
+//     Each level uses its XP threshold from advancement.json and the derived HP
+//     progression, and spends every ability point earned on the class's main
+//     stat (Constitution once that is capped). Gear stays the starting kit.
 //   - Opponents: every monster the travel roller can pick (any monster whose
 //     environment list contains a travel biome, i.e. an environment_type used by
 //     a location) up to PQ_SIM_MAXCR, fought on that biome's battlefield, plus the
@@ -165,8 +166,16 @@ var simBuilds = []simBuild{
 	}},
 }
 
-// levelXP is the experience that puts a character at each level (advancement.json).
-var levelXP = map[int]int{1: 0, 2: 250, 3: 650}
+// levelXP is the experience that puts a character at the given level
+// (advancement.json).
+func levelXP(level int, adv []types.AdvancementEntry) int {
+	for _, e := range adv {
+		if e.Level == level {
+			return e.ExperiencePoints
+		}
+	}
+	return 0
+}
 
 // ─── Opponents ───────────────────────────────────────────────────────────────
 
@@ -183,6 +192,9 @@ type simOpponent struct {
 	// Tweak, when set, edits each monster after it spawns (what-if tuning
 	// proposals measured without touching game data).
 	Tweak func(m *types.MonsterInstance)
+	// FleeFirst: the hero tries to flee on their first turn (and fights on if
+	// it fails).
+	FleeFirst bool
 }
 
 // loadOpponents lists every monster the travel roller could pick (up to maxCR),
@@ -330,12 +342,19 @@ func loadOpponents(t *testing.T, maxCR float64) []simOpponent {
 // ─── Character construction ──────────────────────────────────────────────────
 
 // newSimSave builds a save the way character creation would, at the given level.
-func newSimSave(rng *rand.Rand, b simBuild, level int, sc simScenario, opp simOpponent) *types.SaveFile {
+func newSimSave(rng *rand.Rand, b simBuild, level int, sc simScenario, opp simOpponent, adv []types.AdvancementEntry) *types.SaveFile {
 	key := make([]byte, 32)
 	rng.Read(key)
 	gen := character.GenerateStats(hex.EncodeToString(key), b.Class)
-	if level >= 2 && gen[b.MainStat] < character.AbilityScoreMax { // level-2 ability point
-		gen[b.MainStat]++
+	// Every ability point earned by this level goes into the main stat, then
+	// Constitution once that is capped.
+	for p := character.AbilityPointsEarned(level, adv); p > 0; p-- {
+		switch {
+		case gen[b.MainStat] < character.AbilityScoreMax:
+			gen[b.MainStat]++
+		case gen["Constitution"] < character.AbilityScoreMax:
+			gen["Constitution"]++
+		}
 	}
 
 	stats := map[string]interface{}{}
@@ -357,7 +376,7 @@ func newSimSave(rng *rand.Rand, b simBuild, level int, sc simScenario, opp simOp
 	hp := character.DeriveMaxHP(b.Class, level, stats)
 	return &types.SaveFile{
 		D: simPlayerName, Race: "Human", Class: b.Class,
-		Experience: levelXP[level], HP: hp, MaxHP: hp,
+		Experience: levelXP(level, adv), HP: hp, MaxHP: hp,
 		Stats:     stats,
 		Inventory: map[string]interface{}{"general_slots": []interface{}{}, "gear_slots": gear},
 		Location:  opp.Location, Building: opp.Building, Room: opp.Room,
@@ -404,6 +423,7 @@ type fightResult struct {
 	MDamage      int
 	MonsterFirst bool
 	DroppedOnce  bool
+	Escaped      bool // FleeFirst: the first-turn flee worked
 }
 
 var (
@@ -625,7 +645,7 @@ func playerTurn(cs *types.CombatSession, save *types.SaveFile, w simWeapon, adv 
 // runFight plays one encounter to the end.
 func runFight(t *testing.T, b simBuild, level int, sc simScenario, opp simOpponent, adv []types.AdvancementEntry, rng *rand.Rand) fightResult {
 	database := db.GetDB()
-	save := newSimSave(rng, b, level, sc, opp)
+	save := newSimSave(rng, b, level, sc, opp, adv)
 	spec := combat.EncounterSpec{MonsterIDs: opp.MonsterIDs, EnvironmentID: opp.Location, Arena: opp.Arena}
 	cs, err := combat.StartEncounter(database, save, "npub_balance_sim", spec, adv)
 	if err != nil { // runs on a worker goroutine: report, don't Fatal
@@ -649,10 +669,18 @@ func runFight(t *testing.T, b simBuild, level int, sc simScenario, opp simOppone
 	}
 
 	w := loadSimWeapon(t, save)
+	fleeTry := opp.FleeFirst
 play:
 	for steps := 0; steps < 10*simMaxRounds && cs.Round <= simMaxRounds; steps++ {
 		switch cs.Phase {
 		case "active":
+			if fleeTry {
+				fleeTry = false
+				if _, err := combat.ProcessPlayerFlee(cs, save); err == nil && cs.Phase == "loot" {
+					r.Escaped = true
+					break play
+				}
+			}
 			r.tally(playerTurn(cs, save, w, adv))
 		case "death_saves":
 			r.DroppedOnce = true
@@ -669,6 +697,9 @@ play:
 	switch cs.Phase {
 	case "loot":
 		r.Outcome = "monster_fled"
+		if r.Escaped {
+			r.Outcome = "escaped"
+		}
 		for _, m := range cs.Monsters {
 			if !m.IsAlive {
 				r.Outcome = "win"
@@ -873,9 +904,6 @@ func TestBalanceSim(t *testing.T) {
 		}
 		reportDetail(&out, sc.Name, levels, opps, results)
 	}
-	for _, sc := range scenarios {
-		reportBands(&out, sc.Name, levels, opps, results)
-	}
 	fmt.Print(out.String())
 	if path := os.Getenv("PQ_SIM_OUT"); path != "" {
 		_ = os.WriteFile(path, []byte(out.String()), 0o644)
@@ -912,12 +940,12 @@ func reportWinTable(out *strings.Builder, scenario string, level int, opps []sim
 			hp = ps.MonsterHP / float64(ps.N)
 		}
 		mark := " "
-		if o.Travel && o.CR <= encounter.CRCap(level) {
-			mark = "*" // in this level's travel pool today
+		if o.Travel && aloneAt(o.CR, level) {
+			mark = "*" // a road can send it alone at this level
 		}
 		fmt.Fprintf(out, "%s%-27s %5.3g %6.1f%s %7.0f\n", mark, o.Label, o.CR, hp, strings.Join(cells, ""), all.survive())
 	}
-	fmt.Fprintln(out, "  (* = can be rolled by the travel roller at this level today)")
+	fmt.Fprintln(out, "  (* = a road fight can send it alone at this level; encounter_sim_test.go plays the built fights)")
 }
 
 // reportDetail prints the per-level fight metrics, pooled over builds, per opponent.
@@ -944,14 +972,14 @@ func reportDetail(out *strings.Builder, scenario string, levels []int, opps []si
 				pct(all.MonsterFirst, all.N), pct(all.Dropped, all.N))
 		}
 	}
-	// Per-build summary over the level's current travel pool.
-	fmt.Fprintf(out, "\n--- [%s] per build, pooled over the travel pool each level can roll today ---\n", scenario)
+	// Per-build summary over the monsters a road can send alone at each level.
+	fmt.Fprintf(out, "\n--- [%s] per build, pooled over the monsters a road can send alone each level ---\n", scenario)
 	fmt.Fprintf(out, "%-3s %-15s %5s %6s %7s %7s %6s %6s\n", "lvl", "build", "surv%", "rnds", "pHit%", "mHit%", "pDPR", "mDPR")
 	for _, lv := range levels {
 		for _, b := range simBuilds {
 			all := &pairStats{}
 			for _, o := range opps {
-				if !o.Travel || o.CR > encounter.CRCap(lv) {
+				if !o.Travel || !aloneAt(o.CR, lv) {
 					continue
 				}
 				if ps := res[pairKey{scenario, lv, b.Label, o.Label}]; ps != nil {
@@ -968,57 +996,11 @@ func reportDetail(out *strings.Builder, scenario string, levels []int, opps []si
 	}
 }
 
-// reportBands evaluates CR-cap rules: for each level and cap, the expected
-// survival of a random travel fight — each biome rolls uniformly among its
-// eligible monsters (as encounter.Roll does), averaged over builds, then over
-// biomes. Also reports the worst biome.
-func reportBands(out *strings.Builder, scenario string, levels []int, opps []simOpponent, res map[pairKey]*pairStats) {
-	fmt.Fprintf(out, "\n=== [%s] expected survival of a random travel fight, by CR cap ===\n", scenario)
-	caps := []float64{0.125, 0.25, 0.5, 1, 2}
-	biomes := map[string]bool{}
-	for _, o := range opps {
-		for _, b := range o.Biomes {
-			biomes[b] = true
-		}
-	}
-	fmt.Fprintf(out, "%-3s %-10s %8s %8s %8s\n", "lvl", "cap", "mean%", "worst%", "worstBiome")
-	for _, lv := range levels {
-		rows := append([]float64{encounter.CRCap(lv)}, caps...)
-		for i, cap := range rows {
-			var means []float64
-			worst, worstBiome := 101.0, ""
-			for bio := range biomes {
-				var surv []float64
-				for _, o := range opps {
-					if o.CR > cap || !contains(o.Biomes, bio) {
-						continue
-					}
-					all := &pairStats{}
-					for _, b := range simBuilds {
-						if ps := res[pairKey{scenario, lv, b.Label, o.Label}]; ps != nil {
-							all.merge(ps)
-						}
-					}
-					if all.N > 0 {
-						surv = append(surv, all.survive())
-					}
-				}
-				if len(surv) == 0 {
-					continue
-				}
-				m := mean(surv)
-				means = append(means, m)
-				if m < worst {
-					worst, worstBiome = m, bio
-				}
-			}
-			label := fmt.Sprintf("%.3g", cap)
-			if i == 0 {
-				label += " (now)"
-			}
-			fmt.Fprintf(out, "%-3d %-10s %8.0f %8.0f %8s\n", lv, label, mean(means), worst, worstBiome)
-		}
-	}
+// aloneAt reports whether a road fight can send this monster alone against a
+// lone hero of the level: it fits the budget and fills enough of it.
+func aloneAt(cr float64, level int) bool {
+	cost, budget := encounter.Cost(cr, 1, 1), encounter.Budget(level)
+	return cost <= budget && cost >= 0.35*budget
 }
 
 func contains(list []string, s string) bool {

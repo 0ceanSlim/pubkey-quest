@@ -1,0 +1,167 @@
+{
+  "id": "gladiator",
+  "name": "Gladiator",
+  "challenge_rating": 5,
+  "xp": 1800,
+  "kill_bonus_xp": 450,
+  "type": "Humanoid",
+  "size": "Medium",
+  "armor_class": 16,
+  "hit_points": 112,
+  "hp_dice": "15d8+45",
+  "alignment": "any alignment",
+  "tags": ["Human"],
+  "img": "/static/img/monster/gladiator.svg",
+  "environment": ["urban", "grassland"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 15,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 12,
+    "charisma": 15
+  },
+
+  "saving_throws": {
+    "strength": 7,
+    "dexterity": 5,
+    "constitution": 6
+  },
+
+  "skills": {
+    "athletics": 10,
+    "intimidation": 5
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 11
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The gladiator makes three melee attacks or two ranged attacks.",
+      "sequences": [["Spear", "Spear", "Shield Bash"], ["Spear Throw", "Spear Throw"]]
+    },
+    {
+      "name": "Spear",
+      "type": "melee_attack",
+      "description": "Brute: a melee weapon deals one extra die of its damage when the gladiator hits with it (included).",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Shield Bash",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d4",
+        "mod": 4,
+        "type": "bludgeoning",
+        "special": {
+          "type": "save",
+          "ability": "strength",
+          "dc": 15,
+          "effect": "prone"
+        }
+      }
+    },
+    {
+      "name": "Spear Throw",
+      "type": "ranged_attack",
+      "attack_bonus": 7,
+      "reach": null,
+      "range": 2,
+      "range_long": 3,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "piercing"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Brave",
+      "description": "The gladiator has advantage on saving throws against being frightened. (Not run yet.)",
+      "type": "passive"
+    },
+    {
+      "name": "Brute",
+      "description": "A melee weapon deals one extra die of its damage when the gladiator hits with it (included in the attack).",
+      "type": "passive"
+    },
+    {
+      "name": "Parry",
+      "description": "The gladiator adds 3 to its AC against one melee attack that would hit it. (Not run yet.)",
+      "type": "active"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [400, 2400]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [4000, 24000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [10000, 60000]},
+          {"item": "nothing", "weight": 580}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 230,
+        "entries": [
+          {"item": "spear", "weight": 40, "quantity": [1, 1]},
+          {"item": "shield", "weight": 40, "quantity": [1, 1]},
+          {"item": "studded-leather-vest", "weight": 30, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

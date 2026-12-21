@@ -1,0 +1,133 @@
+{
+  "id": "frost-giant",
+  "name": "Frost Giant",
+  "challenge_rating": 8,
+  "xp": 3900,
+  "kill_bonus_xp": 975,
+  "type": "Giant",
+  "size": "Huge",
+  "armor_class": 15,
+  "hit_points": 138,
+  "hp_dice": "12d12+60",
+  "alignment": "neutral evil",
+  "tags": ["Giant"],
+  "img": "/static/img/monster/frost-giant.svg",
+  "environment": ["arctic", "mountain"],
+
+  "speed": {
+    "walk": 40,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 23,
+    "dexterity": 9,
+    "constitution": 21,
+    "intelligence": 9,
+    "wisdom": 10,
+    "charisma": 12
+  },
+
+  "saving_throws": {
+    "constitution": 8,
+    "wisdom": 3,
+    "charisma": 4
+  },
+
+  "skills": {
+    "athletics": 9,
+    "perception": 3
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["cold"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 13
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The giant makes two greataxe attacks.",
+      "sequences": [["Greataxe", "Greataxe"]]
+    },
+    {
+      "name": "Greataxe",
+      "type": "melee_attack",
+      "attack_bonus": 9,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "3d12",
+        "mod": 6,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Rock",
+      "type": "ranged_attack",
+      "attack_bonus": 9,
+      "reach": null,
+      "range": 3,
+      "range_long": 6,
+      "hit": {
+        "dice": "4d10",
+        "mod": 6,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [800, 4800]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [8000, 48000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [20000, 120000]},
+          {"item": "winter-furs", "weight": 60, "quantity": [1, 1]},
+          {"item": "raw-meat", "weight": 150, "quantity": [2, 4]},
+          {"item": "nothing", "weight": 370}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 160,
+        "entries": [
+          {"item": "greataxe", "weight": 40, "quantity": [1, 1]},
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.05,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

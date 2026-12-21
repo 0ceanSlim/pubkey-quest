@@ -13,10 +13,7 @@
     "Swarm"
   ],
   "img": "/static/img/monster/rat-king-boss.svg",
-  "environment": [
-    "urban",
-    "dungeon"
-  ],
+  "environment": [],
   "speed": {
     "walk": 30,
     "fly": 0,

@@ -50,7 +50,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The harpy makes two attacks: one with its claws and one with its club.",
-      "attacks": 2
+      "sequences": [["Claws", "Club"]]
     },
     {
       "name": "Claws",
@@ -78,18 +78,13 @@
     },
     {
       "name": "Luring Song",
-      "type": "special",
-      "recharge": "none",
+      "type": "save",
+      "uses": 1,
       "description": "The harpy sings a magical melody. Every humanoid within range (4) that can hear must succeed on a DC 11 Wisdom saving throw or be charmed. While charmed, the target is incapacitated and moves toward the harpy by the most direct route. It can repeat the saving throw at the end of each of its turns.",
-      "mechanic": {
-        "type": "area_save",
-        "ability": "wisdom",
-        "dc": 11,
-        "range": 4,
-        "targets": "humanoid",
-        "effect": "charmed_and_move_toward",
-        "duration": "concentration_or_save"
-      }
+      "area": { "shape": "self_radius", "radius": 4 },
+      "save": { "ability": "wisdom", "dc": 11 },
+      "condition": { "name": "charmed", "repeat": true },
+      "hit": { "dice": "", "mod": 0, "type": "" }
     }
   ],
 

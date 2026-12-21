@@ -1,0 +1,174 @@
+{
+  "id": "oni",
+  "name": "Oni",
+  "challenge_rating": 7,
+  "xp": 2900,
+  "kill_bonus_xp": 725,
+  "type": "Giant",
+  "size": "Large",
+  "armor_class": 16,
+  "hit_points": 110,
+  "hp_dice": "13d10+39",
+  "alignment": "lawful evil",
+  "tags": ["Giant"],
+  "img": "/static/img/monster/oni.svg",
+  "environment": ["urban", "forest", "grassland"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 30,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 11,
+    "constitution": 16,
+    "intelligence": 14,
+    "wisdom": 12,
+    "charisma": 15
+  },
+
+  "saving_throws": {
+    "dexterity": 3,
+    "constitution": 6,
+    "wisdom": 4,
+    "charisma": 5
+  },
+
+  "skills": {
+    "arcana": 5,
+    "deception": 8,
+    "perception": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The oni makes two attacks, either with its claws or its glaive.",
+      "sequences": [["Glaive", "Glaive"], ["Claw", "Claw"]]
+    },
+    {
+      "name": "Claw",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d8",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Glaive",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d10",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Cone of Cold",
+      "type": "save",
+      "description": "The oni casts cone of cold (innate, 1/day, spell save DC 13): each creature in a 60-foot cone must make a Constitution saving throw, taking 36 (8d8) cold damage on a failed save, or half as much damage on a successful one.",
+      "uses": 1,
+      "area": {
+        "shape": "cone",
+        "radius": 6
+      },
+      "save": {
+        "ability": "constitution",
+        "dc": 13,
+        "half": true
+      },
+      "hit": {
+        "dice": "8d8",
+        "mod": 0,
+        "type": "cold"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Innate Spellcasting",
+      "description": "The oni's innate spellcasting ability is Charisma (spell save DC 13). At will: darkness, invisibility. 1/day each: charm person, cone of cold, gaseous form, sleep. (Cone of cold is run.)",
+      "type": "passive"
+    },
+    {
+      "name": "Magic Weapons",
+      "description": "The oni's weapon attacks are magical.",
+      "type": "passive"
+    },
+    {
+      "name": "Regeneration",
+      "description": "The oni regains 10 hit points at the start of its turn if it has at least 1 hit point.",
+      "type": "passive",
+      "mechanic": {
+        "type": "regeneration",
+        "hp_per_turn": 10
+      }
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [600, 3600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [6000, 36000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [15000, 90000]},
+          {"item": "glaive", "weight": 60, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 520}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 170,
+        "entries": [
+          {"item": "chain-shirt", "weight": 20, "quantity": [1, 1]},
+          {"item": "gold-ring", "weight": 30, "quantity": [1, 1]},
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.2,
+    "preferred_range": 0,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

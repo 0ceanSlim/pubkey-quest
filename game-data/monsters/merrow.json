@@ -50,7 +50,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The merrow makes two attacks: one with its claws and one with its harpoon.",
-      "attacks": 2
+      "sequences": [["Claws", "Harpoon"]]
     },
     {
       "name": "Claws",

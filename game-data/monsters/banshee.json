@@ -65,33 +65,23 @@
     },
     {
       "name": "Horrifying Visage",
-      "type": "special",
-      "recharge": "none",
+      "type": "save",
+      "uses": 1,
       "description": "Each non-undead creature within range (4) must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. A frightened target can repeat the saving throw at the end of each of its turns.",
-      "mechanic": {
-        "type": "area_save",
-        "ability": "wisdom",
-        "dc": 13,
-        "range": 4,
-        "effect": "frightened",
-        "duration": "1_minute"
-      }
+      "area": { "shape": "self_radius", "radius": 4 },
+      "save": { "ability": "wisdom", "dc": 13 },
+      "condition": { "name": "frightened", "repeat": true },
+      "hit": { "dice": "", "mod": 0, "type": "" }
     },
     {
       "name": "Wail",
-      "type": "special",
+      "type": "save",
       "recharge": "once_per_combat",
       "description": "The banshee releases a mournful wail. Each non-undead creature within range (4) must make a DC 13 Constitution saving throw. On a failure, the creature drops to 0 hit points. On a success, the creature takes 3d6+3 psychic damage.",
-      "mechanic": {
-        "type": "area_save",
-        "ability": "constitution",
-        "dc": 13,
-        "range": 4,
-        "on_fail": "drop_to_zero",
-        "on_success_dice": "3d6",
-        "on_success_mod": 3,
-        "on_success_type": "psychic"
-      }
+      "area": { "shape": "self_radius", "radius": 4 },
+      "save": { "ability": "constitution", "dc": 13 },
+      "on_fail": "drop_to_zero",
+      "hit": { "dice": "3d6", "mod": 3, "type": "psychic" }
     }
   ],
 

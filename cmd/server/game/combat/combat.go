@@ -224,9 +224,9 @@ func StartPartyEncounter(db *sql.DB, members []FightMember, spec EncounterSpec, 
 	cs.Log = append(append(cs.Log, encounterOpeningLine(cs)), gemLog...)
 	switch cs.Difficulty {
 	case "deadly":
-		cs.Log = append(cs.Log, fmt.Sprintf("  ⚠️ %s looks deadly — you may want to flee.", foeLabel(cs)))
+		cs.Log = append(cs.Log, fmt.Sprintf("  ⚠️ %s looks deadly — this is beyond you. Run now: your first turn is the best chance to get away.", foeLabel(cs)))
 	case "tough":
-		cs.Log = append(cs.Log, fmt.Sprintf("  ⚠️ %s looks like a tough fight.", foeLabel(cs)))
+		cs.Log = append(cs.Log, fmt.Sprintf("  ⚠️ %s looks like a tough fight — you can still back off on your first turn.", foeLabel(cs)))
 	}
 
 	// Initiative is still rolled for the order of later rounds, but a sneak
@@ -395,7 +395,7 @@ func fightStartMana(save *types.SaveFile) int {
 // newMonsterInstance builds a live monster from its stat block, rolling HP.
 func newMonsterInstance(data *types.MonsterData) types.MonsterInstance {
 	hp := rollMonsterHP(data.HPDice, data.HitPoints)
-	return types.MonsterInstance{
+	m := types.MonsterInstance{
 		TemplateID: data.ID,
 		InstanceID: data.ID,
 		Name:       data.Name,
@@ -405,6 +405,8 @@ func newMonsterInstance(data *types.MonsterData) types.MonsterInstance {
 		IsAlive:    true,
 		Data:       *data,
 	}
+	spawnTraits(&m)
+	return m
 }
 
 // rollMonsterHP rolls the monster's HP dice, falling back to the fixed average.
@@ -680,7 +682,8 @@ func ProcessPlayerFlee(cs *types.CombatSession, save *types.SaveFile) ([]string,
 		}
 	}
 	r := nearestRange(cs)
-	if r < 3 {
+	breakAway := BreakAwayChance(cs)
+	if r < 3 && breakAway == 0 {
 		return nil, fmt.Errorf("too close to flee — get every enemy to range 3 or more first")
 	}
 
@@ -715,6 +718,10 @@ func ProcessPlayerFlee(cs *types.CombatSession, save *types.SaveFile) ([]string,
 	if relentless {
 		relentlessPenalty = 0.20
 	}
+	// Breaking away before a hard fight closes in: no chase has started yet.
+	if breakAway > 0 && breakAway >= max(baseChance, 0)-relentlessPenalty {
+		baseChance, relentlessPenalty = breakAway, 0
+	}
 
 	chance := baseChance + speedMod - relentlessPenalty
 	if chance < 0.05 {
@@ -740,6 +747,22 @@ func ProcessPlayerFlee(cs *types.CombatSession, save *types.SaveFile) ([]string,
 	state.ActionUsed = true
 	log = append(log, fmt.Sprintf("  %s cuts off your escape! You're still in combat.", monster.Name))
 	return log, nil
+}
+
+// BreakAwayChance is the escape chance from a tough or deadly fight in its
+// first round, at any range, before the chase starts (the opening warning
+// says so); 0 otherwise. Speed still counts; relentlessness doesn't yet.
+func BreakAwayChance(cs *types.CombatSession) float64 {
+	if cs.Round > 1 {
+		return 0
+	}
+	switch cs.Difficulty {
+	case "deadly":
+		return 0.75
+	case "tough":
+		return 0.50
+	}
+	return 0
 }
 
 // escapeFight takes the acting player out of the fight. Solo, the fight ends
@@ -806,6 +829,9 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	monster, err := ResolveTarget(cs, targetID)
 	if err != nil {
 		return nil, err
+	}
+	if charmedBy(state, monster) {
+		return nil, fmt.Errorf("you are charmed by %s and can't bring yourself to attack it", monster.Name)
 	}
 	r := rangeTo(cs, monster)
 
@@ -1023,6 +1049,10 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 		log = append(log, poisonRiders(actor(cs), monster, slowPct, dot)...)
 	}
 	log = append(log, strikeRiders(actor(cs), monster, strike)...)
+	// Some hides burn whoever strikes them up close.
+	if !isRangedAttack {
+		log = append(log, heatedBody(cs, save, monster)...)
+	}
 
 	var kills []*types.MonsterInstance
 	if !monster.IsAlive {
@@ -1503,6 +1533,7 @@ func handleMonsterKill(cs *types.CombatSession, monster *types.MonsterInstance, 
 // pays each kill, then checks for victory once.
 func killRewards(cs *types.CombatSession, monster *types.MonsterInstance, save *types.SaveFile, advancement []types.AdvancementEntry) []string {
 	log := []string{sfx.Tag(fmt.Sprintf("  %s is defeated!", monster.Name), sfx.CryFor(&monster.Data))}
+	releaseHolds(cs, monster) // whoever it held is free
 	log = append(log, bloodFrenzy(cs, save, advancement)...)
 	members := inFightMembers(cs)
 	if len(members) == 0 {

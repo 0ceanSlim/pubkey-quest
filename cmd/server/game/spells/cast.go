@@ -406,6 +406,12 @@ func resolveLasting(deps Deps, save *types.SaveFile, spell map[string]interface{
 // save. Returns the outcome, the d20 and the creature's save bonus.
 func saveAgainst(deps Deps, spell map[string]interface{}, saveType string, dc int, m *types.MonsterInstance) (TargetOutcome, int, int) {
 	roll := deps.RollD20()
+	// Magic Resistance: advantage on saves against spells.
+	if m != nil && m.Data.HasTrait("Magic Resistance") {
+		if again := deps.RollD20(); again > roll {
+			roll = again
+		}
+	}
 	bonus := monsterSaveBonus(m, saveType)
 	if hasCondition(m.Conditions, "baned") {
 		bonus -= deps.RollDice("1d4", false)

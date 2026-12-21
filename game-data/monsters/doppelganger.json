@@ -1,0 +1,139 @@
+{
+  "id": "doppelganger",
+  "name": "Doppelganger",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Monstrosity",
+  "size": "Medium",
+  "armor_class": 14,
+  "hit_points": 52,
+  "hp_dice": "8d8+16",
+  "alignment": "neutral",
+  "tags": ["Shapechanger"],
+  "img": "/static/img/monster/doppelganger.svg",
+  "environment": ["urban"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 11,
+    "dexterity": 18,
+    "constitution": 14,
+    "intelligence": 11,
+    "wisdom": 12,
+    "charisma": 14
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "deception": 6,
+    "insight": 3
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": ["charmed"],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 11
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The doppelganger makes two melee attacks.",
+      "sequences": [["Slam", "Slam"]]
+    },
+    {
+      "name": "Slam",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d6",
+        "mod": 4,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Shapechanger",
+      "description": "The doppelganger can use its action to polymorph into a Small or Medium humanoid it has seen, or back into its true form.",
+      "type": "passive"
+    },
+    {
+      "name": "Ambusher",
+      "description": "The doppelganger has advantage on attack rolls against any creature it has surprised. (Not run yet: the surprise damage is.)",
+      "type": "passive"
+    },
+    {
+      "name": "Surprise Attack",
+      "description": "If the doppelganger surprises a creature and hits it with an attack during the first round of combat, the target takes an extra 10 (3d6) damage from the attack.",
+      "type": "passive",
+      "mechanic": {
+        "type": "surprise_bonus_damage",
+        "dice": "3d6",
+        "first_round_only": true
+      }
+    },
+    {
+      "name": "Read Thoughts",
+      "description": "The doppelganger magically reads the surface thoughts of one creature within 60 feet of it.",
+      "type": "active"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [50, 400]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [1500, 9000]},
+          {"item": "signet-ring", "weight": 30, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 550}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "silver-ring", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.3,
+    "preferred_range": 0,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

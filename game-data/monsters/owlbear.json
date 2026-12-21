@@ -53,7 +53,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The owlbear makes two attacks: one with its beak and one with its claws.",
-      "attacks": 2
+      "sequences": [["Beak", "Claws"]]
     },
     {
       "name": "Beak",

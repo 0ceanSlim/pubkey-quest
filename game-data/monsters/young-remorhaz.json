@@ -1,0 +1,118 @@
+{
+  "id": "young-remorhaz",
+  "name": "Young Remorhaz",
+  "challenge_rating": 5,
+  "xp": 1800,
+  "kill_bonus_xp": 450,
+  "type": "Monstrosity",
+  "size": "Large",
+  "armor_class": 14,
+  "hit_points": 93,
+  "hp_dice": "11d10+33",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/young-remorhaz.svg",
+  "environment": ["arctic"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 13,
+    "constitution": 17,
+    "intelligence": 3,
+    "wisdom": 10,
+    "charisma": 4
+  },
+
+  "saving_throws": {},
+
+  "skills": {},
+
+  "damage_resistances": [],
+  "damage_immunities": ["cold", "fire"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 10
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "3d10",
+        "mod": 4,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "2d6",
+            "type": "fire"
+          }
+        ]
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Heated Body",
+      "description": "A creature that touches the remorhaz or hits it with a melee attack while within 5 feet of it takes 7 (2d6) fire damage.",
+      "type": "passive",
+      "mechanic": {
+        "type": "heated_body",
+        "dice": "2d6",
+        "damage_type": "fire"
+      }
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [4000, 24000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [10000, 60000]},
+          {"item": "nothing", "weight": 730}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

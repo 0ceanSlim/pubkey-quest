@@ -23,7 +23,12 @@ type openSite struct {
 	questID string
 	siteID  string
 	site    types.QuestSite
+	revisit bool // a finished quest's site opened again (types.QuestSiteRevisit)
 }
+
+// revisitKey is where a site revisit's last entry is kept (Limits.Encounters,
+// in absolute game minutes), for its cooldown.
+func revisitKey(questID, siteID string) string { return "revisit:" + questID + ":" + siteID }
 
 // sitesHere lists the quest sites open to the player at their current spot.
 func sitesHere(save *types.SaveFile) []openSite {
@@ -39,6 +44,23 @@ func sitesHere(save *types.SaveFile) []openSite {
 			continue
 		}
 		out = append(out, openSite{questID: qd.ID, siteID: id, site: site})
+	}
+	// A finished quest's site with a revisit opens again, once per cooldown.
+	nowAbs := save.CurrentDay*1440 + save.TimeOfDay
+	for _, qid := range save.QuestsCompleted {
+		qd, err := serverdb.GetQuestByID(qid)
+		if err != nil || qd == nil {
+			continue
+		}
+		for id, site := range qd.Sites {
+			if site.Revisit == nil || !siteHere(site, save) {
+				continue
+			}
+			if last, ok := save.Lim().Encounters[revisitKey(qid, id)]; ok && nowAbs-last < site.Revisit.CooldownMinutes {
+				continue
+			}
+			out = append(out, openSite{questID: qid, siteID: id, site: site, revisit: true})
+		}
 	}
 	return out
 }
@@ -68,6 +90,9 @@ func QuestSitesHandler(w http.ResponseWriter, r *http.Request) {
 	out := make([]map[string]any, 0)
 	for _, s := range sitesHere(&sess.SaveData) {
 		label := s.site.Label
+		if s.revisit {
+			label = s.site.Revisit.Label
+		}
 		if label == "" {
 			label = s.site.Name
 		}
@@ -119,14 +144,25 @@ func QuestSiteEnterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	start := found.site.StartNode
+	if found.revisit {
+		// Going back in is the choice: the cooldown starts now.
+		start = found.site.Revisit.StartNode
+		state := &sess.SaveData
+		lim := state.Lim()
+		if lim.Encounters == nil {
+			lim.Encounters = map[string]int{}
+		}
+		lim.Encounters[revisitKey(found.questID, found.siteID)] = state.CurrentDay*1440 + state.TimeOfDay
+	}
 	sess.ActivePOI = &poi.Session{
 		POIID:       "quest:" + found.questID + ":" + found.siteID,
 		Title:       found.site.Name,
 		Nodes:       found.site.Nodes,
-		CurrentNode: found.site.StartNode,
+		CurrentNode: start,
 	}
 	data := map[string]any{}
-	res, err := stepPOI(sess, found.site.StartNode, data)
+	res, err := stepPOI(sess, start, data)
 	if err != nil {
 		sess.ActivePOI = nil
 		writePOIError(w, http.StatusInternalServerError, err.Error())

@@ -1,15 +1,10 @@
 // Package encounter rolls random monster encounters by environment biome,
-// scaled to the player's level. This is the generic, scheduled travel-combat
+// built to the level of whoever meets them (budget.go). This is the generic, scheduled travel-combat
 // source — distinct from the hand-authored encounter vignettes — and the thing
 // that finally gives organic combat entry: while travelling a forest you might
 // just get jumped by a wolf. The roller is pure and RNG-injectable; the call
 // site (the travel tick) supplies the biome's monster pool and starts combat.
 package encounter
-
-import (
-	"math"
-	"math/rand"
-)
 
 // Candidate is a monster eligible to be rolled for a biome encounter.
 type Candidate struct {
@@ -49,39 +44,38 @@ const (
 	// walking in is never instantly interrupted; short enough to still catch
 	// someone who lingers.
 	PlaceDwellMinutes = 20
-	// baseCRCap is the highest CR a level-1 player meets alone; the cap doubles
-	// each level (⅛, ¼, ½, 1, 2, 4 …). It follows 5e's solo-character XP
-	// thresholds: a single CR ½ monster is already deadly for one level-1 hero.
-	// A balance simulation on the real engine (tests/combat/balance_sim_test.go)
-	// puts solo survival at ~80–85% for levels 1–3 with this band.
-	baseCRCap = 0.125
 	// minCRCap keeps a usable pool even for odd inputs (level 0).
 	minCRCap = 0.125
 )
 
-// CRCap is the highest monster CR a player of the given level is matched
-// against: CR ⅛ at level 1, doubling each level. Exposed so callers (and the
-// "deadly fight" warning) can reason about the band.
+// CRCap is the strongest single monster a road fight sends against a lone
+// hero of this level: the CR whose XP, at the lone-hero multiplier, fits the
+// level's budget (Budget). Levels 1–4 come to CR ⅛, ¼, ½ and 1. Exposed so
+// callers (and the "deadly fight" warning) can reason about it.
 func CRCap(level int) float64 {
 	if level < 1 {
 		return minCRCap
 	}
-	return baseCRCap * math.Pow(2, float64(min(level, 20)-1))
+	return max(CRForXP(Budget(level)/Multiplier(1, 1)), minCRCap)
 }
 
-// Difficulty classifies a fight for the player relative to the CR band their
-// level is matched against (CRCap). Random encounters stay inside the band
-// (≤ "fair"); hand-authored / POI monsters can exceed it, which is exactly when
+// Difficulty classifies a lone monster against a lone hero of this level, by
+// its adjusted XP against the level's road-fight budget (Budget). Road fights
+// stay inside the budget (≤ "fair"); hand-authored / POI monsters can exceed
+// it, which is exactly when
 // the "deadly fight" warning earns its keep (M5 §22). Bands are alpha-rough on
 // purpose — the roadmap defers full encounter math to beta.
 func Difficulty(cr float64, level int) string {
-	cap := CRCap(level)
-	if cap <= 0 {
-		cap = minCRCap
+	return GroupDifficulty([]float64{cr}, level, 1)
+}
+
+// difficultyOf bands a fight by its adjusted XP against the budget it's
+// measured by: up to the budget is fair, twice it tough, beyond deadly.
+func difficultyOf(cost, budget float64) string {
+	if budget <= 0 {
+		budget = Budget(1)
 	}
-	// The band doubles per level, so the steps are doublings: a monster one
-	// level's band above yours is tough, two or more is deadly.
-	switch r := cr / cap; {
+	switch r := cost / budget; {
 	case r <= 0.3:
 		return "trivial"
 	case r <= 0.6:
@@ -98,18 +92,6 @@ func Difficulty(cr float64, level int) string {
 // IsDeadly reports whether a monster meaningfully outclasses the player's level.
 func IsDeadly(cr float64, level int) bool { return Difficulty(cr, level) == "deadly" }
 
-// Eligible returns the candidates whose CR fits the player's level band.
-func Eligible(candidates []Candidate, level int) []Candidate {
-	cap := CRCap(level)
-	var out []Candidate
-	for _, c := range candidates {
-		if c.CR <= cap {
-			out = append(out, c)
-		}
-	}
-	return out
-}
-
 // TickChance is the probability an encounter fires given how much in-game time
 // elapsed this tick, capped so a big jump can't guarantee one.
 func TickChance(minutesElapsed int) float64 {
@@ -121,53 +103,6 @@ func TickChance(minutesElapsed int) float64 {
 		ch = maxTickChance
 	}
 	return ch
-}
-
-// Roll decides whether a biome encounter fires this tick and, if so, which
-// monster the player meets. It returns ok=false when no CR-eligible monster
-// exists for the biome or the chance roll misses. rng is injected so callers
-// can seed it and tests can make it deterministic.
-//
-// avoidID is the previous encounter's monster id: when the eligible pool has
-// alternatives, it's excluded so you don't fight the exact same monster twice in
-// a row (the biggest driver of "same fight over and over"). With only one
-// eligible monster it's ignored — there's nothing else to pick.
-func Roll(candidates []Candidate, level, minutesElapsed int, rng *rand.Rand, avoidID string) (Candidate, bool) {
-	return RollAtRate(candidates, level, minutesElapsed, 1, rng, avoidID)
-}
-
-// RollAtRate is Roll with the tick's chance scaled by rate (more fights at
-// night), still capped at maxTickChance.
-func RollAtRate(candidates []Candidate, level, minutesElapsed int, rate float64, rng *rand.Rand, avoidID string) (Candidate, bool) {
-	if len(Eligible(candidates, level)) == 0 {
-		return Candidate{}, false
-	}
-	if rng.Float64() >= min(TickChance(minutesElapsed)*rate, maxTickChance) {
-		return Candidate{}, false
-	}
-	return Pick(candidates, level, rng, avoidID)
-}
-
-// Pick chooses the monster for an encounter that is happening (no chance
-// roll): any CR-eligible one, avoiding the last one met when there's another.
-// A signal whistle calls one this way.
-func Pick(candidates []Candidate, level int, rng *rand.Rand, avoidID string) (Candidate, bool) {
-	eligible := Eligible(candidates, level)
-	if len(eligible) == 0 {
-		return Candidate{}, false
-	}
-	if avoidID != "" && len(eligible) > 1 {
-		var fresh []Candidate
-		for _, c := range eligible {
-			if c.ID != avoidID {
-				fresh = append(fresh, c)
-			}
-		}
-		if len(fresh) > 0 {
-			eligible = fresh
-		}
-	}
-	return eligible[rng.Intn(len(eligible))], true
 }
 
 // VignetteChance scales an authored encounter's Chance by how much in-game time

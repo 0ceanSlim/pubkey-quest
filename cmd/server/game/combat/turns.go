@@ -60,6 +60,8 @@ func startPlayerTurn(cs *types.CombatSession, save *types.SaveFile) []string {
 	// Spells add movement (longstrider, expeditious retreat); being held fast
 	// (restrained, grappled) takes it all away.
 	tickBuffs(state)
+	// A grip whose monster died or fled is gone before they move.
+	released := releaseLostHolds(cs, actor(cs))
 	state.MovementBudget = playerMovementBudget(save.Race) + effects.ModifierTotal(save, "combat_move") + buffMovement(state)
 	if IsSpeedZero(state.Conditions) {
 		state.MovementBudget = 0
@@ -73,7 +75,7 @@ func startPlayerTurn(cs *types.CombatSession, save *types.SaveFile) []string {
 	state.ExtraActions = 0
 	state.PendingSneakDice = ""
 	startTurnTimer(cs)
-	return abilityTurnStart(cs, actor(cs), save)
+	return append(released, abilityTurnStart(cs, actor(cs), save)...)
 }
 
 // endPlayerTurn resolves the end of the player's turn: their conditions
@@ -87,7 +89,12 @@ func endPlayerTurn(cs *types.CombatSession, save *types.SaveFile) []string {
 	state := &actor(cs).CombatState
 	state.Ambushing = false
 	log := TickCreatureConditions(whoName(cs, actor(cs)), &state.Conditions,
-		func(stat string) int { return playerSaveTotal(state, save, stat) })
+		func(stat string) int {
+			if stat == "escape" { // breaking a grip: Strength or Dexterity
+				return playerEscapeTotal(state, save)
+			}
+			return playerSaveTotal(state, save, stat)
+		})
 	log = append(log, tickPlayerAbilities(state)...)
 	// Ending a turn in a hazard burns again.
 	return append(log, playerHazard(cs, save, actor(cs).Pos, "are caught in")...)
@@ -222,6 +229,14 @@ func runMonsterTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m
 	if log = conditionDamage(cs, save, m); !m.IsAlive {
 		return log
 	}
+	// It regenerates, its spent breath may come back, and whoever it holds
+	// suffers.
+	target := cs.Actor
+	log = append(log, monsterTurnStart(cs, save, m)...)
+	cs.Actor = target
+	if cs.Phase != "active" {
+		return log
+	}
 	// Caught by a sneak attack: it spends its first turn getting its bearings.
 	if m.Surprised {
 		m.Surprised = false
@@ -232,15 +247,17 @@ func runMonsterTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m
 		return append(log, tickMonsterConditions(m)...)
 	}
 
-	playerAC := computePlayerAC(db, cs, save)
-
 	if opening {
-		dexMod := StatMod(GetStatFromMap(effectiveStats(save), "dexterity"))
-		dmg, turnLog := ExecuteMonsterTurn(cs, m, playerAC, !cs.IsSurprised, dexMod, save)
-		log = append(log, turnLog...)
-		log = append(log, damagePlayer(cs, save, dmg)...)
-		if dmg > 0 {
-			log = append(log, armorWear(save)...) // the hit wears your armour
+		// No opportunity attacks or readied counters yet; a hit target may
+		// twist away on instinct (not if they were surprised).
+		decision := DecideMonsterAction(cs, m)
+		before := m.Pos
+		log = append(log, ApplyMonsterMove(cs, m, decision, 0, nil)...)
+		m.MovedThisTurn = chebyshev(before, m.Pos)
+		decision = RefreshAttackDecision(cs, m, decision)
+		log = append(log, monsterAct(&monsterTurn{db: db, save: save, reflex: !cs.IsSurprised}, cs, m, decision)...)
+		if !m.IsAlive {
+			return log
 		}
 		log = append(log, monsterHazard(db, cs, save, m, m.Pos)...)
 		if !m.Active() {
@@ -273,7 +290,9 @@ func runMonsterTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m
 		advancement, _ := character.LoadAdvancement(db)
 		return handleMonsterKill(cs, m, save, advancement)
 	}
+	before := m.Pos
 	log = append(log, applyMonsterMove(cs, m, decision, playerReach, oaTrigger, trapKill)...)
+	m.MovedThisTurn = chebyshev(before, m.Pos)
 	if !m.IsAlive {
 		return log // the opportunity attack finished it
 	}
@@ -293,17 +312,9 @@ func runMonsterTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m
 	// closed enough to make a reach check succeed, or moved out of its original band).
 	decision = RefreshAttackDecision(cs, m, decision)
 
-	dmg, actionLog := ApplyMonsterAction(cs, m, decision, playerAC, false, 0, save)
-	log = append(log, actionLog...)
-	log = append(log, damagePlayer(cs, save, dmg)...)
-	if dmg > 0 {
-		log = append(log, armorWear(save)...) // the hit wears your armour
-	}
-	if dmg > 0 && cs.Phase == "active" {
-		log = append(log, tryDamagedReaction(cs, actor(cs), save, m)...)
-		if !m.IsAlive {
-			return log
-		}
+	log = append(log, monsterAct(&monsterTurn{db: db, save: save}, cs, m, decision)...)
+	if !m.IsAlive {
+		return log
 	}
 	// Ending its turn in a hazard burns it.
 	log = append(log, monsterHazard(db, cs, save, m, m.Pos)...)
@@ -418,7 +429,10 @@ func runMonsterDeathSaveTurn(cs *types.CombatSession, save *types.SaveFile, m *t
 		return nil
 	}
 
-	action := m.Data.Actions[decision.ActionIndex]
+	action := deathSaveAttack(m, decision.ActionIndex)
+	if action == nil {
+		return tickMonsterConditions(m)
+	}
 	playerAC := 10 + StatMod(GetStatFromMap(effectiveStats(save), "dexterity"))
 	result := ResolveAttackRoll(action.AttackBonus, playerAC, 1) // advantage: the target is helpless
 
@@ -431,6 +445,34 @@ func runMonsterDeathSaveTurn(cs *types.CombatSession, save *types.SaveFile, m *t
 		log = append(log, applyDeathSaveHit(cs, result.IsCrit))
 	}
 	return append(log, tickMonsterConditions(m)...)
+}
+
+// deathSaveAttack is the attack a monster makes on a downed player: the chosen
+// action if it's an attack, else the first attack of its routine, else its
+// first attack of any kind. Nil if it has none.
+func deathSaveAttack(m *types.MonsterInstance, idx int) *types.MonsterAction {
+	if idx < 0 || idx >= len(m.Data.Actions) {
+		return nil
+	}
+	a := &m.Data.Actions[idx]
+	if a.Type == "melee_attack" || a.Type == "ranged_attack" {
+		return a
+	}
+	if a.Type == "multiattack" {
+		for _, seq := range a.Sequences {
+			for _, n := range seq {
+				if _, sub := m.Data.ActionByName(n); sub != nil && (sub.Type == "melee_attack" || sub.Type == "ranged_attack") {
+					return sub
+				}
+			}
+		}
+	}
+	for i := range m.Data.Actions {
+		if t := m.Data.Actions[i].Type; t == "melee_attack" || t == "ranged_attack" {
+			return &m.Data.Actions[i]
+		}
+	}
+	return nil
 }
 
 // leavesTheDowned reports whether a monster walks away from a downed player

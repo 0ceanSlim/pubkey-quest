@@ -1,0 +1,139 @@
+{
+  "id": "red-dragon-wyrmling",
+  "name": "Red Dragon Wyrmling",
+  "challenge_rating": 4,
+  "xp": 1100,
+  "kill_bonus_xp": 275,
+  "type": "Dragon",
+  "size": "Medium",
+  "armor_class": 17,
+  "hit_points": 75,
+  "hp_dice": "10d8+30",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/red-dragon-wyrmling.svg",
+  "environment": ["mountain", "hill"],
+  "gem_chance": 0.4,
+
+  "speed": {
+    "walk": 30,
+    "fly": 60,
+    "swim": 0,
+    "climb": 30
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 10,
+    "constitution": 17,
+    "intelligence": 12,
+    "wisdom": 11,
+    "charisma": 15
+  },
+
+  "saving_throws": {
+    "dexterity": 2,
+    "constitution": 5,
+    "wisdom": 2,
+    "charisma": 4
+  },
+
+  "skills": {
+    "perception": 4,
+    "stealth": 2
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["fire"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d10",
+        "mod": 4,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "1d6",
+            "type": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fire Breath",
+      "type": "save",
+      "description": "The dragon exhales fire in a 15-foot cone. Each creature in that area must make a DC 13 Dexterity saving throw, taking 24 (7d6) fire damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "cone",
+        "radius": 3
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 13,
+        "half": true
+      },
+      "hit": {
+        "dice": "7d6",
+        "mod": 0,
+        "type": "fire"
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "dragon-scale", "quantity": [1, 2]},
+      {"item": "gold-piece", "quantity": [100, 600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [800, 4800]},
+          {"item": "gold-piece", "weight": 50, "quantity": [2400, 14400]},
+          {"item": "gold-ring", "weight": 60, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 520}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 100,
+        "entries": [
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.25,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

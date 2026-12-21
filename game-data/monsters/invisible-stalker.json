@@ -1,0 +1,127 @@
+{
+  "id": "invisible-stalker",
+  "name": "Invisible Stalker",
+  "challenge_rating": 6,
+  "xp": 2300,
+  "kill_bonus_xp": 575,
+  "type": "Elemental",
+  "size": "Medium",
+  "armor_class": 14,
+  "hit_points": 104,
+  "hp_dice": "16d8+32",
+  "alignment": "neutral",
+  "tags": [],
+  "img": "/static/img/monster/invisible-stalker.svg",
+  "environment": ["urban", "mountain"],
+  "damage_resistance_qualifier": "nonmagical",
+
+  "speed": {
+    "walk": 50,
+    "fly": 50,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 16,
+    "dexterity": 19,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 15,
+    "charisma": 11
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 8,
+    "stealth": 10
+  },
+
+  "damage_resistances": ["bludgeoning", "piercing", "slashing"],
+  "damage_immunities": ["poison"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": ["exhaustion", "grappled", "paralyzed", "petrified", "poisoned", "prone", "restrained", "unconscious"],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 18
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The stalker makes two slam attacks.",
+      "sequences": [["Slam", "Slam"]]
+    },
+    {
+      "name": "Slam",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 3,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Invisibility",
+      "description": "The stalker is invisible.",
+      "type": "passive",
+      "mechanic": {
+        "type": "invisible"
+      }
+    },
+    {
+      "name": "Faultless Tracker",
+      "description": "The stalker is given a quarry by its summoner. The stalker knows the direction and distance to its quarry as long as the two of them are on the same plane of existence.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [5000, 30000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [12500, 75000]},
+          {"item": "ether-essence", "weight": 300, "quantity": [1, 2]},
+          {"item": "elemental-sparks", "weight": 100, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 330}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

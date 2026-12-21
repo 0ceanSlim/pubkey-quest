@@ -1,0 +1,148 @@
+{
+  "id": "wyvern",
+  "name": "Wyvern",
+  "challenge_rating": 6,
+  "xp": 2300,
+  "kill_bonus_xp": 575,
+  "type": "Dragon",
+  "size": "Large",
+  "armor_class": 13,
+  "hit_points": 110,
+  "hp_dice": "13d10+39",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/wyvern.svg",
+  "environment": ["mountain", "hill", "coast"],
+
+  "speed": {
+    "walk": 20,
+    "fly": 80,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 10,
+    "constitution": 16,
+    "intelligence": 5,
+    "wisdom": 12,
+    "charisma": 6
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The wyvern makes two attacks: one with its bite and one with its stinger. While flying, it can use its claws in place of one other attack.",
+      "sequences": [["Bite", "Stinger"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Claws",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d8",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Stinger",
+      "type": "melee_attack",
+      "description": "The target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one.",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "7d6",
+            "type": "poison",
+            "save": {
+              "ability": "constitution",
+              "dc": 15,
+              "half": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "raw-meat", "quantity": [2, 4]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [5000, 30000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [12500, 75000]},
+          {"item": "poison-basic", "weight": 200, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 530}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.15,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

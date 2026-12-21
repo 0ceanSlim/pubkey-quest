@@ -54,7 +54,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The lizardfolk makes two melee attacks, each one with a different weapon.",
-      "attacks": 2
+      "sequences": [["Bite", "Claws"]]
     },
     {
       "name": "Bite",

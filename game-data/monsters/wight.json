@@ -55,7 +55,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The wight makes two longsword attacks or two longbow attacks. It can use its Life Drain in place of one longsword attack.",
-      "attacks": 2
+      "sequences": [["Life Drain", "Longsword"], ["Longsword", "Longsword"], ["Longbow", "Longbow"]]
     },
     {
       "name": "Longsword",
@@ -124,28 +124,27 @@
       {"name": "scroll", "weight": 42, "entries": [{"item": "random-scroll", "weight": 1, "quantity": [1, 1], "scroll": {"schools": ["necromancy"], "max_level": 2}}]},
       {
         "name": "common",
-        "weight": 690,
+        "weight": 880,
         "entries": [
-          { "item": "bone-dust", "weight": 200, "quantity": [1, 1] },
-          { "item": "keyring", "weight": 30, "quantity": [1, 1] },
           { "item": "gold-piece", "weight": 250, "quantity": [500, 3000] },
           { "item": "gold-piece", "weight": 50, "quantity": [1500, 9000] },
-          { "item": "nothing", "weight": 160 }
+          { "item": "bone-dust", "weight": 200, "quantity": [1, 1] },
+          { "item": "keyring", "weight": 30, "quantity": [1, 1] },
+          { "item": "nothing", "weight": 350 }
         ]
       },
       {
         "name": "rare",
-        "weight": 310,
+        "weight": 304,
         "entries": [
-          { "item": "greater-mana-draught", "weight": 20, "quantity": [1, 1] },
-          { "item": "superior-mana-draught", "weight": 10, "quantity": [1, 1] },
           { "item": "longsword", "weight": 80, "quantity": [1, 1] },
           { "item": "studded-leather-vest", "weight": 40, "quantity": [1, 1] },
           { "item": "greatsword", "weight": 30, "quantity": [1, 1] },
-          { "item": "halfplate-cuirass", "weight": 20, "quantity": [1, 1] },
-          { "item": "halfplate-greaves", "weight": 20, "quantity": [1, 1] },
-          { "item": "plate-cuirass", "weight": 10, "quantity": [1, 1] },
-          { "item": "plate-greaves", "weight": 10, "quantity": [1, 1] },
+          { "item": "chainmail-hauberk", "weight": 20, "quantity": [1, 1] },
+          { "item": "chainmail-chausses", "weight": 20, "quantity": [1, 1] },
+          { "item": "halfplate-cuirass", "weight": 2, "quantity": [1, 1] },
+          { "item": "halfplate-greaves", "weight": 2, "quantity": [1, 1] },
+          { "item": "greater-mana-draught", "weight": 10, "quantity": [1, 1] },
           { "item": "healing", "weight": 100, "quantity": [1, 1] }
         ]
       }

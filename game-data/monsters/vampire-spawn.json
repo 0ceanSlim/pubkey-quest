@@ -58,7 +58,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The vampire makes two attacks, only one of which can be a bite attack.",
-      "attacks": 2
+      "sequences": [["Claws", "Bite"]]
     },
     {
       "name": "Claws",
@@ -124,27 +124,30 @@
     "guaranteed": [
       { "item": "gold-piece", "quantity": [400, 2400] }
     ],
-    "rolls": 2,
+    "rolls": 1,
     "tiers": [
       {
         "name": "common",
-        "weight": 710,
+        "weight": 880,
         "entries": [
           { "item": "gold-piece", "weight": 250, "quantity": [4000, 24000] },
           { "item": "gold-piece", "weight": 50, "quantity": [10000, 60000] },
-          { "item": "nothing", "weight": 410 }
+          { "item": "nothing", "weight": 580 }
         ]
       },
       {
         "name": "rare",
-        "weight": 290,
+        "weight": 219,
         "entries": [
-          { "item": "greater-mana-draught", "weight": 20, "quantity": [1, 1] },
-          { "item": "superior-mana-draught", "weight": 15, "quantity": [1, 1] },
           { "item": "longsword", "weight": 50, "quantity": [1, 1] },
-          { "item": "plate-cuirass", "weight": 20, "quantity": [1, 1] },
-          { "item": "plate-greaves", "weight": 20, "quantity": [1, 1] },
-          { "item": "healing", "weight": 200, "quantity": [1, 1] }
+          { "item": "splint-cuirass", "weight": 10, "quantity": [1, 1] },
+          { "item": "splint-greaves", "weight": 10, "quantity": [1, 1] },
+          { "item": "plate-cuirass", "weight": 2, "quantity": [1, 1] },
+          { "item": "plate-greaves", "weight": 2, "quantity": [1, 1] },
+          { "item": "greater-mana-draught", "weight": 20, "quantity": [1, 1] },
+          { "item": "superior-mana-draught", "weight": 5, "quantity": [1, 1] },
+          { "item": "greater-healing", "weight": 20, "quantity": [1, 1] },
+          { "item": "healing", "weight": 100, "quantity": [1, 1] }
         ]
       }
     ]

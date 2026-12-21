@@ -1,0 +1,164 @@
+{
+  "id": "young-white-dragon",
+  "name": "Young White Dragon",
+  "challenge_rating": 6,
+  "xp": 2300,
+  "kill_bonus_xp": 575,
+  "type": "Dragon",
+  "size": "Large",
+  "armor_class": 17,
+  "hit_points": 133,
+  "hp_dice": "14d10+56",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/young-white-dragon.svg",
+  "environment": ["arctic", "mountain"],
+  "gem_chance": 0.5,
+
+  "speed": {
+    "walk": 40,
+    "fly": 80,
+    "swim": 40,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 10,
+    "constitution": 18,
+    "intelligence": 6,
+    "wisdom": 11,
+    "charisma": 12
+  },
+
+  "saving_throws": {
+    "dexterity": 3,
+    "constitution": 7,
+    "wisdom": 3,
+    "charisma": 4
+  },
+
+  "skills": {
+    "perception": 6,
+    "stealth": 3
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["cold"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 120,
+    "passive_perception": 16
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The dragon makes three attacks: one with its bite and two with its claws.",
+      "sequences": [["Bite", "Claw", "Claw"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d10",
+        "mod": 4,
+        "type": "piercing",
+        "extra": [
+          {
+            "dice": "1d8",
+            "type": "cold"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claw",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Cold Breath",
+      "type": "save",
+      "description": "The dragon exhales an icy blast in a 30-foot cone. Each creature in that area must make a DC 15 Constitution saving throw, taking 45 (10d8) cold damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "cone",
+        "radius": 5
+      },
+      "save": {
+        "ability": "constitution",
+        "dc": 15,
+        "half": true
+      },
+      "hit": {
+        "dice": "10d8",
+        "mod": 0,
+        "type": "cold"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Ice Walk",
+      "description": "The dragon can move across and climb icy surfaces without needing to make an ability check. Additionally, difficult terrain composed of ice or snow doesn't cost it extra movement.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "dragon-scale", "quantity": [2, 4]},
+      {"item": "gold-piece", "quantity": [500, 3000]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [5000, 30000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [12500, 75000]},
+          {"item": "gold-ring", "weight": 60, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 520}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.2,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

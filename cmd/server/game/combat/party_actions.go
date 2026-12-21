@@ -49,7 +49,8 @@ func ProcessPartyRetreat(cs *types.CombatSession, save *types.SaveFile) ([]strin
 			}
 		}
 	}
-	if closest < 3 {
+	breakAway := BreakAwayChance(cs)
+	if closest < 3 && breakAway == 0 {
 		return nil, fmt.Errorf("too close to retreat — everyone needs every enemy at range 3 or more")
 	}
 
@@ -70,13 +71,13 @@ func ProcessPartyRetreat(cs *types.CombatSession, save *types.SaveFile) ([]strin
 		}
 	}
 
-	chance := float64(closest-2)*0.25 + (slowest-monsterAth)*0.03
-	if chance > 0.90 {
-		chance = 0.90
-	}
+	base := min(float64(closest-2)*0.25, 0.90)
 	if relentless {
-		chance -= 0.20
+		base -= 0.20
 	}
+	// Breaking away before a hard fight closes in: no chase has started yet.
+	base = max(base, breakAway)
+	chance := min(base+(slowest-monsterAth)*0.03, 0.95)
 	if chance < 0.05 {
 		chance = 0.05
 	}

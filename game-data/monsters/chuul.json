@@ -1,0 +1,146 @@
+{
+  "id": "chuul",
+  "name": "Chuul",
+  "challenge_rating": 4,
+  "xp": 1100,
+  "kill_bonus_xp": 275,
+  "type": "Aberration",
+  "size": "Large",
+  "armor_class": 16,
+  "hit_points": 93,
+  "hp_dice": "11d10+33",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/chuul.svg",
+  "environment": ["coast", "swamp", "cave"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 30,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 10,
+    "constitution": 16,
+    "intelligence": 5,
+    "wisdom": 11,
+    "charisma": 5
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": ["poison"],
+  "damage_vulnerabilities": [],
+  "condition_immunities": ["poisoned"],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The chuul makes two pincer attacks. If the chuul is grappling a creature, the chuul can also use its tentacles once.",
+      "sequences": [["Pincer", "Pincer", "Tentacles"]]
+    },
+    {
+      "name": "Pincer",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 2,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "bludgeoning",
+        "special": {
+          "type": "grapple",
+          "effect": "grappled",
+          "dc": 14
+        }
+      }
+    },
+    {
+      "name": "Tentacles",
+      "type": "save",
+      "description": "One creature grappled by the chuul must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute. Until this poison ends, the target is paralyzed. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.",
+      "only_held": true,
+      "save": {
+        "ability": "constitution",
+        "dc": 13
+      },
+      "condition": {
+        "name": "paralyzed",
+        "repeat": true
+      },
+      "hit": {
+        "dice": "",
+        "mod": 0,
+        "type": ""
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Amphibious",
+      "description": "The chuul can breathe air and water.",
+      "type": "passive"
+    },
+    {
+      "name": "Sense Magic",
+      "description": "The chuul senses magic within 120 feet of it at will.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [100, 600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [800, 4800]},
+          {"item": "gold-piece", "weight": 50, "quantity": [2400, 14400]},
+          {"item": "nothing", "weight": 580}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "gold-ring", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

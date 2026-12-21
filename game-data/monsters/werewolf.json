@@ -56,7 +56,7 @@
       "name": "Multiattack",
       "type": "multiattack",
       "description": "The werewolf makes two attacks: two with its spear (humanoid form) or one with its bite and one with its claws (wolf form).",
-      "attacks": 2
+      "sequences": [["Bite", "Claws"], ["Spear", "Spear"]]
     },
     {
       "name": "Bite",

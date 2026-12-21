@@ -1,0 +1,136 @@
+{
+  "id": "bulette",
+  "name": "Bulette",
+  "challenge_rating": 5,
+  "xp": 1800,
+  "kill_bonus_xp": 450,
+  "type": "Monstrosity",
+  "size": "Large",
+  "armor_class": 17,
+  "hit_points": 94,
+  "hp_dice": "9d10+45",
+  "alignment": "unaligned",
+  "tags": [],
+  "img": "/static/img/monster/bulette.svg",
+  "environment": ["grassland", "hill", "desert"],
+
+  "speed": {
+    "walk": 40,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 11,
+    "constitution": 21,
+    "intelligence": 2,
+    "wisdom": 10,
+    "charisma": 5
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 6
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 16
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "4d12",
+        "mod": 4,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Deadly Leap",
+      "type": "save",
+      "description": "If the bulette jumps at least 15 feet as part of its movement, it can then use this action to land on its feet in a space that contains one or more other creatures. Each of those creatures must succeed on a DC 16 Strength or Dexterity saving throw (target's choice) or be knocked prone and take 14 (3d6 + 4) bludgeoning damage plus 14 (3d6 + 4) slashing damage. On a successful save, the creature takes only half the damage. (Run as a recharge 5–6 leap onto its target.)",
+      "range": 3,
+      "recharge": "5-6",
+      "area": {
+        "shape": "sphere",
+        "radius": 1
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 16,
+        "half": true
+      },
+      "condition": {
+        "name": "prone",
+        "rounds": 1
+      },
+      "hit": {
+        "dice": "6d6",
+        "mod": 8,
+        "type": "bludgeoning"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Standing Leap",
+      "description": "The bulette's long jump is up to 30 feet and its high jump is up to 15 feet, with or without a running start.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "raw-meat", "quantity": [2, 4]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [4000, 24000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [10000, 60000]},
+          {"item": "nothing", "weight": 730}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

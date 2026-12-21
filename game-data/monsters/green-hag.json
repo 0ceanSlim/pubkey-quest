@@ -1,0 +1,157 @@
+{
+  "id": "green-hag",
+  "name": "Green Hag",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Fey",
+  "size": "Medium",
+  "armor_class": 17,
+  "hit_points": 82,
+  "hp_dice": "11d8+33",
+  "alignment": "neutral evil",
+  "tags": ["Hag"],
+  "img": "/static/img/monster/green-hag.svg",
+  "environment": ["swamp", "forest"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 30,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 18,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 13,
+    "wisdom": 14,
+    "charisma": 14
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "arcana": 3,
+    "deception": 4,
+    "perception": 4,
+    "stealth": 3
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Claws",
+      "type": "melee_attack",
+      "attack_bonus": 6,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d8",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Vicious Mockery",
+      "type": "save",
+      "description": "The hag unleashes a string of insults laced with subtle enchantments at a creature it can see within 60 feet. The target must succeed on a DC 12 Wisdom saving throw or take 1d4 psychic damage.",
+      "range": 3,
+      "save": {
+        "ability": "wisdom",
+        "dc": 12
+      },
+      "hit": {
+        "dice": "1d4",
+        "mod": 0,
+        "type": "psychic"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Amphibious",
+      "description": "The hag can breathe air and water.",
+      "type": "passive"
+    },
+    {
+      "name": "Innate Spellcasting",
+      "description": "The hag's innate spellcasting ability is Charisma (spell save DC 12). She can innately cast the following spells, requiring no material components: At will: dancing lights, minor illusion, vicious mockery.",
+      "type": "passive"
+    },
+    {
+      "name": "Mimicry",
+      "description": "The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations with a successful DC 14 Wisdom (Insight) check.",
+      "type": "passive"
+    },
+    {
+      "name": "Illusory Appearance",
+      "description": "The hag covers herself and anything she is wearing or carrying with a magical illusion that makes her look like another creature of her general size and humanoid shape.",
+      "type": "active"
+    },
+    {
+      "name": "Invisible Passage",
+      "description": "The hag magically turns invisible until she attacks or casts a spell, or until her concentration ends. While invisible, she leaves no physical evidence of her passage. (Not run yet.)",
+      "type": "active"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [50, 400]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "scroll",
+        "weight": 42,
+        "entries": [
+          {"item": "random-scroll", "weight": 1, "quantity": [1, 1]}
+        ]
+      },
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [1500, 9000]},
+          {"item": "mushroom-spores", "weight": 250, "quantity": [1, 3]},
+          {"item": "nothing", "weight": 330}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 140,
+        "entries": [
+          {"item": "silver-ring", "weight": 40, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.25,
+    "preferred_range": 0,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

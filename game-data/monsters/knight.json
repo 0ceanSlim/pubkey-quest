@@ -1,0 +1,146 @@
+{
+  "id": "knight",
+  "name": "Knight",
+  "challenge_rating": 3,
+  "xp": 700,
+  "kill_bonus_xp": 175,
+  "type": "Humanoid",
+  "size": "Medium",
+  "armor_class": 18,
+  "hit_points": 52,
+  "hp_dice": "8d8+16",
+  "alignment": "any alignment",
+  "tags": ["Human"],
+  "img": "/static/img/monster/knight.svg",
+  "environment": ["urban", "grassland", "hill"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 16,
+    "dexterity": 11,
+    "constitution": 14,
+    "intelligence": 11,
+    "wisdom": 11,
+    "charisma": 15
+  },
+
+  "saving_throws": {
+    "constitution": 4,
+    "wisdom": 2
+  },
+
+  "skills": {},
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 0,
+    "passive_perception": 10
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The knight makes two melee attacks.",
+      "sequences": [["Greatsword", "Greatsword"]]
+    },
+    {
+      "name": "Greatsword",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 3,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Heavy Crossbow",
+      "type": "ranged_attack",
+      "attack_bonus": 2,
+      "reach": null,
+      "range": 4,
+      "range_long": 6,
+      "hit": {
+        "dice": "1d10",
+        "mod": 0,
+        "type": "piercing"
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Brave",
+      "description": "The knight has advantage on saving throws against being frightened. (Not run yet.)",
+      "type": "passive"
+    },
+    {
+      "name": "Leadership",
+      "description": "For 1 minute, the knight can utter a special command or warning whenever a nonhostile creature that it can see within 30 feet of it makes an attack roll or a saving throw. (Not run yet.)",
+      "type": "active"
+    },
+    {
+      "name": "Parry",
+      "description": "The knight adds 2 to its AC against one melee attack that would hit it. (Not run yet.)",
+      "type": "active"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [50, 400]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [500, 3000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [1500, 9000]},
+          {"item": "nothing", "weight": 580}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 234,
+        "entries": [
+          {"item": "greatsword", "weight": 60, "quantity": [1, 1]},
+          {"item": "crossbow-heavy", "weight": 30, "quantity": [1, 1]},
+          {"item": "chainmail-hauberk", "weight": 20, "quantity": [1, 1]},
+          {"item": "chainmail-chausses", "weight": 20, "quantity": [1, 1]},
+          {"item": "plate-cuirass", "weight": 2, "quantity": [1, 1]},
+          {"item": "plate-greaves", "weight": 2, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.0,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

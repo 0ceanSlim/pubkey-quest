@@ -1,0 +1,156 @@
+{
+  "id": "chimera",
+  "name": "Chimera",
+  "challenge_rating": 6,
+  "xp": 2300,
+  "kill_bonus_xp": 575,
+  "type": "Monstrosity",
+  "size": "Large",
+  "armor_class": 14,
+  "hit_points": 114,
+  "hp_dice": "12d10+48",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/chimera.svg",
+  "environment": ["hill", "mountain", "desert"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 60,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 19,
+    "dexterity": 11,
+    "constitution": 19,
+    "intelligence": 3,
+    "wisdom": 14,
+    "charisma": 10
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "perception": 8
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 18
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The chimera makes three attacks: one with its bite, one with its horns, and one with its claws. When its fire breath is available, it can use the breath in place of its bite or horns.",
+      "sequences": [["Fire Breath", "Horns", "Claws"], ["Bite", "Horns", "Claws"]]
+    },
+    {
+      "name": "Bite",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Horns",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d12",
+        "mod": 4,
+        "type": "bludgeoning"
+      }
+    },
+    {
+      "name": "Claws",
+      "type": "melee_attack",
+      "attack_bonus": 7,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d6",
+        "mod": 4,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Fire Breath",
+      "type": "save",
+      "description": "The dragon head exhales fire in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 31 (7d8) fire damage on a failed save, or half as much damage on a successful one.",
+      "recharge": "5-6",
+      "area": {
+        "shape": "cone",
+        "radius": 3
+      },
+      "save": {
+        "ability": "dexterity",
+        "dc": 15,
+        "half": true
+      },
+      "hit": {
+        "dice": "7d8",
+        "mod": 0,
+        "type": "fire"
+      }
+    }
+  ],
+
+  "special_abilities": [],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "raw-meat", "quantity": [2, 3]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 900,
+        "entries": [
+          {"item": "gold-piece", "weight": 150, "quantity": [5000, 30000]},
+          {"item": "gold-piece", "weight": 20, "quantity": [12500, 75000]},
+          {"item": "sulfur", "weight": 150, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 580}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "greater-healing", "weight": 20, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

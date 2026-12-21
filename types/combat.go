@@ -1,5 +1,7 @@
 package types
 
+import "strings"
+
 // MonsterStats represents the six base ability scores for a monster
 type MonsterStats struct {
 	Strength     int `json:"strength"`
@@ -30,36 +32,185 @@ type MonsterHit struct {
 	Mod     int                `json:"mod"`
 	Type    string             `json:"type"`
 	Special *MonsterHitSpecial `json:"special,omitempty"`
+	// Extra is damage of another type the hit adds (a hell hound's bite burns,
+	// a wyvern's sting poisons). One with a save is halved on a success.
+	Extra []MonsterExtraDamage `json:"extra,omitempty"`
 }
 
-// MonsterHitSpecial is an on-hit rider authored in the monster data: a save the
-// player must make or suffer a condition (§15/§23). `type` is "save" (Effect
-// names the condition, e.g. "knocked_prone"/"restrained"/"paralyzed") or
-// "poison_save" (poisoned). Non-condition specials (pull, life_steal, …) are
-// ignored by the conditions engine.
+// MonsterExtraDamage is a hit's added damage of another type.
+type MonsterExtraDamage struct {
+	Dice string       `json:"dice"`
+	Mod  int          `json:"mod,omitempty"`
+	Type string       `json:"type"`
+	Save *MonsterSave `json:"save,omitempty"`
+}
+
+// MonsterHitSpecial is an on-hit rider authored in the monster data (§15/§23):
+//
+//	save         the target saves (Ability vs DC) or gains the condition in Effect
+//	poison_save  a Constitution save or poisoned
+//	grapple      no save: the target is held (Effect, default "grappled") until it
+//	             escapes (DC, rolled with Strength or Dexterity at the end of its
+//	             turns) or the monster lets go. Dice/DamageType hurt it at the
+//	             start of each of the monster's turns while held.
+//
+// AfterHits gates a rider on the hits the monster has already landed this turn
+// (a shambling mound engulfs only when both slams hit). Rounds overrides how
+// long a save rider's condition lasts. Other types (pull, life_steal, …) are
+// ignored by the engine.
 type MonsterHitSpecial struct {
-	Type    string `json:"type"`
-	Ability string `json:"ability,omitempty"`
-	DC      int    `json:"dc,omitempty"`
-	Effect  string `json:"effect,omitempty"`
+	Type       string `json:"type"`
+	Ability    string `json:"ability,omitempty"`
+	DC         int    `json:"dc,omitempty"`
+	Effect     string `json:"effect,omitempty"`
+	Rounds     int    `json:"rounds,omitempty"`
+	Dice       string `json:"dice,omitempty"`
+	DamageType string `json:"damage_type,omitempty"`
+	AfterHits  int    `json:"after_hits,omitempty"`
 }
 
-// MonsterAction represents an action a monster can take in combat
+// MonsterSave is a saving throw a monster forces: Ability vs DC. Half: the
+// damage is halved on a success instead of avoided.
+type MonsterSave struct {
+	Ability string `json:"ability"`
+	DC      int    `json:"dc"`
+	Half    bool   `json:"half,omitempty"`
+}
+
+// MonsterCondition is the condition a monster's save action lands on a failed
+// save. Rounds 0 with Repeat set lasts until the target saves at the end of one
+// of its turns; Hold marks a grip or engulfing that ends when the monster dies
+// or is no longer beside the target, and whose Dice hurt the target at the
+// start of each of the monster's turns.
+type MonsterCondition struct {
+	Name       string `json:"name"`
+	Rounds     int    `json:"rounds,omitempty"`
+	Repeat     bool   `json:"repeat,omitempty"`
+	Hold       bool   `json:"hold,omitempty"`
+	EscapeDC   int    `json:"escape_dc,omitempty"`
+	Dice       string `json:"dice,omitempty"`
+	DamageType string `json:"damage_type,omitempty"`
+}
+
+// MonsterAction represents an action a monster can take in combat.
+//
+//	melee_attack / ranged_attack  an attack roll against AC, Hit on a hit
+//	multiattack                   Sequences: the actions it takes in one turn, by
+//	                              name (the first routine that suits the range)
+//	save                          no attack roll: each target makes Save against
+//	                              Hit's damage (and Condition on a failure). Area
+//	                              (cone, line, sphere, self_radius) catches every
+//	                              party member in it; without one it's a single
+//	                              target within Range. OnlyHeld: only a creature
+//	                              this monster is holding.
+//
+// Recharge ("5-6", "4-6", "6") readies a spent action again on that d6 at the
+// start of the monster's turn; "once_per_combat" never. Uses caps it per fight.
 type MonsterAction struct {
 	Name        string     `json:"name"`
-	Type        string     `json:"type"` // "melee_attack", "ranged_attack"
+	Type        string     `json:"type"`
+	Description string     `json:"description,omitempty"`
 	AttackBonus int        `json:"attack_bonus"`
 	Reach       *int       `json:"reach"`
 	Range       *int       `json:"range"`
 	RangeLong   *int       `json:"range_long"`
 	Hit         MonsterHit `json:"hit"`
+
+	Sequences [][]string `json:"sequences,omitempty"`
+	// DistinctTargets: each part of the routine goes at a different creature
+	// (a tyrannosaurus can't bite and tail-whip the same one).
+	DistinctTargets bool              `json:"distinct_targets,omitempty"`
+	Recharge        string            `json:"recharge,omitempty"`
+	Uses            int               `json:"uses,omitempty"`
+	Area            *SpellArea        `json:"area,omitempty"`
+	Save            *MonsterSave      `json:"save,omitempty"`
+	Condition       *MonsterCondition `json:"condition,omitempty"`
+	OnlyHeld        bool              `json:"only_held,omitempty"`
+	// OnFail "drop_to_zero": a failed save drops the target to 0 HP (a banshee's
+	// wail); Hit's damage then lands only on a success.
+	OnFail string `json:"on_fail,omitempty"`
 }
 
-// MonsterSpecialAbility represents a passive or active special trait
+// MonsterSpecialAbility represents a passive or active special trait. Mechanic,
+// when present, is what the engine does with it (see MonsterMechanic).
 type MonsterSpecialAbility struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Type        string `json:"type"` // "passive", "active"
+	Name        string           `json:"name"`
+	Description string           `json:"description"`
+	Type        string           `json:"type"` // "passive", "active"
+	Mechanic    *MonsterMechanic `json:"mechanic,omitempty"`
+}
+
+// MonsterMechanic is a trait the combat engine runs:
+//
+//	regeneration           HPPerTurn at the start of its turn, unless it took
+//	                       damage of a DisabledBy type since its last turn or is
+//	                       in sunlight (DisabledByCondition "sunlight")
+//	surprise_bonus_damage  Dice extra on a hit in the first round of a fight that
+//	                       caught the party by surprise
+//	extra_damage           Dice extra once per turn on a hit, when Condition
+//	                       ("ally_adjacent_to_target") holds
+//	pack_tactics           advantage on attacks when another of its side is
+//	                       beside the target
+//	charge                 moved at least MinMove cells and hit with Attack:
+//	                       Dice extra, and the target saves (Save) or is
+//	                       knocked prone
+//	heated_body            a creature that hits it in melee takes Dice
+//	                       (DamageType)
+//	invisible              always unseen: advantage on its attacks, disadvantage
+//	                       on attacks against it
+//
+// Magic Resistance needs no mechanic: the trait's name gives advantage on saves
+// against spells.
+type MonsterMechanic struct {
+	Type                string       `json:"type"`
+	HPPerTurn           int          `json:"hp_per_turn,omitempty"`
+	DisabledBy          []string     `json:"disabled_by,omitempty"`
+	DisabledByCondition []string     `json:"disabled_by_condition,omitempty"`
+	Dice                string       `json:"dice,omitempty"`
+	DamageType          string       `json:"damage_type,omitempty"`
+	Condition           string       `json:"condition,omitempty"`
+	OncePerTurn         bool         `json:"once_per_turn,omitempty"`
+	FirstRoundOnly      bool         `json:"first_round_only,omitempty"`
+	Attack              string       `json:"attack,omitempty"`
+	MinMove             int          `json:"min_move,omitempty"`
+	Save                *MonsterSave `json:"save,omitempty"`
+	// Loosely-typed leftovers some live traits carry (gnoll rampage, zombie
+	// fortitude); the engine doesn't run those yet.
+	MovementAllowed   bool     `json:"movement_allowed,omitempty"`
+	DCBase            int      `json:"dc_base,omitempty"`
+	DCAddsDamage      bool     `json:"dc_adds_damage,omitempty"`
+	BypassDamageTypes []string `json:"bypass_damage_types,omitempty"`
+	BypassOnCrit      bool     `json:"bypass_on_crit,omitempty"`
+}
+
+// Mechanic returns the monster's first trait running the given mechanic, or nil.
+func (d *MonsterData) Mechanic(kind string) *MonsterMechanic {
+	for i := range d.SpecialAbilities {
+		if m := d.SpecialAbilities[i].Mechanic; m != nil && m.Type == kind {
+			return m
+		}
+	}
+	return nil
+}
+
+// HasTrait reports whether the monster has a special ability by that name.
+func (d *MonsterData) HasTrait(name string) bool {
+	for _, a := range d.SpecialAbilities {
+		if strings.EqualFold(a.Name, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// ActionByName returns the monster's action with that name (case-insensitive).
+func (d *MonsterData) ActionByName(name string) (int, *MonsterAction) {
+	for i := range d.Actions {
+		if strings.EqualFold(d.Actions[i].Name, name) {
+			return i, &d.Actions[i]
+		}
+	}
+	return -1, nil
 }
 
 // MonsterBehavior controls AI decision making
@@ -176,6 +327,9 @@ type CombatCondition struct {
 	DealtPct int  `json:"dealt_pct,omitempty"`
 	TakenPct int  `json:"taken_pct,omitempty"`
 	ThenSkip bool `json:"then_skip,omitempty"`
+	// Hold: a monster's grip or engulfing (Source is its instance id): it ends
+	// when that monster dies, flees or is no longer beside the creature.
+	Hold bool `json:"hold,omitempty"`
 }
 
 // PalmMark is a monk's Quivering Palm set in a foe: after Turns more of the
@@ -424,9 +578,18 @@ type MonsterInstance struct {
 	Fled         bool              `json:"fled"`          // Escaped off the grid edge — out of the fight, no kill
 	// WaitingOnDowned: it has stopped attacking a downed player and is standing
 	// over them (said once, so the log doesn't repeat it every round).
-	WaitingOnDowned bool     `json:"waiting_on_downed,omitempty"`
-	Surprised       bool     `json:"surprised,omitempty"` // Caught unaware by a sneak attack: loses its first turn
-	Pos             Position `json:"pos"`                 // Grid cell
+	WaitingOnDowned bool `json:"waiting_on_downed,omitempty"`
+	Surprised       bool `json:"surprised,omitempty"` // Caught unaware by a sneak attack: loses its first turn
+	// Spent counts uses of each limited action this fight (recharge, uses,
+	// once per combat), by action name; a recharge action at 0 is ready.
+	Spent map[string]int `json:"spent,omitempty"`
+	// RegenBlocked: it took damage that stops its regeneration next turn.
+	RegenBlocked bool `json:"regen_blocked,omitempty"`
+	// MovedThisTurn is how many cells it moved this turn (a charge needs some);
+	// OncePerTurnUsed: its once-per-turn extra damage is spent.
+	MovedThisTurn   int      `json:"-"`
+	OncePerTurnUsed bool     `json:"-"`
+	Pos             Position `json:"pos"` // Grid cell
 	// SpawnPos is set only for the opening response of an encounter when this
 	// monster won initiative and moved before the player ever saw the board, so
 	// the client can animate the step from where it appeared. Cleared via

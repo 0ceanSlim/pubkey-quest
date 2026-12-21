@@ -1,0 +1,159 @@
+{
+  "id": "lamia",
+  "name": "Lamia",
+  "challenge_rating": 4,
+  "xp": 1100,
+  "kill_bonus_xp": 275,
+  "type": "Monstrosity",
+  "size": "Large",
+  "armor_class": 13,
+  "hit_points": 97,
+  "hp_dice": "13d10+26",
+  "alignment": "chaotic evil",
+  "tags": [],
+  "img": "/static/img/monster/lamia.svg",
+  "environment": ["desert"],
+
+  "speed": {
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 16,
+    "dexterity": 13,
+    "constitution": 15,
+    "intelligence": 14,
+    "wisdom": 15,
+    "charisma": 16
+  },
+
+  "saving_throws": {},
+
+  "skills": {
+    "deception": 7,
+    "insight": 4,
+    "stealth": 3
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 12
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The lamia makes two attacks: one with its claws and one with its dagger.",
+      "sequences": [["Claws", "Dagger"]]
+    },
+    {
+      "name": "Claws",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "2d10",
+        "mod": 3,
+        "type": "slashing"
+      }
+    },
+    {
+      "name": "Dagger",
+      "type": "melee_attack",
+      "attack_bonus": 5,
+      "reach": 0,
+      "range": null,
+      "hit": {
+        "dice": "1d4",
+        "mod": 3,
+        "type": "piercing"
+      }
+    },
+    {
+      "name": "Charm Person",
+      "type": "save",
+      "description": "The lamia casts charm person (spell save DC 13): one humanoid it can see within 30 feet must succeed on a Wisdom saving throw or be charmed by it. Harming the charmed creature ends the charm.",
+      "range": 2,
+      "uses": 1,
+      "save": {
+        "ability": "wisdom",
+        "dc": 13
+      },
+      "condition": {
+        "name": "charmed",
+        "repeat": true
+      },
+      "hit": {
+        "dice": "",
+        "mod": 0,
+        "type": ""
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Innate Spellcasting",
+      "description": "The lamia's innate spellcasting ability is Charisma (spell save DC 13). At will: disguise self, major image. 3/day each: charm person, mirror image, scrying, suggestion. 1/day: geas. (Charm person is run, once a fight.)",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [100, 600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "scroll",
+        "weight": 42,
+        "entries": [
+          {"item": "random-scroll", "weight": 1, "quantity": [1, 1]}
+        ]
+      },
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [800, 4800]},
+          {"item": "gold-piece", "weight": 50, "quantity": [2400, 14400]},
+          {"item": "perfume-vial", "weight": 50, "quantity": [1, 1]},
+          {"item": "nothing", "weight": 530}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 130,
+        "entries": [
+          {"item": "gold-ring", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 100, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.2,
+    "preferred_range": 0,
+    "target_priority": "lowest_hp",
+    "relentless": true
+  }
+}

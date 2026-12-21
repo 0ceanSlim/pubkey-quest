@@ -207,6 +207,9 @@ type CombatStateResponse struct {
 	BonusAttackAvailable bool                    `json:"bonus_attack_available" example:"false"`
 	AmmoRemaining        int                     `json:"ammo_remaining"         example:"19"`
 	Difficulty           string                  `json:"difficulty,omitempty"   example:"tough"`
+	// BreakAway is the percent chance to flee at any range this round (a tough
+	// or deadly fight's first round, combat.BreakAwayChance); 0 otherwise.
+	BreakAway int `json:"break_away,omitempty" example:"75"`
 
 	// Party fights (P5): every member, whose turn it is (and until when, unix
 	// ms), and the length of the shared log so clients can catch up on what
@@ -459,6 +462,7 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 		BonusAttackAvailable: bonusAvail,
 		AmmoRemaining:        ammoLeft,
 		Difficulty:           cs.Difficulty,
+		BreakAway:            int(combat.BreakAwayChance(cs) * 100),
 	}
 }
 

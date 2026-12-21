@@ -443,7 +443,7 @@ func buffHitDamage(cs *types.CombatSession, holder *types.PartyCombatant, m *typ
 		if c := b.HitCondition; c != nil {
 			landed := true
 			if c.Save != "" {
-				saveTotal := monsterSaveTotal(m, c.Save)
+				saveTotal := monsterSpellSaveTotal(m, c.Save)
 				if saveTotal >= b.SaveDC {
 					landed = false
 					log = append(log, fmt.Sprintf("  %s resists %s (%s save %d vs DC %d).", m.Name, b.Name, c.Save, saveTotal, b.SaveDC))

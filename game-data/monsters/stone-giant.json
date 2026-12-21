@@ -1,0 +1,144 @@
+{
+  "id": "stone-giant",
+  "name": "Stone Giant",
+  "challenge_rating": 7,
+  "xp": 2900,
+  "kill_bonus_xp": 725,
+  "type": "Giant",
+  "size": "Huge",
+  "armor_class": 17,
+  "hit_points": 126,
+  "hp_dice": "11d12+55",
+  "alignment": "neutral",
+  "tags": ["Giant"],
+  "img": "/static/img/monster/stone-giant.svg",
+  "environment": ["mountain", "hill", "cave"],
+
+  "speed": {
+    "walk": 40,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0
+  },
+
+  "stats": {
+    "strength": 23,
+    "dexterity": 15,
+    "constitution": 20,
+    "intelligence": 10,
+    "wisdom": 12,
+    "charisma": 9
+  },
+
+  "saving_throws": {
+    "dexterity": 5,
+    "constitution": 8,
+    "wisdom": 4
+  },
+
+  "skills": {
+    "athletics": 12,
+    "perception": 4
+  },
+
+  "damage_resistances": [],
+  "damage_immunities": [],
+  "damage_vulnerabilities": [],
+  "condition_immunities": [],
+
+  "senses": {
+    "darkvision": 60,
+    "passive_perception": 14
+  },
+
+  "preferred_range": 0,
+
+  "actions": [
+    {
+      "name": "Multiattack",
+      "type": "multiattack",
+      "description": "The giant makes two greatclub attacks.",
+      "sequences": [["Greatclub", "Greatclub"]]
+    },
+    {
+      "name": "Greatclub",
+      "type": "melee_attack",
+      "attack_bonus": 9,
+      "reach": 3,
+      "range": null,
+      "hit": {
+        "dice": "3d8",
+        "mod": 6,
+        "type": "bludgeoning"
+      }
+    },
+    {
+      "name": "Rock",
+      "type": "ranged_attack",
+      "attack_bonus": 9,
+      "reach": null,
+      "range": 3,
+      "range_long": 6,
+      "hit": {
+        "dice": "4d10",
+        "mod": 6,
+        "type": "bludgeoning",
+        "special": {
+          "type": "save",
+          "ability": "strength",
+          "dc": 17,
+          "effect": "prone"
+        }
+      }
+    }
+  ],
+
+  "special_abilities": [
+    {
+      "name": "Stone Camouflage",
+      "description": "The giant has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.",
+      "type": "passive"
+    }
+  ],
+
+  "bonus_actions": [],
+  "reactions": [],
+  "legendary_actions": [],
+
+  "loot_table": {
+    "guaranteed": [
+      {"item": "gold-piece", "quantity": [600, 3600]}
+    ],
+    "rolls": 1,
+    "tiers": [
+      {
+        "name": "common",
+        "weight": 880,
+        "entries": [
+          {"item": "gold-piece", "weight": 250, "quantity": [6000, 36000]},
+          {"item": "gold-piece", "weight": 50, "quantity": [15000, 90000]},
+          {"item": "geode", "weight": 150, "quantity": [1, 2]},
+          {"item": "iron-ore", "weight": 100, "quantity": [1, 3]},
+          {"item": "nothing", "weight": 330}
+        ]
+      },
+      {
+        "name": "rare",
+        "weight": 120,
+        "entries": [
+          {"item": "superior-healing", "weight": 10, "quantity": [1, 1]},
+          {"item": "greater-healing", "weight": 30, "quantity": [1, 1]},
+          {"item": "healing", "weight": 80, "quantity": [1, 1]}
+        ]
+      }
+    ]
+  },
+
+  "behavior": {
+    "aggression": "aggressive",
+    "flee_threshold": 0.1,
+    "preferred_range": 0,
+    "target_priority": "nearest",
+    "relentless": true
+  }
+}

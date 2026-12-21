@@ -93,7 +93,16 @@ func EffectiveCR(crs []float64, partySize int) float64 {
 }
 
 // GroupDifficulty rates a fight against several monsters for a party of
-// partySize at the given level, on the same trivial…deadly band as Difficulty.
+// partySize at the given level, on the trivial…deadly band: the group's
+// adjusted XP (Cost) against the party's road-fight budget. A road fight built
+// for the party is never above fair.
 func GroupDifficulty(crs []float64, level, partySize int) string {
-	return Difficulty(EffectiveCR(crs, partySize), level)
+	if partySize < 1 {
+		partySize = 1
+	}
+	total := 0.0
+	for _, cr := range crs {
+		total += XPForCR(cr)
+	}
+	return difficultyOf(total*Multiplier(len(crs), partySize), Budget(level)*float64(partySize))
 }

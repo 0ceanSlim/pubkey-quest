@@ -67,6 +67,9 @@ func ProcessPlayerCast(db *sql.DB, cs *types.CombatSession, save *types.SaveFile
 	if IsIncapacitated(state.Conditions) {
 		return nil, fmt.Errorf("you are incapacitated and can't cast")
 	}
+	if monster != nil && hostile && charmedBy(state, monster) {
+		return nil, fmt.Errorf("you are charmed by %s and can't bring yourself to harm it", monster.Name)
+	}
 	// The one it's aimed at must be within the spell's reach (see spellrange.go).
 	if ally != nil && ally != me && aimsAtAlly(spell, buff) {
 		if err := checkSpellReach(spell, name, me.Pos, ally.Pos, ally.Name); err != nil {

@@ -219,6 +219,12 @@ func loadItemProps(db *sql.DB, itemID string) (map[string]interface{}, error) {
 // ResolveDamageToMonster rolls damage dice and applies the monster's resistances,
 // immunities, and vulnerabilities. Returns final damage dealt (minimum 1 on a hit).
 func ResolveDamageToMonster(diceExpr string, modifier int, damageType string, isCrit bool, monster *types.MonsterInstance) int {
+	dmg := rollDamageToMonster(diceExpr, modifier, damageType, isCrit, monster)
+	noteDamageType(monster, damageType, dmg) // fire on a troll stops it regenerating
+	return dmg
+}
+
+func rollDamageToMonster(diceExpr string, modifier int, damageType string, isCrit bool, monster *types.MonsterInstance) int {
 	raw := RollDice(diceExpr, isCrit) + modifier
 	if raw < 1 {
 		raw = 1
@@ -249,6 +255,12 @@ func ResolveDamageToMonster(diceExpr string, modifier int, damageType string, is
 // Adept on this damage type: the target's RESISTANCE is ignored (immunity and
 // vulnerability still apply), and every damage die that rolls a 1 counts as a 2.
 func resolveElementalAdeptDamage(diceExpr string, modifier int, damageType string, isCrit bool, monster *types.MonsterInstance) int {
+	dmg := rollElementalAdeptDamage(diceExpr, modifier, damageType, isCrit, monster)
+	noteDamageType(monster, damageType, dmg)
+	return dmg
+}
+
+func rollElementalAdeptDamage(diceExpr string, modifier int, damageType string, isCrit bool, monster *types.MonsterInstance) int {
 	raw := rollDiceMinTwo(diceExpr, isCrit) + modifier
 	if raw < 1 {
 		raw = 1
