@@ -339,12 +339,14 @@ type PartySync struct {
 	// for waiting).
 	AccrueFatigue bool
 	// Sleep is set when the leader slept: "inn", "camp" or "wild" — the
-	// follower sleeps the same night. The sync's clock is the leader's time
-	// before sleeping. Rest is the same for the old rest action.
-	Sleep string
-	Fire  bool // the party's camp has a fire: the Wastes' cold stays off all night
-	Rest  bool
-	Note  string // a log line for the follower ("Your party moves on — …")
+	// follower sleeps the same night — or "ground", SleepMinutes on the bare
+	// ground. The sync's clock is the leader's time before sleeping. Rest is
+	// the same for the old rest action.
+	Sleep        string
+	SleepMinutes int
+	Fire         bool // the party's camp has a fire: the Wastes' cold stays off all night
+	Rest         bool
+	Note         string // a log line for the follower ("Your party moves on — …")
 }
 
 // QueuePartySync appends a sync for this follower. Safe from any goroutine.

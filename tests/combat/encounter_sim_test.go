@@ -15,6 +15,8 @@ package combat_test
 //	PQ_ENC_BAND    build every fight in this band (fair, tough, deadly; default fair)
 //	PQ_ENC_BANDHI  try another top (× budget) for that band
 //	PQ_ENC_FLEE    1 = lone heroes try to flee on their first turn, fight on if it fails
+//	PQ_ENC_HERO    real = heroes with their level's gear, potions, abilities and spells (hero_sim_test.go)
+//	PQ_ENC_MIXED   1 = every fight is a company, a leader and its followers (road-groups.json)
 //	PQ_SIM_OUT     also write the report to this file
 //
 // PQ_ENC_VARIETY=1 (TestEncounterVariety) prints, with no fights, which monsters
@@ -128,6 +130,24 @@ func TestEncounterSim(t *testing.T) {
 		band.Hi = v // try another top for the band
 	}
 	flee := os.Getenv("PQ_ENC_FLEE") == "1"
+	hero := "new"
+	if os.Getenv("PQ_ENC_HERO") == "real" {
+		hero = "real"
+		simSave, simTurn = realSimSave, realTurn
+		defer func() { simSave, simTurn = newSimSave, playerTurn }()
+	}
+	var companies []encounter.Company
+	if os.Getenv("PQ_ENC_MIXED") == "1" {
+		var raw string
+		if err := db.GetDB().QueryRow("SELECT properties FROM systems WHERE id = 'road-groups'").Scan(&raw); err != nil {
+			t.Fatalf("road-groups: %v", err)
+		}
+		cs, err := encounter.ParseCompanies([]byte(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		companies = cs.Companies
+	}
 	sc := simScenarios[len(simScenarios)-1] // all-fixes
 
 	// One location per road biome (its battlefield) and the biome's pool.
@@ -192,6 +212,9 @@ func TestEncounterSim(t *testing.T) {
 				}
 				budget := encounter.PartyBudget(party) * j.key.Scale
 				group, ok := encounter.BuildBand(pools[j.biome], budget, j.key.Party, band.Lo, band.Hi, band.Name == "fair", rng)
+				if companies != nil {
+					group, ok = encounter.BuildCompany(pools[j.biome], companies, budget, j.key.Party, band.Lo, band.Hi, rng)
+				}
 				if !ok {
 					continue
 				}
@@ -204,7 +227,11 @@ func TestEncounterSim(t *testing.T) {
 				if len(ids) > 1 {
 					st.Packs = 1
 				}
-				st.Kinds[fmt.Sprintf("%d×%s", len(ids), ids[0])]++
+				kind := fmt.Sprintf("%d×%s", len(ids), ids[0])
+				if ids[len(ids)-1] != ids[0] {
+					kind = fmt.Sprintf("%s+%d", ids[0], len(ids)-1)
+				}
+				st.Kinds[kind]++
 				loc := biomeLoc[j.biome]
 				record := func(survived bool, downs, members int) {
 					st.Fights++
@@ -258,7 +285,7 @@ func TestEncounterSim(t *testing.T) {
 	t.Logf("encounter sim: done in %s", time.Since(start).Round(time.Second))
 
 	var out strings.Builder
-	fmt.Fprintf(&out, "\n=== %s road fights, %.2f-%.2f x budget (survival = win, foes fled or escaped; party = no wipe; flee first: %v) ===\n", band.Name, band.Lo, band.Hi, flee)
+	fmt.Fprintf(&out, "\n=== %s road fights, %.2f-%.2f x budget (survival = win, foes fled or escaped; party = no wipe; flee first: %v; heroes: %s; mixed: %v) ===\n", band.Name, band.Lo, band.Hi, flee, hero, companies != nil)
 	fmt.Fprintf(&out, "%-3s %-5s %-5s %7s %6s %6s %7s %6s %6s %6s %6s  %s\n",
 		"lvl", "party", "scale", "budget", "surv%", "worst", "biome", "down%", "esc%", "foes", "packs%", "most built")
 	var keys []encKey
@@ -325,7 +352,7 @@ func runPartyFight(t *testing.T, builds []simBuild, level int, sc simScenario, i
 	var fms []combat.FightMember
 	for i, b := range builds {
 		id := fmt.Sprintf("sim-%s-%d", tag, i)
-		s := newSimSave(rng, b, level, sc, simOpponent{Location: loc}, adv)
+		s := simSave(rng, b, level, sc, simOpponent{Location: loc}, adv)
 		s.D = fmt.Sprintf("%s %d", b.Label, i+1)
 		saves[id] = s
 		partySaves.Store(id, s)
@@ -368,7 +395,7 @@ play:
 			if m == nil {
 				break play
 			}
-			playerTurn(cs, saves[m.ID], weapons[m.ID], adv)
+			simTurn(cs, saves[m.ID], weapons[m.ID], adv)
 		case "death_saves":
 			combat.ProcessDeathSave(cs, leader)
 		default:

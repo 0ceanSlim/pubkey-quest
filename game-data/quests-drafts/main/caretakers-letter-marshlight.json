@@ -111,7 +111,7 @@
         },
         "supplies": {
           "label": "Where can I buy supplies for the road?",
-          "text": "\"Grokmar's place. Swamp Treasures, right here on the walkways. He'll cheat you, but fair. Buy something for the road. Shadowmere eats the unready.\"",
+          "text": "\"Grokmar's place. Swamp Treasures, right here on the walkways. He'll cheat you, but fair. Buy something for the road. A bedroll first, if you've none: nobody sleeps on wet ground. Shadowmere eats the unready.\"",
           "requirements": [
             {
               "type": "quest_stage",

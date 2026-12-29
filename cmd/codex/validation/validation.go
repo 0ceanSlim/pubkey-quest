@@ -183,6 +183,7 @@ func ValidateItems() ([]Issue, error) {
 		}
 		return nil
 	})
+	issues = append(issues, componentNoteIssues(itemsPath, "game-data/magic/spells")...)
 
 	return issues, err
 }

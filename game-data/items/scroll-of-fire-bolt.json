@@ -10,5 +10,5 @@
   "weight": 0.1,
   "image": "/res/img/items/scroll-of-fire-bolt.png",
   "tags": ["consumable", "spell-scroll"],
-  "notes": ["Combat only (attack spell)", "Costs mana; consumed on use"]
+  "notes": ["Read it in a fight to cast Fire Bolt at a foe, even if you don't know the spell.", "It costs the spell's 2 mana but no components. The scroll is used up."]
 }

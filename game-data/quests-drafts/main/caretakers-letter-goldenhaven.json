@@ -111,7 +111,7 @@
         },
         "supplies": {
           "label": "Where can I buy supplies for the road?",
-          "text": "\"Aurelia Goldscale's trading house, by the Western Gate. Buy something for the road. Everyone in Goldenhaven will try to sell you something; it is a good habit to buy from someone reputable.\"",
+          "text": "\"Aurelia Goldscale's trading house, by the Western Gate. Buy something for the road, and a bedroll above all if your pack lacks one: no one rests on bare ground. Everyone in Goldenhaven will try to sell you something; it is a good habit to buy from someone reputable.\"",
           "requirements": [
             {
               "type": "quest_stage",

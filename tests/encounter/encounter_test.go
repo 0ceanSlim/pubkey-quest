@@ -61,7 +61,7 @@ func crsOf(group []encounter.Candidate) []float64 {
 }
 
 func TestBuildSendsPacksOrOneStrongMonster(t *testing.T) {
-	// A lone level-5 hero: two wolves, or one bugbear; never more.
+	// A lone level-5 hero: two or three wolves, or one bugbear; never more.
 	road := []encounter.Candidate{{ID: "wolf", CR: 0.25}, {ID: "bugbear", CR: 1}, {ID: "troll", CR: 5}}
 	rng := rand.New(rand.NewSource(1))
 	seen := map[string]bool{}
@@ -69,11 +69,11 @@ func TestBuildSendsPacksOrOneStrongMonster(t *testing.T) {
 		group, _ := encounter.Build(road, []int{5}, rng, "")
 		key := fmt.Sprintf("%d×%s", len(group), group[0].ID)
 		seen[key] = true
-		if group[0].ID == "troll" || len(group) > 2 {
+		if group[0].ID == "troll" || len(group) > 3 {
 			t.Fatalf("a lone level-5 hero met %s", key)
 		}
 	}
-	for _, want := range []string{"2×wolf", "1×bugbear"} {
+	for _, want := range []string{"2×wolf", "3×wolf", "1×bugbear"} {
 		if !seen[want] {
 			t.Errorf("never built %s; built %v", want, seen)
 		}
@@ -117,10 +117,13 @@ func TestBuildFallsBackToTheBiggestFightThatFits(t *testing.T) {
 }
 
 func TestCRCapFollowsTheBudget(t *testing.T) {
-	for lvl, want := range map[int]float64{1: 0.125, 2: 0.25, 3: 0.5} {
+	for lvl, want := range map[int]float64{1: 0.125, 2: 0.25} {
 		if got := encounter.CRCap(lvl); math.Abs(got-want) > 1e-9 {
 			t.Errorf("CRCap(%d) = %v, want %v", lvl, got, want)
 		}
+	}
+	if c := encounter.CRCap(3); c < 0.5 || c >= 1 {
+		t.Errorf("CRCap(3) = %v, want a CR ½ monster and not a CR 1", c)
 	}
 	if encounter.CRCap(0) < 0.125 {
 		t.Errorf("CR cap should never fall below ⅛, got %v", encounter.CRCap(0))

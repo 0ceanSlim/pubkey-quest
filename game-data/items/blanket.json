@@ -4,8 +4,9 @@
   "image": "/res/img/items/blanket.png",
   "name": "Blanket",
   "notes": [
-    "Lets you make camp in the wild: a thinner night than a bedroll, but better than bare ground.",
-    "In the Frozen Wastes it gives advantage on the hourly Constitution save against the cold."
+    "Bedding for the road: make camp with it in the wild after 9 PM. A thinner night than a bedroll (a full night takes off 6 fatigue), but far better than the bare ground.",
+    "In the Frozen Wastes it gives advantage on the hourly Constitution save against the cold.",
+    "It does for a party's camp too, at a blanket's comfort; a camp set in anyone's pack beds you all as well as a bedroll."
   ],
   "value": 50,
   "rarity": "common",

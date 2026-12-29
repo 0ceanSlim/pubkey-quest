@@ -10,5 +10,5 @@
   "weight": 0.1,
   "image": "/res/img/items/scroll-of-cure-wounds.png",
   "tags": ["consumable", "spell-scroll"],
-  "notes": ["Usable in and out of combat (heals)", "Costs mana; consumed on use"]
+  "notes": ["Read it to cast Cure Wounds (heals), in or out of combat, even if you don't know the spell.", "It costs the spell's 2 mana but no components. The scroll is used up."]
 }

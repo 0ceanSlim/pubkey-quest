@@ -6,7 +6,8 @@
   "image": "/res/img/items/shovel.png",
   "name": "Shovel",
   "notes": [
-    "Needed to dig at digging spots."
+    "Digs where the ground calls for one, like the loose soil in the Flooded Mine's old workings.",
+    "You don't need one to dig for worms."
   ],
   "value": 200,
   "rarity": "common",

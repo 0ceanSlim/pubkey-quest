@@ -17,7 +17,8 @@
   "set": "halfplate-set",
   "notes": [
     "Body armor: base AC 9 plus Dexterity bonus (max +2).",
-    "Wear with the Half Plate Greaves for AC 15 + Dex (max 2)."
+    "Wear with the Half Plate Greaves for AC 15 + Dex (max 2).",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat."
   ],
   "image": "/res/img/items/halfplate-cuirass.png"
 }

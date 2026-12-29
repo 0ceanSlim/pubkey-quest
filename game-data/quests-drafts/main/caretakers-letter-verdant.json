@@ -111,7 +111,7 @@
         },
         "supplies": {
           "label": "Where can I buy supplies for the road?",
-          "text": "\"Thalindra Greenleaf keeps Greenleaf Provisions, in the Artisan Quarter to the west. Buy something for the road. The forest is generous, but not to the unprepared.\"",
+          "text": "\"Thalindra Greenleaf keeps Greenleaf Provisions, in the Artisan Quarter to the west. Buy something for the road, and a bedroll if you carry none: roots make a poor bed. The forest is generous, but not to the unprepared.\"",
           "requirements": [
             {
               "type": "quest_stage",

@@ -111,7 +111,7 @@
         },
         "supplies": {
           "label": "Where can I buy supplies for the road?",
-          "text": "\"Pip Haversham's shop is just across the square. Haversham's General Store. Buy something for the road, dear. You never know when you'll want a candle.\"",
+          "text": "\"Pip Haversham's shop is just across the square. Haversham's General Store. Buy something for the road, dear, and a bedroll if you haven't one. You won't get a wink on the bare ground. You never know when you'll want a candle.\"",
           "requirements": [
             {
               "type": "quest_stage",

@@ -62,8 +62,23 @@ func qualityOf(c *types.GemsConfig, g Gem) types.GemQuality {
 
 // Name is a gem's or piece's display name: "Rough Ruby (small)", "Fine Ruby
 // (small)", "Ruby Ring (small, fine)". A standard pearl is just "Pearl
-// (small)": "Cut" means nothing on a pearl.
+// (small)": "Cut" means nothing on a pearl. A stone whose working has a name of
+// its own (gems.json → enchanting: "Verdant Heart", the huge emerald) carries it
+// once it's cut and in its plain ring or necklace: "Verdant Heart: Fine Emerald
+// (huge)". A rough stone doesn't show it yet, and an enchanted piece is
+// "Enchanted " + its plain piece's name.
 func Name(c *types.GemsConfig, g Gem) string {
+	base := baseName(c, g)
+	if g.Cut() {
+		if e, ok := Enchant(c, g.Type, g.Size); ok && e.Name != "" {
+			return e.Name + ": " + base
+		}
+	}
+	return base
+}
+
+// baseName is Name without a named stone's name.
+func baseName(c *types.GemsConfig, g Gem) string {
 	t := c.Types[g.Type].Name
 	size := strings.ToLower(sizeOf(c, g).Name)
 	switch {
@@ -185,13 +200,8 @@ func enchantedItem(c *types.GemsConfig, plain Gem) map[string]any {
 	g.Enchanted = true
 	item := pieceItem(c, plain)
 	value := Value(c, g)
-	e, _ := Enchant(c, g.Type, g.Size)
-	name := "Enchanted " + Name(c, plain)
-	if e.Name != "" {
-		name = fmt.Sprintf("%s: %s", e.Name, Name(c, plain))
-	}
 	item["id"] = g.ID()
-	item["name"] = name
+	item["name"] = "Enchanted " + Name(c, plain)
 	item["description"] = strings.TrimSuffix(item["description"].(string), ".") + ", and enchanted: the stone holds a working."
 	item["value"] = value
 	item["rarity"] = Rarity(value)

@@ -34,6 +34,12 @@ async function loadPreview() {
             preview = result.data;
             previewAt = liveMinutes();
             document.getElementById('wait-camp-btn')?.classList.toggle('hidden', !preview.can_camp);
+            const ground = document.getElementById('wait-ground-btn');
+            if (ground) {
+                ground.classList.toggle('hidden', !preview.can_sleep_ground);
+                const hours = Math.round((preview.ground_sleep_minutes || 0) / 60);
+                ground.textContent = `🪨 SLEEP ON THE GROUND (${hours > 0 ? `~${hours}h` : 'a while'})`;
+            }
             renderEffects();
         }
     } catch (error) {
@@ -107,7 +113,7 @@ function renderEffects() {
         lines.push('<div class="text-red-400">⚔️ Out here, something may find you.</div>');
     }
     if (preview.camp_needs_bedding) {
-        lines.push('<div class="text-indigo-300">🏕️ Carry a bedroll or a blanket to make camp till dawn.</div>');
+        lines.push('<div class="text-indigo-300">🏕️ Carry a bedroll or a blanket to make camp till dawn. On the bare ground you wake every few hours, barely rested.</div>');
     }
     box.innerHTML = lines.join('');
 }
@@ -145,6 +151,7 @@ export function openWaitModal() {
     // Update display with initial values
     preview = null;
     document.getElementById('wait-camp-btn')?.classList.add('hidden');
+    document.getElementById('wait-ground-btn')?.classList.add('hidden');
     const box = document.getElementById('wait-effects');
     if (box) delete box.dataset.key;
     updateWaitDisplay(15);
@@ -328,6 +335,36 @@ export async function confirmSleep() {
     }
 }
 
+/**
+ * Sleep on the bare ground: out in the wild at bedtime with no bedding. The
+ * server sleeps you a few hours (to 6 AM at the latest), gives back a little
+ * fatigue, and wakes you; open the window again to lie back down. A road fight
+ * can wake you sooner.
+ */
+export async function confirmGroundSleep() {
+    if (sending) return;
+    sending = true;
+    try {
+        const result = await gameAPI.sendAction('sleep_ground', {});
+        if (result.delta) {
+            deltaApplier.applyDelta(result.delta);
+        }
+        if (result.data && result.data.time_of_day !== undefined) {
+            smoothClock.syncFromBackend(result.data.time_of_day, result.data.current_day || 1, true);
+        }
+        showMessage(result.message || 'You sleep a few hours on the ground.', result.success ? 'warning' : 'error');
+        if (result.success) {
+            closeWaitModal();
+            await refreshGameState(true);
+        }
+    } catch (error) {
+        logger.debug('Ground sleep not available:', error);
+        showMessage(error?.message || "You can't sleep here right now.", 'error');
+    } finally {
+        sending = false;
+    }
+}
+
 // Export functions to window for onclick handlers
 if (typeof window !== 'undefined') {
     window.openWaitModal = openWaitModal;
@@ -335,4 +372,5 @@ if (typeof window !== 'undefined') {
     window.updateWaitDisplay = updateWaitDisplay;
     window.confirmWait = confirmWait;
     window.confirmSleep = confirmSleep;
+    window.confirmGroundSleep = confirmGroundSleep;
 }

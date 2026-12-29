@@ -13,7 +13,7 @@
   ],
   "notes": [
     "Spell component: used up when you cast a spell that needs it.",
-    "No spell needs it yet.",
+    "Needed by: Barkskin.",
     "Free while a Wooden Staff is equipped."
   ],
   "image": "/res/img/items/bark-shavings.png"

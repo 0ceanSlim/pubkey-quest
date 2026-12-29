@@ -111,7 +111,7 @@
         },
         "supplies": {
           "label": "Where can I buy supplies for the road?",
-          "text": "\"Brogni Ironhand's place, Ironhand's Supplies, down the Valley Approach to the south. Buy something for the road. Mountains don't care how brave you are.\"",
+          "text": "\"Brogni Ironhand's place, Ironhand's Supplies, down the Valley Approach to the south. Buy something for the road, and a bedroll if you've none. A night on bare rock gives you nothing back. Mountains don't care how brave you are.\"",
           "requirements": [
             {
               "type": "quest_stage",

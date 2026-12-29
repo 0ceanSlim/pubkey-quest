@@ -17,7 +17,8 @@
   "set": "plate-set",
   "notes": [
     "Body armor: AC 11; your Dexterity doesn't add.",
-    "Wear with the Plate Greaves for AC 18."
+    "Wear with the Plate Greaves for AC 18.",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat."
   ],
   "image": "/res/img/items/plate-cuirass.png"
 }

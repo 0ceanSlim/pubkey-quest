@@ -186,7 +186,7 @@ const (
 	comfortInn     = 1.0  // a real bed at an inn (breakfast is in the fee)
 	comfortBedroll = 0.75 // camping with a bedroll
 	comfortBlanket = 0.6  // a blanket on the ground: thin, but better than nothing
-	comfortRough   = 0.5  // no gear — a rough night on hard ground
+	// No bedding at all is no night's sleep: comfortGround, a few hours at a time.
 )
 
 // HasBedding reports whether the player carries something to camp with: a
@@ -199,7 +199,8 @@ func HasBedding(state *types.SaveFile) bool {
 
 // HandleWildernessSleepAction lets a player bed down for the night out in a travel
 // environment (not a town). A bedroll makes for a decent camp, a blanket a
-// thinner one; without either it's a rough sleep that recovers less fatigue. No breakfast out here, so hunger isn't
+// thinner one; without either there's no night's sleep (sleep on the ground
+// instead: ground_sleep.go). No breakfast out here, so hunger isn't
 // restored — you wake a little hungrier. Same night-time gate as an inn.
 // partyFire: someone in the party has a fire going (survival: the Wastes' cold).
 func HandleWildernessSleepAction(state *types.SaveFile, partyFire bool, session SleepSessionProvider, npcIdsFunc func(location, district, building, room string, day, timeOfDay int) []string) (*types.GameActionResponse, error) {
@@ -213,12 +214,16 @@ func HandleWildernessSleepAction(state *types.SaveFile, partyFire bool, session 
 		return &types.GameActionResponse{Success: false, Message: "It's not time to sleep yet — make camp after 9 PM.", Color: "yellow"}, nil
 	}
 
-	comfort := comfortRough
+	// A night's sleep out here takes bedding; without it you can only sleep on
+	// the ground a few hours at a time (ground_sleep.go).
+	var comfort float64
 	switch {
-	case gameutil.PlayerHasItem(state, "bedroll"):
-		comfort = comfortBedroll
+	case gameutil.PlayerHasItem(state, "bedroll"), gameutil.PlayerHasItem(state, "camp-set"):
+		comfort = comfortBedroll // a camp set beds one as it beds a party
 	case gameutil.PlayerHasItem(state, "blanket"):
 		comfort = comfortBlanket
+	default:
+		return &types.GameActionResponse{Success: false, Message: "You've nothing to sleep on: carry a bedroll or a blanket to make camp. You can sleep on the ground a few hours at a time.", Color: "yellow"}, nil
 	}
 	state.TravelStopped = true // you make camp: nobody walks in their sleep
 	return applySleep(state, comfort, false, partyFire, session, npcIdsFunc)

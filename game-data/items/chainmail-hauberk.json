@@ -16,7 +16,8 @@
   "set": "chainmail-set",
   "notes": [
     "Body armor: AC 10; your Dexterity doesn't add.",
-    "Wear with the Chain Mail Chausses for AC 16."
+    "Wear with the Chain Mail Chausses for AC 16.",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat."
   ],
   "image": "/res/img/items/chainmail-hauberk.png"
 }

@@ -12,7 +12,7 @@
   ],
   "notes": [
     "Spell component: used up when you cast a spell that needs it.",
-    "Needed by: Ensnaring Strike."
+    "Needed by: Ensnaring Strike, Hold Person, Web."
   ],
   "image": "/res/img/items/spider-silk.png"
 }

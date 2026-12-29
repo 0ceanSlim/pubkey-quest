@@ -12,8 +12,8 @@
   ],
   "notes": [
     "Spell component: used up when you cast a spell that needs it.",
-    "No spell needs it yet.",
-    "Free while a Orb is equipped."
+    "Needed by: Haste.",
+    "Free while an Orb is equipped."
   ],
   "image": "/res/img/items/ether-essence.png"
 }

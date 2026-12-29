@@ -12,7 +12,7 @@
   ],
   "notes": [
     "Spell component: used up when you cast a spell that needs it.",
-    "No spell needs it yet."
+    "Needed by: Acid Arrow."
   ],
   "image": "/res/img/items/mushroom-spores.png"
 }

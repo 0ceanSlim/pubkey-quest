@@ -145,7 +145,10 @@ func WaitPreviewHandler(w http.ResponseWriter, r *http.Request) {
 			// Bedtime in the wild with nothing to camp on: the window says what
 			// would make camp, rather than just not offering it.
 			"camp_needs_bedding": bedtimeOut && !canCamp,
-			"steps":              steps,
+			// ...and it offers a few hours on the bare ground instead.
+			"can_sleep_ground":     bedtimeOut && !canCamp && npc.CanSleepOnGround(&now),
+			"ground_sleep_minutes": npc.GroundSleepFor(now.TimeOfDay),
+			"steps":                steps,
 		},
 	})
 }

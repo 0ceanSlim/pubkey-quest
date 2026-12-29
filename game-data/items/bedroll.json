@@ -4,7 +4,9 @@
   "image": "/res/img/items/bedroll.png",
   "name": "Bedroll",
   "notes": [
-    "Lets you sleep in the wild."
+    "Carry one on the road. Out in the wild after 9 PM, make camp from the Wait window and sleep till 6 AM: a full night takes off 8 fatigue.",
+    "Without bedding you can only lie on the bare ground: you wake after about 3 hours, cold and stiff, having got back next to nothing.",
+    "In a party, each of you needs a bedroll or a blanket, unless one of you carries a camp set."
   ],
   "value": 100,
   "rarity": "common",

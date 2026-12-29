@@ -16,7 +16,8 @@
   "set": "splint-set",
   "notes": [
     "Body armor: AC 10; your Dexterity doesn't add.",
-    "Wear with the Splint Greaves for AC 17."
+    "Wear with the Splint Greaves for AC 17.",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat."
   ],
   "image": "/res/img/items/splint-cuirass.png"
 }

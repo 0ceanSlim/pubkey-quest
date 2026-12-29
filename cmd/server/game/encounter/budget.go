@@ -14,12 +14,13 @@ import "math/rand"
 
 // budgetXP is the XP a road fight is built to for one character, by level
 // (index 0 = level 1; past the end the last entry holds). The simulation set
-// it so a lone hero (starting gear, weapon attacks) comes through about 85% of
-// road fights at every level, the worst road about 75%; a party of three
-// built the same way comes through more than 90% of the time.
+// it (2026-12-29) for a lone hero with the gear, potions and spells of their
+// level (tests/combat/hero_sim_test.go), who comes through 92–99% of fair
+// fights, 78–95% of tough ones and, past the first levels, about half the
+// deadly ones. Someone still in starting gear has it a good deal harder.
 var budgetXP = []float64{
-	37.5, 75, 150, 210, // 1–4: CR ⅛, ¼, ½ alone, then two or three weak ones
-	315, 370, 420, 475, 525, 580, 630, 685, 735, 790, 840, 910, 980, 1050, 1120, 1190,
+	37.5, 75, 188, 263, // 1–4: CR ⅛, ¼, ½ alone, then two or three weak ones
+	394, 463, 525, 594, 788, 1015, 1260, 1370, 1470, 1580, 1680, 1820, 1960, 2100, 2240, 2380,
 }
 
 // Budget is the XP a road fight is built to for one character of this level.
@@ -124,6 +125,9 @@ func BuildRoad(candidates []Candidate, levels []int, rng *rand.Rand, recent []st
 		roll -= b.Weight
 	}
 	budget := PartyBudget(levels)
+	if g, ok := roadCompany(candidates, budget, len(levels), band, rng, recent); ok {
+		return g, band.Name, true // a leader and its followers (companies.go)
+	}
 	if g, ok := BuildBand(candidates, budget, len(levels), band.Lo, band.Hi, false, rng, recent...); ok {
 		return g, band.Name, true
 	}

@@ -16,7 +16,8 @@
   "set": "ringmail-set",
   "notes": [
     "Body armor: AC 8; your Dexterity doesn't add.",
-    "Wear with the Ring Mail Chausses for AC 14."
+    "Wear with the Ring Mail Chausses for AC 14.",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat."
   ],
   "image": "/res/img/items/ringmail-hauberk.png"
 }

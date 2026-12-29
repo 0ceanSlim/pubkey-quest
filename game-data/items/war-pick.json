@@ -6,7 +6,7 @@
   "id": "war-pick",
   "image": "/res/img/items/war-pick.png",
   "name": "War pick",
-  "notes": [],
+  "notes": ["A weapon, not a mining tool: it can't work a rock face."],
   "value": 500,
   "rarity": "common",
   "stack": 1,

@@ -160,7 +160,12 @@ func GameActionHandler(w http.ResponseWriter, r *http.Request) {
 
 	// A leader's move carries the party; everyone's presence follows.
 	if isLeader && response.Success {
-		if request.Action.Type != "sleep" {
+		switch request.Action.Type {
+		case "sleep":
+		case "sleep_ground":
+			// The party lies down beside the leader, as long as they slept.
+			sleepKind = "ground"
+		default:
 			sleepKind = ""
 		}
 		queuePartyMoves(session, before, request.Action.Type, sleepKind, leaderNews(session, discoveredBefore, response))
@@ -364,8 +369,14 @@ func runGameAction(session *GameSession, action GameAction) (*GameActionResponse
 	// A wait out on the road rolls its fight first, so the wait stops when
 	// something finds you (roadwait.go).
 	var wait *roadWait
-	if action.Type == "wait" {
+	switch action.Type {
+	case "wait":
 		wait = planRoadWait(session, action.Params)
+	case "sleep_ground":
+		if action.Params == nil {
+			action.Params = map[string]any{}
+		}
+		wait = planGroundSleep(session, action.Params) // a road wait asleep (ground_sleep.go)
 	}
 
 	response, err := processActionSwitch(session, state, action)
@@ -415,7 +426,11 @@ func runGameAction(session *GameSession, action GameAction) (*GameActionResponse
 					case wait.fight:
 						// Rolled before the wait; it came when the wait stopped.
 						if rollTravelEncounter(session, state, minutesElapsed, true, response) && wait.interrupted() {
-							response.Message += "\n\n⚔️ Something finds you before the wait is up."
+							if action.Type == "sleep_ground" {
+								response.Message += "\n\n⚔️ Something wakes you."
+							} else {
+								response.Message += "\n\n⚔️ Something finds you before the wait is up."
+							}
 						}
 					}
 					maybeFireEncounter(session, "travel", []string{state.Location}, minutesElapsed, response)
@@ -978,6 +993,8 @@ func processActionSwitch(session *GameSession, state *SaveFile, action GameActio
 		return handleOpenVaultAction(state, action.Params)
 	case "sleep":
 		return handleSleepAction(session, action.Params)
+	case "sleep_ground":
+		return handleGroundSleep(session, action.Params)
 	case "keep_room":
 		return handleKeepRoom(state)
 	case "wait":

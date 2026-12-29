@@ -16,6 +16,7 @@ import (
 	"pubkey-quest/cmd/server/presence"
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/social"
+	"pubkey-quest/types"
 )
 
 // ─── Parties (docs/draft/social-plan.md §9) ──────────────────────────────────
@@ -403,7 +404,7 @@ func SocialSayHandler(w http.ResponseWriter, r *http.Request) {
 var followerBlockedActions = map[string]bool{
 	"move": true, "enter_building": true, "exit_building": true, "move_to_room": true,
 	"start_travel": true, "stop_travel": true, "resume_travel": true, "turn_back": true,
-	"wait": true, "sleep": true, "rest": true, "advance_time": true, "play_show": true,
+	"wait": true, "sleep": true, "sleep_ground": true, "rest": true, "advance_time": true, "play_show": true,
 	// The clock is the leader's, and picking a lock spends time.
 	"set_clock": true, "reset_idle_timer": true,
 	"lock_begin": true, "lock_act": true, "pick_lock": true,
@@ -484,6 +485,10 @@ func queuePartyMoves(leader *session.GameSession, before partyPlace, actionType,
 		sync.Sleep, sync.Fire = sleepKind, partyFire(leader)
 		sync.CurrentDay, sync.TimeOfDay = before.Abs/1440, before.Abs%1440
 		sync.Note = "😴 The party beds down for the night."
+		if sleepKind == "ground" {
+			sync.SleepMinutes = leader.SaveData.CurrentDay*1440 + leader.SaveData.TimeOfDay - before.Abs
+			sync.Note = "😴 The party lies down on the bare ground."
+		}
 	}
 	for _, m := range p.Members[1:] {
 		if fs, err := session.GetSessionManager().GetSession(m.Npub, m.SaveID); err == nil {
@@ -507,12 +512,23 @@ func partyBedCheck(leader *session.GameSession) (string, error) {
 			members = append(members, s)
 		}
 	}
-	building := leader.SaveData.Building
+	saves := make([]*types.SaveFile, len(members))
+	for i, s := range members {
+		saves[i] = &s.SaveData
+	}
+	return partyBedKind(leader.SaveData.Building, saves)
+}
+
+// partyBedKind is partyBedCheck's decision, from the party's saves (the
+// leader's first): a room each at the inn they're in; anyone's camp set beds
+// everyone; otherwise each sleeps on their own bedroll or blanket (at its
+// comfort), and anyone with neither keeps the party from bedding down.
+func partyBedKind(building string, members []*types.SaveFile) (string, error) {
 	if building != "" {
 		var missing []string
 		for _, s := range members[1:] {
-			if !gameutil.HasActiveRental(&s.SaveData, building) {
-				missing = append(missing, s.SaveData.D)
+			if !gameutil.HasActiveRental(s, building) {
+				missing = append(missing, s.D)
 			}
 		}
 		if len(missing) > 0 {
@@ -521,18 +537,18 @@ func partyBedCheck(leader *session.GameSession) (string, error) {
 		return "inn", nil
 	}
 	for _, s := range members {
-		if gameutil.PlayerHasItem(&s.SaveData, "camp-set") {
+		if gameutil.PlayerHasItem(s, "camp-set") {
 			return "camp", nil
 		}
 	}
 	var missing []string
 	for _, s := range members {
-		if !gameutil.PlayerHasItem(&s.SaveData, "bedroll") {
-			missing = append(missing, s.SaveData.D)
+		if !gameutil.PlayerHasItem(s, "bedroll") && !gameutil.PlayerHasItem(s, "blanket") {
+			missing = append(missing, s.D)
 		}
 	}
 	if len(missing) > 0 {
-		return "", fmt.Errorf("Not everyone in your party has a bed — %s needs a bedroll, or someone needs a camp set.", strings.Join(missing, ", "))
+		return "", fmt.Errorf("Not everyone in your party has a bed — %s needs a bedroll or a blanket, or someone needs a camp set.", strings.Join(missing, ", "))
 	}
 	return "wild", nil
 }
@@ -611,6 +627,8 @@ func applyPartySync(sess *session.GameSession, p session.PartySync) {
 		npc.HandleSleepAction(s, sess, data.GetNPCIDsAtLocation)
 	case p.Sleep == "camp":
 		npc.HandleCampSleepAction(s, p.Fire, sess, data.GetNPCIDsAtLocation)
+	case p.Sleep == "ground":
+		npc.SleepOnGround(s, p.SleepMinutes, p.Fire, sess, data.GetNPCIDsAtLocation)
 	case p.Sleep != "":
 		npc.HandleWildernessSleepAction(s, p.Fire, sess, data.GetNPCIDsAtLocation)
 	case p.Rest:

@@ -645,7 +645,7 @@ func playerTurn(cs *types.CombatSession, save *types.SaveFile, w simWeapon, adv 
 // runFight plays one encounter to the end.
 func runFight(t *testing.T, b simBuild, level int, sc simScenario, opp simOpponent, adv []types.AdvancementEntry, rng *rand.Rand) fightResult {
 	database := db.GetDB()
-	save := newSimSave(rng, b, level, sc, opp, adv)
+	save := simSave(rng, b, level, sc, opp, adv)
 	spec := combat.EncounterSpec{MonsterIDs: opp.MonsterIDs, EnvironmentID: opp.Location, Arena: opp.Arena}
 	cs, err := combat.StartEncounter(database, save, "npub_balance_sim", spec, adv)
 	if err != nil { // runs on a worker goroutine: report, don't Fatal
@@ -681,7 +681,7 @@ play:
 					break play
 				}
 			}
-			r.tally(playerTurn(cs, save, w, adv))
+			r.tally(simTurn(cs, save, w, adv))
 		case "death_saves":
 			r.DroppedOnce = true
 			combat.ProcessDeathSave(cs, save) // death-save swings are left out of the hit rates

@@ -153,3 +153,26 @@ func TestEnchantAndSellNeverPays(t *testing.T) {
 		}
 	}
 }
+
+// A named stone shows its name once cut and in its plain piece; the rough
+// stone doesn't, and the enchanted piece is "Enchanted " + the plain name.
+func TestNamedStones(t *testing.T) {
+	c := testCfg(t)
+	want := map[string]string{
+		"gem-emerald-huge-uncut":           "Rough Emerald (huge)",
+		"gem-emerald-huge-fine":            "Verdant Heart: Fine Emerald (huge)",
+		"ring-emerald-huge-fine":           "Verdant Heart: Emerald Ring (huge, fine)",
+		"ring-emerald-huge-fine-enchanted": "Enchanted Verdant Heart: Emerald Ring (huge, fine)",
+		"gem-emerald-large-fine":           "Fine Emerald (large)",
+		"necklace-black-pearl-large-fine":  "Abyssal Pearl: Black Pearl Necklace (large, fine)",
+	}
+	got := map[string]string{}
+	for _, it := range Items(c) {
+		got[it["id"].(string)], _ = it["name"].(string)
+	}
+	for id, name := range want {
+		if got[id] != name {
+			t.Errorf("%s: %q, want %q", id, got[id], name)
+		}
+	}
+}

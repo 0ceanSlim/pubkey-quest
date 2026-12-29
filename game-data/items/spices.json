@@ -10,6 +10,6 @@
   "tags": [
     "trade-good"
   ],
-  "notes": [],
+  "notes": ["Trade good: merchants buy it. No other use in play yet."],
   "image": "/res/img/items/spices.png"
 }

@@ -6,7 +6,8 @@
   "image": "/res/img/items/chain-shirt.png",
   "name": "Chain Shirt",
   "notes": [
-    "Body armor: base AC 13 plus Dexterity bonus (max +2)."
+    "Body armor: base AC 13 plus Dexterity bonus (max +2).",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat."
   ],
   "value": 5000,
   "rarity": "common",

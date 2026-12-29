@@ -2,6 +2,22 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-29-mixed-companies",
+      "when": "December 29, 2026",
+      "icon": "🏕️",
+      "size": "major",
+      "title": "Mixed companies, and sleeping rough",
+      "summary": "Road fights can now be mixed companies: a goblin boss with his worgs, an ogre with goblin hangers-on, a wight with its zombies, a green hag with her blights, and more. They are harder too: from level 3 fights are built for a well-equipped hero, and much more so from level 11, so carry good gear and potions, and run on your first turn if a deadly one is too much. Sleeping in the wild takes bedding now. Without a bedroll or a blanket you can only sleep on the ground from the Wait window: about 3 hours, then you wake cold and stiff with very little rest, and the cold, the heat and whatever hunts at night still find you. A camp set now makes camp for a lone traveller too, and in a party a blanket counts as bedding. Item notes say more about what things are for: bedding explains camping, spell components list every spell that uses them, scrolls say what they cost to cast, and heavier armor warns about the desert heat. The great named gems, like Verdant Heart and Emberheart, show their names once cut and when set in a ring or necklace.",
+      "highlights": [
+        "Leaders with followers on the road",
+        "Harder road fights from level 3, most of all from 11",
+        "No bedding, no full night's sleep in the wild",
+        "Camp sets work alone; blankets work in a party",
+        "Clearer item notes",
+        "Named gems show their names"
+      ]
+    },
+    {
       "id": "2026-12-29-bug-reports-4",
       "when": "December 29, 2026",
       "icon": "🛠️",

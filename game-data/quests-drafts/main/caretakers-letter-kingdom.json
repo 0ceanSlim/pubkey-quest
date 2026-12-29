@@ -111,7 +111,7 @@
         },
         "supplies": {
           "label": "Where can I buy supplies for the road?",
-          "text": "\"The Grand Market, right here in the Kingdom Center. Aldric Goodsworth will sell you anything, and tell you about it whether you ask or not. Rations, a torch, a waterskin: buy something for the road. The roads out of the capital are longer than they look.\"",
+          "text": "\"The Grand Market, right here in the Kingdom Center. Aldric Goodsworth will sell you anything, and tell you about it whether you ask or not. Rations, a torch, a waterskin, and a bedroll if your pack hasn't one: nobody rests on the bare ground. Buy something for the road. The roads out of the capital are longer than they look.\"",
           "requirements": [
             {
               "type": "quest_stage",
