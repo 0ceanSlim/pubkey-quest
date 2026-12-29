@@ -215,11 +215,17 @@ func BuildBand(candidates []Candidate, budget float64, partySize int, lo, hi flo
 	return out, true
 }
 
+// RoadChance is the chance a road fight comes over this many minutes, scaled
+// by rate (more at night), capped like a tick.
+func RoadChance(minutes int, rate float64) float64 {
+	return min(TickChance(minutes)*rate, maxTickChance)
+}
+
 // RollGroup decides whether a road fight comes this tick (the tick's chance
 // scaled by rate, more at night) and, if so, builds it for the party with a
 // difficulty roll (BuildRoad).
 func RollGroup(candidates []Candidate, levels []int, minutesElapsed int, rate float64, rng *rand.Rand, recent ...string) ([]Candidate, bool) {
-	if rng.Float64() >= min(TickChance(minutesElapsed)*rate, maxTickChance) {
+	if rng.Float64() >= RoadChance(minutesElapsed, rate) {
 		return nil, false
 	}
 	g, _, ok := BuildRoad(candidates, levels, rng, recent)

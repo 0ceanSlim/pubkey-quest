@@ -29,7 +29,7 @@ import * as inventoryInteractions from '../systems/inventoryInteractions.js';
 import { initSlotInteractions } from '../systems/slotInteractions.js';
 import { openContainer, closeContainer } from '../systems/containers.js';
 import { initTimeClock, cleanupTimeClock } from '../systems/timeClock.js';
-import { initMusicSystem } from '../systems/musicSystem.js';
+import { initMusicSystem, isPlaceMusicOn, isCombatMusicOn } from '../systems/musicSystem.js';
 import { initSfx, getSfxVolume, isSfxMuted, setSfxVolume, setSfxMuted } from '../systems/sfxSystem.js';
 import '../systems/shopSystem.js'; // Auto-initializes shop functions on window
 import '../systems/waitModal.js'; // Auto-initializes wait modal functions on window
@@ -150,7 +150,16 @@ function initTextSpeedSelect() {
     if (vol) vol.value = String(Math.round(getSfxVolume() * 100));
     const mute = document.getElementById('sfx-muted');
     if (mute) mute.checked = isSfxMuted();
+    const place = document.getElementById('music-place-on');
+    if (place) place.checked = isPlaceMusicOn();
+    const fightMusic = document.getElementById('music-combat-on');
+    if (fightMusic) fightMusic.checked = isCombatMusicOn();
 }
+// The player's play/pause is the same switch as Settings → Town and travel music.
+document.addEventListener('musicPlayPauseToggle', () => {
+    const place = document.getElementById('music-place-on');
+    if (place) place.checked = isPlaceMusicOn();
+});
 // Sound effects (Settings → Sound): wait for the first click to unlock audio.
 initSfx();
 window.setSfxVolume = setSfxVolume;

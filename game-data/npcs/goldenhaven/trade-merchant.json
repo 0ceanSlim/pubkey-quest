@@ -145,6 +145,13 @@
         "main_menu"
       ]
     },
+    "sell_items": {
+      "text": "Show me what you have. I pay fairly for quality, and not a single gold more for anything less.",
+      "action": "open_sell",
+      "options": [
+        "main_menu"
+      ]
+    },
     "ask_about_quality": {
       "text": "I deal only in quality merchandise. Every item I stock comes from trusted suppliers across the trading routes. Inferior goods tarnish one's reputation.",
       "options": [

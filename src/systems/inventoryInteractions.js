@@ -24,6 +24,7 @@ import { wikiEnabled, openWiki, WIKI_LABEL } from '../lib/wiki.js';
 import { readLetter } from '../ui/letterReader.js';
 import { conditionLines } from '../ui/conditionBar.js';
 import { itemField, toolLabel, carries, isLitInHand, isShutInHand, slotRef, useOn, openToolPicker, toggleShutter, simpleAction, carriesRawFood } from '../ui/toolUse.js';
+import { groupDigits } from '../lib/gold.js';
 
 // State for drag-and-drop
 let draggedItem = null;
@@ -859,7 +860,7 @@ function slotElement(slotType, slot, itemId) {
  * Show item details modal — a sectioned, rarity-aware panel sized to the scene.
  * Given the slot it was opened from, it also shows that item's condition.
  */
-export function showItemDetails(itemId, host = null, slotEl = null) {
+export function showItemDetails(itemId, host = null, slotEl = null, count = 0) {
     const itemData = getItemById(itemId);
     if (!itemData) {
         logger.warn(`Item ${itemId} not found`);
@@ -984,8 +985,11 @@ export function showItemDetails(itemId, host = null, slotEl = null) {
 
     // Details.
     const detailRows = [];
+    // How many are in this stack (the slot's badge may shorten a gold stack).
+    const held = count || Number(slotEl?.querySelector?.('[data-qty]')?.dataset.qty) || 0;
+    if (held > 1) detailRows.push(row('In this stack', groupDigits(held), '#eee'));
     const value = getProp('value') ?? getProp('price');
-    if (value && value > 0) detailRows.push(row('💰 Value', `${Number(value).toLocaleString()} gold`, '#fbbf24'));
+    if (value && value > 0) detailRows.push(row('💰 Value', `${groupDigits(value)} gold`, '#fbbf24'));
     if (getProp('weight') > 0) detailRows.push(row('⚖️ Weight', `${esc(getProp('weight'))} lb`, '#9ca3af'));
     if (getProp('stack') > 1) detailRows.push(row('Stack', `up to ${esc(getProp('stack'))}`, '#9ca3af'));
 

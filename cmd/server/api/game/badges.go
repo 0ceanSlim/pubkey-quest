@@ -6,10 +6,12 @@ import (
 	"strconv"
 	"strings"
 
+	serverdb "pubkey-quest/cmd/server/db"
 	"pubkey-quest/cmd/server/dm"
 	"pubkey-quest/cmd/server/game/badges"
 	"pubkey-quest/cmd/server/game/boards"
 	"pubkey-quest/cmd/server/game/character"
+	"pubkey-quest/cmd/server/game/requirement"
 	"pubkey-quest/cmd/server/stats"
 	"pubkey-quest/types"
 )
@@ -29,7 +31,8 @@ type BadgeView struct {
 }
 
 // BadgesHandler lists every badge, which the player has earned, and how far
-// they are toward the rest.
+// they are toward the rest. A quest badge this character can never earn (see
+// closedToCharacter) is left out until it's earned.
 //
 // @Router /api/badges [get]
 func BadgesHandler(w http.ResponseWriter, r *http.Request) {
@@ -53,8 +56,12 @@ func BadgesHandler(w http.ResponseWriter, r *http.Request) {
 		level = character.GetLevelFromXP(save.Experience, adv)
 	}
 	catalog := badges.Catalog()
+	ctx := buildQuestContext(save)
 	var views []BadgeView
 	for _, b := range badges.Config().Badges {
+		if rec.Badges[b.ID] == 0 && closedToCharacter(b.Rule, ctx) {
+			continue
+		}
 		v := BadgeView{ID: b.ID, Name: b.Name, Description: b.Description, Rim: b.Rim, Rank: b.Rank,
 			Image: "/res/img/badges/" + b.ID + "-256.png", EarnedAt: rec.Badges[b.ID], Awarded: rec.Awarded[b.ID] != ""}
 		v.Have, v.Of = progress(b.Rule, catalog, &rec, save, level)
@@ -65,6 +72,28 @@ func BadgesHandler(w http.ResponseWriter, r *http.Request) {
 		"signed":  dm.Signs(), // official: earned badges become the DM's Nostr awards
 		"badges":  views,
 	})
+}
+
+// closedToCharacter reports whether a quest badge can never be earned by this
+// character: every quest it names fails a race, class or alignment gate
+// (barredForLife), like a city's stone quest for that city's own people.
+// Badges belong to the player, so another of their characters may still earn
+// it; the journal leaves such quests out the same way.
+func closedToCharacter(rule types.BadgeRule, ctx requirement.Context) bool {
+	ids := rule.AnyQuest
+	if rule.Quest != "" {
+		ids = []string{rule.Quest}
+	}
+	if len(ids) == 0 {
+		return false
+	}
+	for _, id := range ids {
+		qd, err := serverdb.GetQuestByID(id)
+		if err != nil || qd == nil || !barredForLife(qd, ctx) {
+			return false
+		}
+	}
+	return true
 }
 
 // progress is how far a player is toward a badge: have of what it takes

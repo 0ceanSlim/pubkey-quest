@@ -12,6 +12,7 @@ import (
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/cmd/server/game/status"
 	"pubkey-quest/types"
 )
@@ -90,11 +91,11 @@ func injectInnOptions(resp *types.GameActionResponse, npcID string, state *types
 	for _, m := range cfg.Inn.Meals {
 		k := mealChoicePrefix + m.ID
 		keys = append(keys, k)
-		labels[k] = fmt.Sprintf("🍲 Order a hot meal: %s (%d gold)", m.Name, m.Cost)
+		labels[k] = fmt.Sprintf("🍲 Order a hot meal: %s (%s gold)", m.Name, numfmt.Commas(m.Cost))
 	}
 	if n := inventory.CountRawFood(state); n > 0 {
 		keys = append(keys, cookChoice)
-		labels[cookChoice] = fmt.Sprintf("🔥 Cook my food (%d gold)", n*cfg.Inn.CookCost)
+		labels[cookChoice] = fmt.Sprintf("🔥 Cook my food (%s gold)", numfmt.Commas(n*cfg.Inn.CookCost))
 	}
 	if len(keys) == 0 {
 		return
@@ -126,12 +127,12 @@ func handleInnChoice(session *GameSession, npcID, choice string) *GameActionResp
 		}
 		cost := n * cfg.Inn.CookCost
 		if gameutil.GetGoldQuantity(state) < cost {
-			return &GameActionResponse{Success: false, Message: fmt.Sprintf("That's %d gold. You don't have enough.", cost), Color: "yellow"}
+			return &GameActionResponse{Success: false, Message: fmt.Sprintf("That's %s gold. You don't have enough.", numfmt.Commas(cost)), Color: "yellow"}
 		}
 		gameutil.DeductGold(state, cost)
 		made := inventory.CookAllAtInn(state)
 		return &GameActionResponse{Success: true, Color: "green",
-			Message: fmt.Sprintf("%s takes your food back to the kitchen and returns it hot: %s. (%d gold)", npcData.Name, inventory.MadeList(made), cost),
+			Message: fmt.Sprintf("%s takes your food back to the kitchen and returns it hot: %s. (%s gold)", npcData.Name, inventory.MadeList(made), numfmt.Commas(cost)),
 			Delta:   map[string]interface{}{"npc_dialogue": map[string]interface{}{"action": "close"}}}
 	}
 
@@ -152,7 +153,7 @@ func handleInnChoice(session *GameSession, npcID, choice string) *GameActionResp
 		return &GameActionResponse{Success: false, Message: "You couldn't manage another bite.", Color: "yellow"}
 	}
 	if gameutil.GetGoldQuantity(state) < meal.Cost {
-		return &GameActionResponse{Success: false, Message: fmt.Sprintf("The %s is %d gold. You don't have enough.", meal.Name, meal.Cost), Color: "yellow"}
+		return &GameActionResponse{Success: false, Message: fmt.Sprintf("The %s is %s gold. You don't have enough.", meal.Name, numfmt.Commas(meal.Cost)), Color: "yellow"}
 	}
 	gameutil.DeductGold(state, meal.Cost)
 	gained, _ := status.Feed(state, int(meal.Hours*60))

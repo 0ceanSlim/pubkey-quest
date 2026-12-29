@@ -58,6 +58,15 @@
                 Mute sound effects
             </label>
             <p class="mt-0.5 text-gray-500" style="font-size: 7px; line-height: 1.5;">Hits, spells, cries and jingles. Music has its own volume in the music player.</p>
+            <label class="flex items-center gap-1 mt-1 text-gray-300" style="font-size: 7px;">
+                <input id="music-place-on" type="checkbox" checked onchange="window.musicSystem && window.musicSystem.setPlaceMusic(this.checked)">
+                Town and travel music
+            </label>
+            <label class="flex items-center gap-1 mt-0.5 text-gray-300" style="font-size: 7px;">
+                <input id="music-combat-on" type="checkbox" checked onchange="window.musicSystem && window.musicSystem.setCombatMusic(this.checked)">
+                Fight music
+            </label>
+            <p class="mt-0.5 text-gray-500" style="font-size: 7px; line-height: 1.5;">Each one on its own. With fight music off, the town and travel music plays on through a fight.</p>
         </div>
 
         <!-- About this game -->

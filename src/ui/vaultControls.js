@@ -130,9 +130,10 @@ export function createQuantityBar(onDepositAll) {
         const b = document.createElement('button');
         b.dataset.mode = mode;
         b.textContent = text;
-        b.title = mode === 'x' ? 'Click to set an amount' : `Left-click moves ${text === 'All' ? 'the whole stack' : text}`;
+        b.title = mode === 'x' ? 'Left-click moves your set amount (✎ changes it)' : `Left-click moves ${text === 'All' ? 'the whole stack' : text}`;
         b.addEventListener('click', async () => {
-            if (mode === 'x') {
+            // X reuses the last amount; it only asks the first time (✎ changes it).
+            if (mode === 'x' && !getXAmount()) {
                 const n = await askAmount('Amount for left-click:');
                 if (!n) return;
                 setXAmount(n);
@@ -142,6 +143,21 @@ export function createQuantityBar(onDepositAll) {
         });
         buttons.push(b);
         bar.appendChild(b);
+        if (mode === 'x') {
+            const edit = document.createElement('button');
+            edit.textContent = '✎';
+            edit.title = 'Change the X amount';
+            edit.setAttribute('aria-label', 'Change the X amount');
+            edit.style.cssText = BAR_BTN + BTN_UP + 'padding: 2px 3px; margin-left: -2px;';
+            edit.addEventListener('click', async () => {
+                const n = await askAmount('Amount for left-click:');
+                if (!n) return;
+                setXAmount(n);
+                setQuantityMode('x');
+                paint();
+            });
+            bar.appendChild(edit);
+        }
     }
     paint();
 
@@ -231,7 +247,7 @@ export function showVaultMenu(x, y, verb, itemId, available, move, extras = []) 
     }
     for (const extra of extras) add(extra.label, extra.onClick);
     add('Examine', async () => {
-        if (window.showItemDetails) window.showItemDetails(itemId);
+        if (window.showItemDetails) window.showItemDetails(itemId, null, null, available);
         else window.showMessage?.(`${name}: ${getItemById(itemId)?.description ?? 'Nothing special.'}`, 'info');
     });
     if (wikiEnabled()) add(WIKI_LABEL, () => openWiki('Items', itemId));

@@ -9,6 +9,7 @@ import (
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/types"
 )
 
@@ -166,13 +167,13 @@ func handleSmithRepair(session *GameSession, params map[string]any) (*GameAction
 	}
 	gold, discounted := smithPrice(state, q)
 	if gameutil.GetGoldQuantity(state) < gold {
-		return refuse(fmt.Sprintf("That's %d gold. You don't have enough.", gold))
+		return refuse(fmt.Sprintf("That's %s gold. You don't have enough.", numfmt.Commas(gold)))
 	}
 	if q.Material != "" && gameutil.CountItem(state, q.Material) < q.Count {
 		return refuse(fmt.Sprintf("You need %d %s for that.", q.Count, condition.ItemName(q.Material)))
 	}
 	gameutil.DeductGold(state, gold)
-	paid := []string{fmt.Sprintf("%d gold", gold)}
+	paid := []string{fmt.Sprintf("%s gold", numfmt.Commas(gold))}
 	if q.Material != "" {
 		gameutil.ConsumeItem(state, q.Material, q.Count)
 		paid = append(paid, fmt.Sprintf("%d %s", q.Count, condition.ItemName(q.Material)))

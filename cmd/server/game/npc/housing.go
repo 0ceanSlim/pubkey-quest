@@ -5,6 +5,7 @@ import (
 	"log"
 	"math"
 	"pubkey-quest/cmd/server/game/condition"
+	"pubkey-quest/cmd/server/game/numfmt"
 
 	"pubkey-quest/cmd/server/db"
 	"pubkey-quest/cmd/server/game/building"
@@ -44,7 +45,7 @@ func HandleRentRoomAction(state *types.SaveFile, _ SessionProvider, params map[s
 	if goldAmount < cost {
 		return &types.GameActionResponse{
 			Success: false,
-			Message: fmt.Sprintf("You need %d gold to rent a room. You have %d gold.", cost, goldAmount),
+			Message: fmt.Sprintf("You need %s gold to rent a room. You have %s gold.", numfmt.Commas(cost), numfmt.Commas(goldAmount)),
 			Color:   "red",
 		}, nil
 	}
@@ -57,9 +58,9 @@ func HandleRentRoomAction(state *types.SaveFile, _ SessionProvider, params map[s
 
 	log.Printf("🏠 Rented room at %s for %d gold (through day %d %02d:%02d, extended=%v)", buildingID, cost, endDay, endMin/60, endMin%60, extending)
 
-	msg := fmt.Sprintf("Rented a room for %d gold: one night, with breakfast. Head to your room — you can sleep there after 9 PM.", cost)
+	msg := fmt.Sprintf("Rented a room for %s gold: one night, with breakfast. Head to your room — you can sleep there after 9 PM.", numfmt.Commas(cost))
 	if extending {
-		msg = fmt.Sprintf("Paid %d gold: the room is yours another night, with breakfast. Check-out is 10 AM after.", cost)
+		msg = fmt.Sprintf("Paid %s gold: the room is yours another night, with breakfast. Check-out is 10 AM after.", numfmt.Commas(cost))
 	}
 	return &types.GameActionResponse{
 		Success: true,

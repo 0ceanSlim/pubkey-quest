@@ -88,7 +88,7 @@
           "next": "depths-break"
         },
         {
-          "label": "Work the face again.",
+          "label": "Work the face.",
           "next": "face"
         },
         {
@@ -184,7 +184,7 @@
       "text": "Beyond the face the pit ends in fused rock. There's nowhere further to go.",
       "choices": [
         {
-          "label": "Work the face again.",
+          "label": "Work the face.",
           "next": "depths-face"
         },
         {

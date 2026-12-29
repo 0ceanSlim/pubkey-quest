@@ -9,6 +9,7 @@ import (
 	"pubkey-quest/cmd/server/game/gems"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/types"
 )
 
@@ -169,7 +170,7 @@ func handleJeweller(session *GameSession, params map[string]any) (*GameActionRes
 		}
 		paid = gems.CutFee(c, g.Size)
 		if gameutil.GetGoldQuantity(state) < paid {
-			return refuse(fmt.Sprintf("Cutting it is %d gold. You don't have enough.", paid))
+			return refuse(fmt.Sprintf("Cutting it is %s gold. You don't have enough.", numfmt.Commas(paid)))
 		}
 		made = g
 		made.Quality = gems.RollQuality(c, gems.Global)
@@ -185,12 +186,12 @@ func handleJeweller(session *GameSession, params map[string]any) (*GameActionRes
 		gold, labour := gems.SetFee(c, g, piece)
 		paid = gold + labour
 		if gameutil.GetGoldQuantity(state) < paid {
-			return refuse(fmt.Sprintf("That's %d gold for the %s and %d for the work. You don't have enough.",
-				gold, c.Jeweller.Pieces[piece].Name, labour))
+			return refuse(fmt.Sprintf("That's %s gold for the %s and %s for the work. You don't have enough.",
+				numfmt.Commas(gold), c.Jeweller.Pieces[piece].Name, numfmt.Commas(labour)))
 		}
 		made = g
 		made.Piece = piece
-		msg = fmt.Sprintf("💎 She sets your %s in gold: %s, worth %d gold.", gems.Name(c, g), gems.Name(c, made), gems.Value(c, made))
+		msg = fmt.Sprintf("💎 She sets your %s in gold: %s, worth %s gold.", gems.Name(c, g), gems.Name(c, made), numfmt.Commas(gems.Value(c, made)))
 	default:
 		return refuse("She can cut a gem or set one.")
 	}
@@ -202,7 +203,7 @@ func handleJeweller(session *GameSession, params map[string]any) (*GameActionRes
 		session.Ground.Add(groundSpot(session), made.ID(), 1)
 		msg += " Your pack is full: it's on the ground."
 	}
-	return &GameActionResponse{Success: true, Color: "green", Message: fmt.Sprintf("%s (Paid %d gold.)", msg, paid),
+	return &GameActionResponse{Success: true, Color: "green", Message: fmt.Sprintf("%s (Paid %s gold.)", msg, numfmt.Commas(paid)),
 		Data: map[string]interface{}{"jeweller": jewellerWindow(state, npcID), "jeweller_made": made.ID()}}, nil
 }
 
@@ -211,11 +212,11 @@ func cutLine(c *types.GemsConfig, rough, cut gems.Gem) string {
 	value := gems.Value(c, cut)
 	switch cut.Quality {
 	case "flawed":
-		return fmt.Sprintf("💎 The wheel finds a flaw running through your %s. Flawed, worth %d gold.", gems.Name(c, rough), value)
+		return fmt.Sprintf("💎 The wheel finds a flaw running through your %s. Flawed, worth %s gold.", gems.Name(c, rough), numfmt.Commas(value))
 	case "fine":
-		return fmt.Sprintf("💎 Your %s comes off the wheel bright and clean: Fine, worth %d gold!", gems.Name(c, rough), value)
+		return fmt.Sprintf("💎 Your %s comes off the wheel bright and clean: Fine, worth %s gold!", gems.Name(c, rough), numfmt.Commas(value))
 	case "flawless":
-		return fmt.Sprintf("💎 She holds your cut %s up to the light, and goes very quiet. Flawless, worth %d gold!", gems.Name(c, rough), value)
+		return fmt.Sprintf("💎 She holds your cut %s up to the light, and goes very quiet. Flawless, worth %s gold!", gems.Name(c, rough), numfmt.Commas(value))
 	}
-	return fmt.Sprintf("💎 She cuts your %s: a good, standard stone, worth %d gold.", gems.Name(c, rough), value)
+	return fmt.Sprintf("💎 She cuts your %s: a good, standard stone, worth %s gold.", gems.Name(c, rough), numfmt.Commas(value))
 }

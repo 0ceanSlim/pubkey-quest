@@ -361,6 +361,13 @@ func runGameAction(session *GameSession, action GameAction) (*GameActionResponse
 	effectsBefore := activeEffectIDs(state)
 	gearBefore := gearSignature(state)
 
+	// A wait out on the road rolls its fight first, so the wait stops when
+	// something finds you (roadwait.go).
+	var wait *roadWait
+	if action.Type == "wait" {
+		wait = planRoadWait(session, action.Params)
+	}
+
 	response, err := processActionSwitch(session, state, action)
 
 	// Whatever took a piece off or put one on (a swap, a drag, a sale), its
@@ -379,7 +386,9 @@ func runGameAction(session *GameSession, action GameAction) (*GameActionResponse
 		}
 
 		// A follower's road progress is the leader's, copied in by party syncs.
-		if minutesElapsed > 0 && !social.IsFollower(session.Npub) {
+		// Time spent inside a place on the road (mining a seam, fishing a pool,
+		// a lock) isn't walking: you come out where you went in.
+		if minutesElapsed > 0 && !social.IsFollower(session.Npub) && session.ActivePOI == nil {
 			oldProgress := state.TravelProgress
 			travelUpdate := travel.MaybeAdvanceTravelProgress(state, minutesElapsed)
 			if travelUpdate != nil {
@@ -400,7 +409,15 @@ func runGameAction(session *GameSession, action GameAction) (*GameActionResponse
 					// we just travelled past.
 					// A quest's road fight comes first: it's what you're out here for.
 					maybeStartRoadQuestEncounter(session, minutesElapsed, response)
-					maybeRollTravelEncounter(session, state, minutesElapsed, response)
+					switch {
+					case wait == nil:
+						maybeRollTravelEncounter(session, state, minutesElapsed, response)
+					case wait.fight:
+						// Rolled before the wait; it came when the wait stopped.
+						if rollTravelEncounter(session, state, minutesElapsed, true, response) && wait.interrupted() {
+							response.Message += "\n\n⚔️ Something finds you before the wait is up."
+						}
+					}
 					maybeFireEncounter(session, "travel", []string{state.Location}, minutesElapsed, response)
 					maybeDiscoverPOIs(session, oldProgress, response)
 				}
@@ -941,6 +958,8 @@ func processActionSwitch(session *GameSession, state *SaveFile, action GameActio
 		return handleAddToContainerAction(state, action.Params)
 	case "remove_from_container":
 		return handleRemoveFromContainerAction(state, action.Params)
+	case "move_in_container":
+		return handleMoveInContainerAction(state, action.Params)
 	case "enter_building":
 		return handleEnterBuildingAction(state, action.Params)
 	case "exit_building":

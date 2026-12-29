@@ -28,7 +28,7 @@ import { conditionText } from '../ui/conditionBar.js';
 import { updateCharacterDisplay } from '../ui/characterDisplay.js';
 import { showMessage, showActionText } from '../ui/messaging.js';
 import { showVaultUI } from '../ui/locationDisplay.js';
-import { openContainer, getOpenContainer, addToOpenContainer, removeFromContainer, closeContainer } from './containers.js';
+import { openContainer, getOpenContainer, addToOpenContainer, removeFromContainer, moveInOpenContainer, closeContainer } from './containers.js';
 import { isShopOpen, getCurrentTab, addItemToSell } from './shopSystem.js';
 import { deltaApplier } from './deltaApplier.js';
 import { leftClickAmount, showVaultMenu } from '../ui/vaultControls.js';
@@ -43,6 +43,7 @@ import {
     inventoryDragState,
     vaultOpen,
 } from './inventoryInteractions.js';
+import { groupDigits } from '../lib/gold.js';
 
 const SLOT_SELECTOR = '[data-item-slot], [data-slot], [data-vault-entry], [data-container-slot]';
 const DRAG_THRESHOLD = 6;   // px of movement before a press becomes a drag
@@ -328,8 +329,10 @@ async function routeDrop(src, tgt) {
     if (tgt.surface === 'container') {
         if (src.surface === 'general' || src.surface === 'inventory') {
             await addToOpenContainer(src.itemId, src.index, src.surface, tgt.index);
+        } else if (src.surface === 'container') {
+            await moveInOpenContainer(src.index, tgt.index); // rearrange, as in the pack
         }
-        return; // container→container reorder isn't supported by the backend yet
+        return;
     }
     // Out of the open container modal: remove to inventory.
     if (src.surface === 'container') {
@@ -440,6 +443,12 @@ function vaultEntryQuantity(desc) {
     return parseInt(cell?.getAttribute('data-quantity'), 10) || 1;
 }
 
+/** The full stack count a slot shows: its label's data-qty, or a vault cell's. */
+function stackCountAt(desc) {
+    if (desc.surface === 'vault') return vaultEntryQuantity(desc);
+    return Number(desc.el?.querySelector?.('[data-qty]')?.dataset.qty) || 0;
+}
+
 /** Read the live stack quantity at a slot (for the Split action gate). */
 function readSlotQuantity(desc) {
     const s = getGameStateSync();
@@ -537,6 +546,10 @@ function onHoverMove(e) {
     verb.style.fontWeight = 'bold';
     tip.appendChild(verb);
     tip.appendChild(document.createTextNode(' ' + (itemData.name || desc.itemId)));
+    // The whole stack, which the slot's own badge may shorten (a gold stack
+    // shows 12.3k): "Gold Piece ×12,345".
+    const held = stackCountAt(desc);
+    if (held > 1) tip.appendChild(document.createTextNode(` ×${groupDigits(held)}`));
     // Food: how fresh it is ("Fresh · 2 days left"); a light: its burn or oil.
     let cond = conditionText(desc.itemId, desc.el?.dataset?.made);
     for (const key of ['lightTip', 'wearTip', 'chargeTip']) {

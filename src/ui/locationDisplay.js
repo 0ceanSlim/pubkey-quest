@@ -36,6 +36,7 @@ import { openJeweller } from './jeweller.js';
 import { openEnchanter } from './enchanter.js';
 import { attachConditionBar, attachLightBar, attachWearBar, attachChargeBar } from './conditionBar.js';
 import { play as playSfx } from '../systems/sfxSystem.js';
+import { groupDigits } from '../lib/gold.js';
 
 /** Deposit everything carried (imported lazily: inventoryInteractions imports this module). */
 async function depositInventoryToVault() {
@@ -502,7 +503,7 @@ export async function displayCurrentLocation() {
             }
             // Pay for another night without walking down to the desk.
             if (keepRoomCost > 0) {
-                const keepBtn = createLocationButton(`Keep Room (${keepRoomCost}g)`, () => keepRoom(), 'action');
+                const keepBtn = createLocationButton(`Keep Room (${groupDigits(keepRoomCost)}g)`, () => keepRoom(), 'action');
                 keepBtn.dataset.tip = 'Pay the innkeeper for another night, with breakfast. Check-out is 10 AM the morning after.';
                 npcFragment.appendChild(keepBtn);
                 actionCount++;
@@ -729,8 +730,14 @@ function displayTravelView(state, envData) {
 function paintPOIMarkers() {
     const container = document.getElementById('travel-bar-container');
     if (!container) return;
+    // Called on every tick: redraw only when the list changes, so a pin being
+    // hovered isn't swapped out from under the mouse (and its tip with it).
+    const pois = getEnvPOIs();
+    const key = pois.map((p) => `${p.id}@${p.position}`).join('|');
+    if (container.dataset.poiKey === key) return;
+    container.dataset.poiKey = key;
     container.querySelectorAll('.poi-marker').forEach((m) => m.remove());
-    getEnvPOIs().forEach((p) => {
+    pois.forEach((p) => {
         const pct = Math.min(Math.max(p.position * 100, 0), 100);
         const dot = document.createElement('div');
         dot.className = 'poi-marker';
@@ -753,9 +760,16 @@ function paintPOIEnterButtons(progress) {
     if (!row) return;
     const reach = poiEnterWindow();
     const near = getEnvPOIs().filter((p) => Math.abs(progress - p.position) <= reach);
+    // Called on every tick. Rebuilding the buttons each time swapped the one
+    // under the mouse between press and release, so the click never landed
+    // (it took several tries to get in): leave them alone unless the set changes.
+    const follower = isPartyFollower();
+    const key = follower ? 'follower' : near.map((p) => p.id).join('|');
+    if (row.dataset.poiKey === key) return;
+    row.dataset.poiKey = key;
     row.innerHTML = '';
     // Followers go in when the leader does.
-    if (!near.length || isPartyFollower()) {
+    if (!near.length || follower) {
         row.style.display = 'none';
         return;
     }
@@ -1099,7 +1113,7 @@ export async function exitBuilding() {
         const shop = await import('../systems/shopSystem.js');
         if (shop.isShopOpen()) await shop.closeShop(); // puts staged sales back
     } catch (e) { logger.warn('closing the shop on exit:', e); }
-    for (const id of ['jeweller-bench', 'enchanter-table', 'smith-repair', 'scroll-scribe-overlay']) {
+    for (const id of BENCH_IDS) {
         document.getElementById(id)?.remove();
     }
 
@@ -1113,6 +1127,40 @@ export async function exitBuilding() {
         showMessage('❌ Failed to exit building', 'error');
     }
 }
+
+// The craft benches: each closes by being removed (none holds the clock or
+// stages items), the same way Exit Building takes them away.
+const BENCH_IDS = ['jeweller-bench', 'enchanter-table', 'smith-repair', 'scroll-scribe-overlay'];
+
+/**
+ * Esc steps away from a counter: a craft bench, the shop (staged sales go back
+ * to the pack, as with Exit Building) or the vault, topmost first, one per press.
+ * A prompt or menu open over it gets the key instead: typing in a field, or a
+ * context menu showing, leaves the window alone.
+ */
+async function closeCounterOnEscape(e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.repeat) return;
+    if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('.context-menu, #shop-context-menu, #vault-context-menu')) return;
+
+    const bench = BENCH_IDS.map((id) => document.getElementById(id)).find(Boolean);
+    if (bench) {
+        e.preventDefault();
+        bench.remove();
+        return;
+    }
+    const shop = await import('../systems/shopSystem.js');
+    if (shop.isShopOpen()) {
+        e.preventDefault();
+        await shop.closeShop();
+        return;
+    }
+    if (window.vaultOpen) {
+        e.preventDefault();
+        closeVaultUI();
+    }
+}
+document.addEventListener('keydown', closeCounterOnEscape);
 
 /**
  * Fetch the current building's rooms with per-room accessibility (M2).
@@ -1635,7 +1683,7 @@ export function showShowBookingUI(bookingData) {
                     <div style="color: #9ca3af; font-size: 7px; margin-bottom: 3px; line-height: 1.3;">${show.description}</div>
                     <div style="font-size: 7px; color: #6b7280; line-height: 1.4;">
                         <div>Needs: ${instruments}</div>
-                        <div style="color: #10b981;">Pay: ${show.base_gold}g + ${show.base_xp}xp${charBonus > 0 ? ` (+${charBonus}g/CHA)` : ''}</div>
+                        <div style="color: #10b981;">Pay: ${groupDigits(show.base_gold)}g + ${show.base_xp}xp${charBonus > 0 ? ` (+${charBonus}g/CHA)` : ''}</div>
                     </div>
                 </div>
                 <button class="book-show-btn" data-show-index="${index}" style="

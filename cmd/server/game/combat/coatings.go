@@ -41,9 +41,9 @@ func takeCoatings(save *types.SaveFile) []types.SpellBuff {
 
 // wornBuffs are the fight buffs worn gear carries (an enchanted ring's fire on
 // a hit, its resistances): every worn effect with a combat_buff, for the whole
-// fight, never used up. The same buff from two pieces (one spell_id) counts
-// once, the higher rank winning, so a ruby ring and a ruby necklace give one
-// fire rider. Called when a fight starts.
+// fight, never used up. Every piece adds its own damage dice, so two ruby rings
+// burn twice; the rest of a buff (resistances, a ward) counts once per spell_id,
+// the higher rank winning. Called when a fight starts.
 func wornBuffs(save *types.SaveFile) []types.SpellBuff {
 	if save == nil {
 		return nil
@@ -54,6 +54,7 @@ func wornBuffs(save *types.SaveFile) []types.SpellBuff {
 	}
 	best := map[string]pick{}
 	var order []string
+	var extra []types.SpellBuff // the other pieces' damage dice
 	for _, ae := range save.ActiveEffects {
 		data, err := effects.LoadEffectData(ae.EffectID)
 		if err != nil || data.CombatBuff == nil || data.Removal.Type != "equipment" {
@@ -70,13 +71,29 @@ func wornBuffs(save *types.SaveFile) []types.SpellBuff {
 		if !seen {
 			order = append(order, b.SpellID)
 		}
+		spare := b
 		if !seen || data.Rank > old.rank {
 			best[b.SpellID] = pick{b, data.Rank}
+			spare = old.buff
+		}
+		if seen && (spare.HitDice != "" || spare.Retaliate != "") {
+			extra = append(extra, damageOnly(spare))
 		}
 	}
-	buffs := make([]types.SpellBuff, 0, len(order))
+	buffs := make([]types.SpellBuff, 0, len(order)+len(extra))
 	for _, id := range order {
 		buffs = append(buffs, best[id].buff)
 	}
-	return buffs
+	return append(buffs, extra...)
+}
+
+// damageOnly is what a second piece of the same gem adds to a fight: its dice
+// on a hit and back at melee attackers, and nothing else of the buff.
+func damageOnly(b types.SpellBuff) types.SpellBuff {
+	return types.SpellBuff{
+		SpellID: b.SpellID, Name: b.Name,
+		HitDice: b.HitDice, HitType: b.HitType, HitBonus: b.HitBonus,
+		MeleeOnly: b.MeleeOnly, HitSpells: b.HitSpells,
+		Retaliate: b.Retaliate, RetaliateType: b.RetaliateType,
+	}
 }

@@ -16,6 +16,7 @@ import { updateAllDisplays } from '../ui/displayCoordinator.js';
 import { inventoryDragState } from './inventoryInteractions.js';
 import { wikiEnabled, openWiki, WIKI_LABEL } from '../lib/wiki.js';
 import { attachConditionBar, attachLightBar, attachWearBar, attachChargeBar } from '../ui/conditionBar.js';
+import { setStackCount } from '../lib/gold.js';
 
 let currentOpenContainer = null;
 
@@ -139,6 +140,29 @@ export async function openContainer(itemId, fromSlot, fromSlotType = 'general') 
 
     // Show modal
     modal.classList.remove('hidden');
+    markOpenPouch(fromSlotType === 'general' ? fromSlot : null);
+}
+
+/**
+ * Outline the pouch that's open, so with several you can see which one it is.
+ * A style rule rather than a class on the slot, so it survives the inventory
+ * redrawing its slots.
+ */
+function markOpenPouch(slot) {
+    let style = document.getElementById('open-pouch-style');
+    if (slot === null || slot === undefined) {
+        style?.remove();
+        return;
+    }
+    if (!style) {
+        style = document.createElement('style');
+        style.id = 'open-pouch-style';
+        document.head.appendChild(style);
+    }
+    style.textContent = `#general-slots [data-item-slot="${Number(slot)}"] {
+        box-shadow: inset 0 0 0 2px #ffffff !important;
+        background-color: #3a3a3a !important;
+    }`;
 }
 
 /**
@@ -190,7 +214,7 @@ async function renderContainerSlots(grid, totalSlots, contents) {
                     qty.className = 'absolute bottom-0 right-0 text-white font-bold';
                     qty.style.fontSize = '9px';
                     qty.style.textShadow = '1px 1px 2px #000';
-                    qty.textContent = slotItem.quantity;
+                    setStackCount(qty, slotItem.item, slotItem.quantity);
                     slot.appendChild(qty);
                 }
 
@@ -387,6 +411,32 @@ export async function removeFromContainer(slotIndex) {
 }
 
 /**
+ * Move an item to another slot of the open pouch: onto an empty slot it moves,
+ * onto another item it swaps, onto the same item it stacks (the server decides).
+ */
+export async function moveInOpenContainer(fromIndex, toIndex) {
+    if (!currentOpenContainer || fromIndex === toIndex) return;
+    if (currentOpenContainer.fromSlotType !== 'general') return; // pouches open from general slots
+    try {
+        const result = await gameAPI.sendAction('move_in_container', {
+            container_slot: currentOpenContainer.fromSlot,
+            from_container_slot: fromIndex,
+            to_container_slot: toIndex,
+        });
+        if (!result.success) {
+            showActionText(result.error || result.message || 'Cannot move that', result.color || 'red');
+            return;
+        }
+        await refreshGameState();
+        await updateAllDisplays();
+        await openContainer(currentOpenContainer.itemId, currentOpenContainer.fromSlot, currentOpenContainer.fromSlotType);
+    } catch (error) {
+        logger.error('Failed to move item in container:', error);
+        showActionText(error?.message || 'Cannot move that', 'red');
+    }
+}
+
+/**
  * Show context menu for container items
  */
 function showContainerContextMenu(e, itemId, slotIndex) {
@@ -528,6 +578,7 @@ export async function closeContainer() {
         modal.classList.add('hidden');
     }
     currentOpenContainer = null;
+    markOpenPouch(null);
 
     // Remove any open container context menu
     const existingMenu = document.getElementById('container-context-menu');

@@ -18,6 +18,7 @@ import (
 	"pubkey-quest/cmd/server/game/gametime"
 	"pubkey-quest/cmd/server/game/gameutil"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/cmd/server/game/spellbook"
 	"pubkey-quest/types"
 )
@@ -206,7 +207,7 @@ func scribeOption(db *sql.DB, save *types.SaveFile, tbl *ScribingTable, id strin
 		}
 	}
 	if gameutil.GetGoldQuantity(save) < tier.Gold {
-		o.Missing = append(o.Missing, fmt.Sprintf("%d gold", tier.Gold))
+		o.Missing = append(o.Missing, fmt.Sprintf("%s gold", numfmt.Commas(tier.Gold)))
 	}
 	o.CanScribe = len(o.Missing) == 0
 	return o

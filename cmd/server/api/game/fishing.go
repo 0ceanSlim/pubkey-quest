@@ -24,6 +24,7 @@ import (
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/cmd/server/game/poi"
 	"pubkey-quest/cmd/server/game/quest"
 	"pubkey-quest/cmd/server/game/status"
@@ -492,7 +493,7 @@ func addFind(sess *session.GameSession, itemID string, qty int) []string {
 	state := &sess.SaveData
 	if itemID == "gold-piece" {
 		_ = gameutil.AddGoldToInventory(state.Inventory, qty)
-		return []string{fmt.Sprintf("You reel in a sodden purse: %d gold!", qty)}
+		return []string{fmt.Sprintf("You reel in a sodden purse: %s gold!", numfmt.Commas(qty))}
 	}
 	name := itemDisplayName(itemID)
 	line := fmt.Sprintf("You reel in... %s.", aOrAn(name))
@@ -807,7 +808,7 @@ func injectMountOption(resp *types.GameActionResponse, npcID string, state *type
 		at--
 	}
 	dlg["options"] = append(append(append([]string{}, options[:at]...), mountChoice), options[at:]...)
-	dlg["option_labels"] = mergeLabels(dlg["option_labels"], map[string]string{mountChoice: fmt.Sprintf("🐟 Mount my huge fish (%d gold)", fee)})
+	dlg["option_labels"] = mergeLabels(dlg["option_labels"], map[string]string{mountChoice: fmt.Sprintf("🐟 Mount my huge fish (%s gold)", numfmt.Commas(fee))})
 }
 
 // handleMountChoice mounts every huge fish you carry that you can pay for; nil
@@ -838,7 +839,7 @@ func handleMountChoice(sess *session.GameSession, npcID, choice string) *GameAct
 			if added, _ := inventory.AddItemToInventory(state, trophy, 1); added == 0 {
 				sess.Ground.Add(groundSpot(sess), trophy, 1)
 			}
-			made = append(made, fmt.Sprintf("%s (%d gold)", itemDisplayName(trophy), fee))
+			made = append(made, fmt.Sprintf("%s (%s gold)", itemDisplayName(trophy), numfmt.Commas(fee)))
 		}
 	}
 	if len(made) == 0 {

@@ -131,7 +131,8 @@ func WaitPreviewHandler(w http.ResponseWriter, r *http.Request) {
 	// Sleeping till dawn from the Wait window is camping: out in the wild, after
 	// 9 PM, with bedding (a bedroll, a blanket or the party's camp set). Inn
 	// rooms have their own Sleep button.
-	canCamp := env != nil && now.Building == "" && npc.CanSleepNow(now.TimeOfDay) && npc.HasBedding(&now)
+	bedtimeOut := env != nil && now.Building == "" && npc.CanSleepNow(now.TimeOfDay)
+	canCamp := bedtimeOut && npc.HasBedding(&now)
 	writeQuestJSON(w, http.StatusOK, map[string]interface{}{
 		"success": true,
 		"data": map[string]interface{}{
@@ -141,7 +142,10 @@ func WaitPreviewHandler(w http.ResponseWriter, r *http.Request) {
 			"in_wild":  env != nil,
 			"walking":  env != nil && !now.TravelStopped,
 			"can_camp": canCamp,
-			"steps":    steps,
+			// Bedtime in the wild with nothing to camp on: the window says what
+			// would make camp, rather than just not offering it.
+			"camp_needs_bedding": bedtimeOut && !canCamp,
+			"steps":              steps,
 		},
 	})
 }

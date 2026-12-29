@@ -1251,6 +1251,11 @@ func validateNPCFile(filePath string) []Issue {
 		}
 	}
 
+	if dialogue, ok := npc["dialogue"].(map[string]interface{}); ok {
+		for _, p := range DialogueOptionProblems(dialogue) {
+			issues = append(issues, Issue{Type: "error", Category: "npcs", File: filename, Field: "dialogue", Message: p})
+		}
+	}
 	for _, p := range givesProblems(npc) {
 		issues = append(issues, Issue{Type: "error", Category: "npcs", File: filename, Field: "dialogue", Message: p})
 	}

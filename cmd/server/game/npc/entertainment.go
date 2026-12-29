@@ -11,6 +11,7 @@ import (
 	"pubkey-quest/cmd/server/game/character"
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/gameutil"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/types"
 )
 
@@ -296,9 +297,9 @@ func HandlePlayShowAction(state *types.SaveFile, session PerformShowSessionProvi
 		// Apply performance-high effect (+2 charisma for 12 hours)
 		if err := effects.ApplyEffect(state, "performance-high"); err != nil {
 			log.Printf("⚠️ Failed to apply performance-high effect: %v", err)
-			resultMessage = fmt.Sprintf("🎵 Excellent performance! The crowd loved it! Earned %d gold and %d XP!", totalGold, baseXP)
+			resultMessage = fmt.Sprintf("🎵 Excellent performance! The crowd loved it! Earned %s gold and %d XP!", numfmt.Commas(totalGold), baseXP)
 		} else {
-			resultMessage = fmt.Sprintf("🎵 Excellent performance! The crowd loved it! Earned %d gold and %d XP. You feel confident! (+2 Charisma for 12 hours)", totalGold, baseXP)
+			resultMessage = fmt.Sprintf("🎵 Excellent performance! The crowd loved it! Earned %s gold and %d XP. You feel confident! (+2 Charisma for 12 hours)", numfmt.Commas(totalGold), baseXP)
 		}
 		resultColor = "green"
 		log.Printf("✅ Performance success! Earned %d gold, %d XP", totalGold, baseXP)
@@ -306,9 +307,9 @@ func HandlePlayShowAction(state *types.SaveFile, session PerformShowSessionProvi
 		// Apply stage-fright effect (-1 charisma for 12 hours)
 		if err := effects.ApplyEffect(state, "stage-fright"); err != nil {
 			log.Printf("⚠️ Failed to apply stage-fright effect: %v", err)
-			resultMessage = fmt.Sprintf("😰 The performance was lackluster. Earned %d gold but no experience.", totalGold)
+			resultMessage = fmt.Sprintf("😰 The performance was lackluster. Earned %s gold but no experience.", numfmt.Commas(totalGold))
 		} else {
-			resultMessage = fmt.Sprintf("😰 The performance was lackluster. Earned %d gold but no experience. You feel shaken. (-1 Charisma for 12 hours)", totalGold)
+			resultMessage = fmt.Sprintf("😰 The performance was lackluster. Earned %s gold but no experience. You feel shaken. (-1 Charisma for 12 hours)", numfmt.Commas(totalGold))
 		}
 		resultColor = "yellow"
 		log.Printf("❌ Performance failure! Earned %d gold (no XP)", totalGold)

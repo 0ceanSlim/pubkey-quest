@@ -20,6 +20,7 @@ import { logger } from '../lib/logger.js';
 import { gameAPI } from '../lib/api.js';
 import { API_BASE_URL } from '../config/constants.js';
 import { loadBadges, loadHighscores, wireBadgeViews } from './badges.js';
+import { groupDigits } from '../lib/gold.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -185,7 +186,7 @@ function rewardShort(r) {
     if (!r) return '';
     const parts = [];
     if (r.xp) parts.push(`${r.xp}xp`);
-    if (r.gold) parts.push(`${r.gold}g`);
+    if (r.gold) parts.push(`${groupDigits(r.gold)}g`);
     return parts.join(' ');
 }
 
@@ -304,7 +305,7 @@ function modalBody(q) {
     if (r) {
         const parts = [];
         if (r.xp) parts.push(`${r.xp} XP`);
-        if (r.gold) parts.push(`${r.gold} gold`);
+        if (r.gold) parts.push(`${groupDigits(r.gold)} gold`);
         if (r.quest_points) parts.push(`${r.quest_points} QP`);
         h += '<div class="qm-sec">Rewards</div>';
         if (parts.length) h += `<div class="qm-reward">${parts.join(' · ')}</div>`;

@@ -8,6 +8,7 @@ import (
 	gamedata "pubkey-quest/cmd/server/api/data"
 	"pubkey-quest/cmd/server/game/gametime"
 	"pubkey-quest/cmd/server/game/gameutil"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/cmd/server/game/spellbook"
 	"pubkey-quest/types"
 )
@@ -84,7 +85,7 @@ func Memorize(db *sql.DB, save *types.SaveFile, containerSlot int, slotType stri
 		res.Name = spellID
 	}
 	if gameutil.GetGoldQuantity(save) < res.Gold {
-		return nil, fmt.Errorf("committing %s to memory costs %d gold", res.Name, res.Gold)
+		return nil, fmt.Errorf("committing %s to memory costs %s gold", res.Name, numfmt.Commas(res.Gold))
 	}
 	if dryRun {
 		return res, nil

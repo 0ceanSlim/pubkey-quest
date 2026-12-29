@@ -23,9 +23,10 @@ func wornDB(t *testing.T) {
 	}
 }
 
-// Worn riders ride every fight and aren't used up; the same gem's rider
-// counts once, the stronger one winning (docs/draft/enchanting.md §1.5).
-func TestWornBuffsCountOncePerGem(t *testing.T) {
+// Worn riders ride every fight and aren't used up. Each piece of a gem adds its
+// own damage dice; the rest of the rider counts once, the stronger one winning
+// (docs/draft/enchanting.md §1.5).
+func TestWornBuffsStackDamageOnly(t *testing.T) {
 	wornDB(t)
 	save := &types.SaveFile{ActiveEffects: []types.ActiveEffect{
 		{EffectID: "jewel-ruby-large"}, {EffectID: "jewel-ruby-large"}, {EffectID: "jewel-ruby-huge"},
@@ -33,14 +34,17 @@ func TestWornBuffsCountOncePerGem(t *testing.T) {
 		{EffectID: "jewel-topaz-huge"},
 	}}
 	buffs := wornBuffs(save)
-	if len(buffs) != 3 {
-		t.Fatalf("want one ruby, one diamond, one topaz rider: %+v", buffs)
+	if len(buffs) != 5 {
+		t.Fatalf("want three ruby riders, one diamond, one topaz: %+v", buffs)
 	}
+	ruby := map[string]int{}
+	burn := 0
 	for _, b := range buffs {
 		switch b.SpellID {
 		case "jewel-ruby":
-			if b.Name != "Emberheart" || b.HitDice != "1d6" {
-				t.Errorf("the huge ruby's rider wins: %+v", b)
+			ruby[b.HitDice]++
+			if b.Retaliate != "" {
+				burn++
 			}
 		case "jewel-diamond":
 			if len(b.Resist) != 5 {
@@ -48,8 +52,35 @@ func TestWornBuffsCountOncePerGem(t *testing.T) {
 			}
 		}
 	}
+	if ruby["1d6"] != 1 || ruby["1d4"] != 2 || burn != 1 {
+		t.Errorf("each ruby adds its own dice (one 1d6, two 1d4), only the huge one burns back: %v, %d", ruby, burn)
+	}
 	if len(takeCoatings(save)) != 0 || len(save.ActiveEffects) != 6 {
 		t.Fatalf("worn buffs aren't coatings, and aren't used up: %+v", save.ActiveEffects)
+	}
+}
+
+// Two of the same huge gem: both pieces' dice and burn, one resistance.
+func TestTwinHugeGems(t *testing.T) {
+	wornDB(t)
+	buffs := wornBuffs(&types.SaveFile{ActiveEffects: []types.ActiveEffect{
+		{EffectID: "jewel-ruby-huge"}, {EffectID: "jewel-ruby-huge"},
+		{EffectID: "jewel-sapphire-huge"}, {EffectID: "jewel-sapphire-huge"},
+	}})
+	hit, burn, resist := 0, 0, 0
+	for _, b := range buffs {
+		if b.HitDice == "1d6" {
+			hit++
+		}
+		if b.Retaliate == "1d6" {
+			burn++
+		}
+		if len(b.Resist) > 0 {
+			resist++
+		}
+	}
+	if len(buffs) != 4 || hit != 4 || burn != 2 || resist != 1 {
+		t.Errorf("hit %d, burn %d, resist %d: %+v", hit, burn, resist, buffs)
 	}
 }
 

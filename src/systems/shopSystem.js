@@ -15,6 +15,7 @@ import { updateAllDisplays } from '../ui/displayCoordinator.js';
 import { getItemById } from '../state/staticData.js';
 import { smoothClock } from './smoothClock.js';
 import { wikiEnabled, openWiki, WIKI_LABEL } from '../lib/wiki.js';
+import { groupDigits } from '../lib/gold.js';
 
 // Module state
 let currentMerchantID = null;
@@ -168,7 +169,7 @@ function openBuyQuantityModal(shopItem) {
                 <span class="text-gray-400">${qty}x ${shopItem.name}</span>
             </div>
             <div class="text-lg font-bold text-yellow-400 mt-1">
-                Total: ${total}g
+                Total: ${groupDigits(total)}g
             </div>
         `;
     };
@@ -340,8 +341,8 @@ function renderBuyTab() {
     const merchantGold = currentShopData.current_gold || 0;
 
     // Update gold displays
-    document.getElementById('shop-player-gold').textContent = playerGold;
-    document.getElementById('shop-merchant-gold').textContent = merchantGold;
+    document.getElementById('shop-player-gold').textContent = groupDigits(playerGold);
+    document.getElementById('shop-merchant-gold').textContent = groupDigits(merchantGold);
 
     const grid = document.getElementById('shop-item-grid');
     grid.innerHTML = '';
@@ -421,7 +422,7 @@ function renderBuyTab() {
  * Show item value in message screen
  */
 function showItemValue(shopItem) {
-    const message = `${shopItem.name}: ${shopItem.buy_price}g`;
+    const message = `${shopItem.name}: ${groupDigits(shopItem.buy_price)}g`;
     showMessage(message, 'info');
 }
 
@@ -597,8 +598,8 @@ function renderSellTab() {
     const merchantGold = currentShopData.current_gold || 0;
 
     // Update gold displays
-    document.getElementById('shop-player-gold').textContent = playerGold;
-    document.getElementById('shop-merchant-gold').textContent = merchantGold;
+    document.getElementById('shop-player-gold').textContent = groupDigits(playerGold);
+    document.getElementById('shop-merchant-gold').textContent = groupDigits(merchantGold);
 
     // A merchant who doesn't buy: show the note, hide the selling parts (never
     // replace them: the modal is built once and the next merchant needs them).
@@ -679,7 +680,7 @@ function renderSellStaging() {
         container.appendChild(badge);
     });
 
-    document.getElementById('sell-total-value').textContent = totalValue;
+    document.getElementById('sell-total-value').textContent = groupDigits(totalValue);
 }
 
 /**

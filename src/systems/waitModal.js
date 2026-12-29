@@ -14,6 +14,10 @@ import { smoothClock } from './smoothClock.js';
 let currentWaitMinutes = 15;
 let updateIntervalId = null;
 
+// A wait or a night's sleep on its way to the server: a second click (a
+// double-click on WAIT) used to send a second wait, so six hours became twelve.
+let sending = false;
+
 // The server's preview (/api/game/wait-preview): what each wait length does,
 // worked out by running the real wait on a copy of the save. Re-fetched when
 // the live clock has moved on a few minutes since.
@@ -101,6 +105,9 @@ function renderEffects() {
     }
     if (preview.in_wild) {
         lines.push('<div class="text-red-400">⚔️ Out here, something may find you.</div>');
+    }
+    if (preview.camp_needs_bedding) {
+        lines.push('<div class="text-indigo-300">🏕️ Carry a bedroll or a blanket to make camp till dawn.</div>');
     }
     box.innerHTML = lines.join('');
 }
@@ -234,6 +241,8 @@ export function updateWaitDisplay(minutes) {
  * Confirm and execute the wait action
  */
 export async function confirmWait() {
+    if (sending) return;
+    sending = true;
     logger.debug(`Confirming wait for ${currentWaitMinutes} minutes`);
 
     // Waiting on the road keeps you walking: you can arrive mid-wait.
@@ -282,6 +291,8 @@ export async function confirmWait() {
     } catch (error) {
         logger.error('Failed to execute wait:', error);
         showMessage('Failed to wait', 'error');
+    } finally {
+        sending = false;
     }
 }
 
@@ -292,6 +303,8 @@ export async function confirmWait() {
  * sleep and fatigue by comfort; only an inn's fee includes breakfast (hunger).
  */
 export async function confirmSleep() {
+    if (sending) return;
+    sending = true;
     logger.debug('Confirming sleep');
     try {
         const result = await gameAPI.sendAction('sleep', {});
@@ -310,6 +323,8 @@ export async function confirmSleep() {
         // the modal open so the player can wait or move instead.
         logger.debug('Sleep not available:', error);
         showMessage(error?.message || "You can't sleep here right now.", 'error');
+    } finally {
+        sending = false;
     }
 }
 

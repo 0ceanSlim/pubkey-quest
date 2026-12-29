@@ -9,6 +9,7 @@ import (
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/mining"
 	"pubkey-quest/cmd/server/game/poi"
+	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/types"
 )
 
@@ -77,6 +78,22 @@ func TestAFaceTiresYou(t *testing.T) {
 	}
 }
 
+// broughtOut totals what's in the general slots (except the given tool) and
+// on the ground at the player's feet.
+func broughtOut(sess *session.GameSession, except string) int {
+	n, seen := 0, map[string]bool{"": true, except: true}
+	for _, s := range sess.SaveData.Inventory["general_slots"].([]interface{}) {
+		if id, _ := s.(map[string]interface{})["item"].(string); !seen[id] {
+			seen[id] = true
+			n += gameutil.CountItem(&sess.SaveData, id)
+		}
+	}
+	for _, d := range sess.Ground.List(groundSpot(sess), sess.Npub) {
+		n += d.Quantity
+	}
+	return n
+}
+
 func mustSeam(t *testing.T) *types.Seam {
 	t.Helper()
 	seam, err := serverdb.GetPOIByID("ironvein-seam")
@@ -130,8 +147,11 @@ func TestVeinsThroughTheActions(t *testing.T) {
 	if !ended || sess.MineSession != nil {
 		t.Fatal("the face never ended")
 	}
-	if ms.Gained != gameutil.CountItem(state, "iron-ore")+gameutil.CountItem(state, "copper-ore") {
-		t.Errorf("gained %d ore, pack has iron %d copper %d", ms.Gained, gameutil.CountItem(state, "iron-ore"), gameutil.CountItem(state, "copper-ore"))
+	// Gained counts everything the face gave: ore, and the rough gems or geodes
+	// its gem cells hold (laid at random, so not every run strikes one). What
+	// didn't fit in the pack went on the ground.
+	if got := broughtOut(sess, "pick-miners"); ms.Gained != got {
+		t.Errorf("gained %d, but the pack and the ground hold %d", ms.Gained, got)
 	}
 	if spent := state.CurrentDay*1440 + state.TimeOfDay - start; spent < 5 {
 		t.Errorf("working the face took %d minutes", spent)

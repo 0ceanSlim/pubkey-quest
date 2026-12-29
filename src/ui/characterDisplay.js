@@ -23,6 +23,7 @@ import {
     getResourceGradient,
     loadClassResources
 } from '../data/classResources.js';
+import { groupDigits, setStackCount } from '../lib/gold.js';
 
 // Advancement data cache
 let advancementDataCache = null;
@@ -232,7 +233,7 @@ export async function updateCharacterDisplay() {
         document.getElementById('char-level').textContent = character.level || 1;
     }
     if (document.getElementById('char-gold')) {
-        document.getElementById('char-gold').textContent = character.gold || 0;
+        document.getElementById('char-gold').textContent = groupDigits(character.gold);
     }
 
     // Update XP bar
@@ -425,7 +426,7 @@ export async function updateCharacterDisplay() {
                             const quantityLabel = document.createElement('div');
                             quantityLabel.className = 'equipment-quantity-label absolute bottom-0 right-0 text-white';
                             quantityLabel.style.fontSize = '10px';
-                            quantityLabel.textContent = `${quantity}`;
+                            setStackCount(quantityLabel, itemId, quantity);
                             slotEl.appendChild(quantityLabel);
                         }
                     }
@@ -541,7 +542,7 @@ export async function updateCharacterDisplay() {
                     const quantityLabel = document.createElement('div');
                     quantityLabel.className = 'quantity-label absolute bottom-0 right-0 text-white';
                     quantityLabel.style.fontSize = '10px';
-                    quantityLabel.textContent = `${slot.quantity}`;
+                    setStackCount(quantityLabel, slot.item, slot.quantity);
                     slotDiv.appendChild(quantityLabel);
                 }
 
@@ -637,7 +638,7 @@ export async function updateCharacterDisplay() {
                         const quantityLabel = document.createElement('div');
                         quantityLabel.className = 'quantity-label absolute bottom-0 right-0 text-white';
                         quantityLabel.style.fontSize = '10px';
-                        quantityLabel.textContent = `${slot.quantity}`;
+                        setStackCount(quantityLabel, slot.item, slot.quantity);
                         slotDiv.appendChild(quantityLabel);
                     }
 

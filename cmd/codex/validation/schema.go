@@ -466,6 +466,9 @@ func (c *schemaChecker) checkEncounter(e types.EncounterData) {
 		if n.ID != "" {
 			local[n.ID] = true
 		}
+		for _, p := range DialogueOptionProblems(n.Dialogue) {
+			c.errf("npc %s: %s", n.ID, p)
+		}
 	}
 	for id, n := range e.Nodes {
 		c.checkNode(id, n, local)

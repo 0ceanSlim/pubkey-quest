@@ -543,3 +543,89 @@ func normalizeContainerType(s string) string {
 	s = strings.ReplaceAll(s, "-", "_")
 	return strings.TrimSuffix(s, "s")
 }
+
+// HandleMoveInContainerAction moves an item from one slot of a pouch in a
+// general slot to another, as the pack lets you: onto an empty slot it moves,
+// onto another item it swaps, and onto the same item it tops up that stack
+// (what doesn't fit stays where it was). Items keep their condition keys; ones
+// with condition never merge.
+// params: container_slot (the pouch's general slot), from_container_slot, to_container_slot
+func HandleMoveInContainerAction(state *types.SaveFile, params map[string]interface{}) (*types.GameActionResponse, error) {
+	containerSlot := paramInt(params["container_slot"])
+	from, to := paramInt(params["from_container_slot"]), paramInt(params["to_container_slot"])
+
+	generalSlots, _ := state.Inventory["general_slots"].([]interface{})
+	if containerSlot < 0 || containerSlot >= len(generalSlots) {
+		return nil, fmt.Errorf("container not found")
+	}
+	pouch, _ := generalSlots[containerSlot].(map[string]interface{})
+	pouchID, _ := pouch["item"].(string)
+	if pouchID == "" {
+		return nil, fmt.Errorf("container not found")
+	}
+	size := 0
+	if item, err := db.GetItemByID(pouchID); err == nil && item.Properties != "" {
+		var props map[string]interface{}
+		if json.Unmarshal([]byte(item.Properties), &props) == nil {
+			if v, ok := props["container_slots"].(float64); ok {
+				size = int(v)
+			}
+		}
+	}
+	if size == 0 {
+		return nil, fmt.Errorf("that isn't a container")
+	}
+	if from < 0 || to < 0 || from >= size || to >= size || from == to {
+		return nil, fmt.Errorf("invalid container slot")
+	}
+
+	contents, _ := pouch["contents"].([]interface{})
+	for len(contents) < size {
+		contents = append(contents, nil)
+	}
+	src, _ := contents[from].(map[string]interface{})
+	srcID, _ := src["item"].(string)
+	if srcID == "" {
+		return nil, fmt.Errorf("container slot is empty")
+	}
+	dst, _ := contents[to].(map[string]interface{})
+	dstID, _ := dst["item"].(string)
+
+	if dstID == srcID && condition.CanMerge(src, dst) {
+		have, held := max(paramInt(src["quantity"]), 1), max(paramInt(dst["quantity"]), 1)
+		room := stackLimit(srcID) - held
+		if room <= 0 {
+			return &types.GameActionResponse{Success: false, Message: "That stack is full.", Color: "yellow"}, nil
+		}
+		n := min(have, room)
+		dst["quantity"] = held + n
+		if n == have {
+			contents[from] = map[string]interface{}{"item": nil, "quantity": 0, "slot": from}
+		} else {
+			src["quantity"] = have - n
+		}
+	} else {
+		contents[from], contents[to] = contents[to], contents[from]
+		for _, i := range []int{from, to} {
+			if m, ok := contents[i].(map[string]interface{}); ok {
+				m["slot"] = i
+			} else {
+				contents[i] = map[string]interface{}{"item": nil, "quantity": 0, "slot": i}
+			}
+		}
+	}
+	pouch["contents"] = contents
+	return &types.GameActionResponse{Success: true, Color: "green"}, nil
+}
+
+// paramInt reads a JSON number (or an int already in the save) as an int; -1
+// when it's missing.
+func paramInt(v interface{}) int {
+	switch n := v.(type) {
+	case float64:
+		return int(n)
+	case int:
+		return n
+	}
+	return -1
+}

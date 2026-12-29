@@ -118,6 +118,10 @@
       "text": "Please, browse my collection! Each instrument here has been personally selected or crafted for its superior sound quality.",
       "action": "open_shop"
     },
+    "sell_items": {
+      "text": "Something to sell? Let me have a look. I'll always make an offer on an instrument with a voice of its own.",
+      "action": "open_sell"
+    },
     "ask_about_instruments": {
       "text": "I specialize in all manner of instruments—from the thunderous drum to the delicate lyre. Whether you're a bard seeking to inspire allies or a performer looking to earn coin, the right instrument makes all the difference. I restock my collection regularly with both common and rare pieces.",
       "options": [

@@ -11,6 +11,7 @@ import (
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/cmd/server/game/quest"
 	"pubkey-quest/cmd/server/game/requirement"
 	"pubkey-quest/types"
@@ -187,7 +188,7 @@ func addLabelledOptions(resp *types.GameActionResponse, npcID string, state *typ
 // payOptionCost takes an option's cost, or says what's missing.
 func payOptionCost(state *types.SaveFile, cost types.POICost) string {
 	if cost.Gold > 0 && gameutil.GetGoldQuantity(state) < cost.Gold {
-		return fmt.Sprintf("You need %d gold.", cost.Gold)
+		return fmt.Sprintf("You need %s gold.", numfmt.Commas(cost.Gold))
 	}
 	for _, it := range cost.Items {
 		qty := max(it.Quantity, 1)
@@ -298,7 +299,7 @@ func grantDialogueGift(state *types.SaveFile, npcID, node string) []string {
 		got = append(got, fmt.Sprintf("%d× %s", max(it.Quantity, 1), name))
 	}
 	if reward.Gold > 0 {
-		got = append(got, fmt.Sprintf("%d gold", reward.Gold))
+		got = append(got, fmt.Sprintf("%s gold", numfmt.Commas(reward.Gold)))
 	}
 	if reward.XP > 0 {
 		got = append(got, fmt.Sprintf("%d XP", reward.XP))

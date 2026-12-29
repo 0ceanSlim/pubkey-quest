@@ -413,7 +413,7 @@ func (g *gen) enchantSection(b *strings.Builder, cfg *types.GemsConfig, t string
 	}
 	b.WriteString("## Enchanted\n\n")
 	b.WriteString("An enchanter can wake the stone in a ring or a necklace. Its size sets what it does; its quality sets the odds and the fee. " +
-		"A flawless stone always takes, and adds its tiny effect too. Abilities and skills from two pieces add up; a gem's combat effects count once.\n\n")
+		"A flawless stone always takes, and adds its tiny effect too. Abilities, skills and damage dice from two pieces of the same gem add up; its other combat effects (resistances, wards) count once.\n\n")
 	var rows [][]string
 	byClass := false
 	for _, s := range cfg.Sizes {

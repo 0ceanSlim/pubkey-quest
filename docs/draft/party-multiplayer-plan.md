@@ -117,10 +117,11 @@ Behaviour changes worth knowing:
 Not done in P1: AoE spells (single target only), flanking / Pack Tactics, and monsters
 approaching a downed player (only those already in range attack during death saves).
 
-Group composition: the encounter rollers (`encounter.Roll` for biomes, POI nodes,
-authored encounters) decide **what** a fight contains. `encounter/group.go` only
-**rates** a given group. Biome encounters still roll one monster; rolling packs there is
-a later tuning call.
+Group composition: the encounter builders decide **what** a fight contains. A road fight
+comes from `encounter.RollGroup` (the tick's chance, then `BuildRoad`), which builds a
+monster or a pack to the party's budget (`encounter.Build`/`BuildFor`); POI nodes and
+authored encounters name their own monsters. `encounter/group.go` only **rates** a
+given group.
 
 ## Phase 2 — Nostr identity + saves on relays  ← identity shipped; saves on relays still to do
 

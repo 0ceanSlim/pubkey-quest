@@ -131,8 +131,8 @@ This uses the 5e extreme-heat rule.
   - potions in `handleUseItemAction`;
   - the auto-drink.
 - **Whistle:**
-  - `api/game/whistle.go` (`blow_whistle`) calls `rollTravelEncounter(force)`, which uses
-    `encounter.Pick`.
+  - `api/game/whistle.go` (`blow_whistle`) calls `rollTravelEncounter(force)`, which skips the
+    tick's chance (`encounter.RollGroup`) and builds the fight at once with `encounter.BuildRoad`.
   - On the client it's the whistle's **Blow** action (`inventoryInteractions.js`).
 - **Items:**
   - `winter-furs` is new and needs a sprite. Bjorn Frostmantle in Frosthold and Ironpeak's

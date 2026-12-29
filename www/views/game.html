@@ -406,6 +406,8 @@
 
     async function showBugReportModal() {
       document.getElementById('bug-report-modal').classList.remove('hidden');
+      // Writing a report takes no time, like the save window.
+      window.smoothClock?.hold('report');
 
       // If in debug mode, load the current state + populate the dev-tool pickers
       if (DEBUG_MODE) {
@@ -416,6 +418,7 @@
 
     function hideBugReportModal() {
       document.getElementById('bug-report-modal').classList.add('hidden');
+      window.smoothClock?.release('report');
     }
 
     async function submitBugReport() {

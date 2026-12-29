@@ -16,12 +16,17 @@ let currentTrack = null;
 let playbackMode = 'auto'; // 'auto' or 'manual'
 let loopEnabled = true;
 let allTracks = []; // Loaded from music.json
-let manuallyPaused = false; // Track if user manually paused
+let manuallyPaused = localStorage.getItem('musicPaused') === 'true'; // the player's pause, kept in the browser
 let currentVolume = 0.5; // Default volume
 let duck = 1;            // a jingle dips the music to 30% while it plays
 let duckTimer = null;
 let fightMusic = false;  // a fight's track is playing over the place's
 let placeTrack = null;   // what played before the fight
+// Two separate switches, both kept in the browser: the place's music (the
+// player's play/pause, Settings → Town and travel music) and the fight music
+// (Settings → Fight music). With fight music off the place's track carries on
+// through a fight; with the place's music off a fight still gets its track.
+let combatMusic = localStorage.getItem('combatMusic') !== 'false';
 
 /** The music's volume right now: the slider, dipped under a jingle. */
 function musicLevel() {
@@ -61,6 +66,10 @@ export function initMusicSystem(tracks = []) {
     if (savedMode) playbackMode = savedMode;
     if (savedLoop !== null) loopEnabled = savedLoop === 'true';
     if (savedVolume !== null) currentVolume = parseFloat(savedVolume);
+}
+
+function savePaused() {
+    localStorage.setItem('musicPaused', String(manuallyPaused));
 }
 
 /**
@@ -295,7 +304,7 @@ export function playLocationMusic() {
  * @param {string} file - the fight track's url
  */
 export function startFightMusic(file) {
-    if (!file || fightMusic || manuallyPaused) return;
+    if (!file || fightMusic || !combatMusic) return;
     placeTrack = currentTrack;
     fightMusic = true;
     const previous = currentAudio;
@@ -322,7 +331,7 @@ export function endFightMusic() {
         playLocationMusic();
     } else if (back) {
         currentTrack = null;
-        playTrack(back, true);
+        playTrack(back, !manuallyPaused); // place music off: cue it, paused
     }
     // Nothing to go back to: just fade the fight out.
     if (currentAudio === fightAudio) {
@@ -350,7 +359,10 @@ export function stopMusic() {
 export function pauseMusic() {
     if (currentAudio) {
         currentAudio.pause();
+        // Pausing the fight's track only quiets this fight; the place's music keeps its setting.
+        if (fightMusic) return;
         manuallyPaused = true; // Mark as manually paused
+        savePaused();
     }
 }
 
@@ -364,8 +376,44 @@ export function resumeMusic() {
         });
         // A track cued while paused starts silent: bring it up.
         if (currentAudio.volume === 0) fadeIn(currentAudio);
+        if (fightMusic) return;
         manuallyPaused = false; // Clear manual pause flag
+        savePaused();
     }
+}
+
+/** Is the place's music (town and travel) switched on? */
+export function isPlaceMusicOn() { return !manuallyPaused; }
+
+/** Is the fight music switched on? */
+export function isCombatMusicOn() { return combatMusic; }
+
+/** Settings → Town and travel music: the same switch as the player's play/pause. */
+export function setPlaceMusic(on) {
+    on = !!on;
+    if (fightMusic) {
+        // The fight's track plays on; the place's music takes the setting when the fight ends.
+        manuallyPaused = !on;
+        savePaused();
+        return;
+    }
+    if (on) {
+        if (currentAudio) resumeMusic();
+        else { manuallyPaused = false; savePaused(); playLocationMusic(); }
+    } else if (currentAudio) {
+        pauseMusic();
+    } else {
+        manuallyPaused = true;
+        savePaused();
+    }
+    document.dispatchEvent(new CustomEvent('musicPlayPauseToggle', { detail: { paused: !currentAudio || currentAudio.paused } }));
+}
+
+/** Settings → Fight music. Off mid-fight: back to the place's music now. On: from the next fight. */
+export function setCombatMusic(on) {
+    combatMusic = !!on;
+    localStorage.setItem('combatMusic', String(combatMusic));
+    if (!combatMusic && fightMusic) endFightMusic();
 }
 
 /**
@@ -456,7 +504,11 @@ window.musicSystem = {
     getPlaybackMode,
     isLoopEnabled,
     getCurrentTrack,
-    getAllTracks
+    getAllTracks,
+    isPlaceMusicOn,
+    isCombatMusicOn,
+    setPlaceMusic,
+    setCombatMusic
 };
 
 logger.debug('Music system module loaded');

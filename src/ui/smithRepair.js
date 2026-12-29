@@ -9,6 +9,7 @@
 import { gameAPI } from '../lib/api.js';
 import { refreshGameState } from '../state/gameState.js';
 import { showMessage } from './messaging.js';
+import { groupDigits } from '../lib/gold.js';
 
 function esc(s) {
     return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,7 +23,7 @@ function rowHTML(r) {
     if (r.reason) {
         cost = `<span class="sr-dim">${esc(r.reason)}</span>`;
     } else {
-        const parts = [`${q.gold} gold`];
+        const parts = [`${groupDigits(q.gold)} gold`];
         if (q.material) parts.push(`${q.count} ${esc(r.material_name)} <span class="sr-dim">(have ${r.have ?? 0})</span>`);
         cost = parts.join(' + ') + (q.pristine ? '' : ' <span class="sr-dim">→ Worn</span>');
         can = !r.missing;
@@ -43,7 +44,7 @@ function render(el, data) {
     const notes = [];
     if (data.rough) notes.push('Rough work: only back to Worn.');
     if (data.discount) notes.push(esc(data.discount) + '.');
-    notes.push(`You have ${data.gold} gold.`);
+    notes.push(`You have ${groupDigits(data.gold)} gold.`);
     el.querySelector('.sr-note').innerHTML = notes.join(' ');
     const list = el.querySelector('.sr-list');
     const items = data.items ?? [];

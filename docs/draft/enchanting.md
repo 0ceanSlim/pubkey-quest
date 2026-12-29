@@ -76,11 +76,11 @@ caster has about 3 + level mana, and a 1st-level spell costs about 2.
 4. **No temporary HP or combat movement on small gems.** 3 temp HP every fight is about 30% more
    effective HP for a level-1 character, on a gem that can cost 500 gold. Temp HP starts at large,
    and so does +1 move.
-5. **Combat riders from two pieces of the same gem count once.** On-hit damage, resistances,
-   immunities, retaliation and wards don't double. Abilities and skills still add: a ruby ring and
-   a ruby necklace give STR +2, but one fire rider, not two. Two large rubies would otherwise
-   double a dagger's damage. Different gems' riders do combine: ruby and topaz give fire and
-   lightning.
+5. **Two pieces of the same gem add their damage dice; the rest of the rider counts once.**
+   Abilities, skills, on-hit damage and retaliation add up: two large ruby rings give STR +2 and
+   two 1d4 of fire. Resistances, immunities and wards don't double. (Damage counted once until
+   2026-12-29. Different gems' riders always combined, so stacking the same one doesn't raise the
+   ceiling.)
 6. **Two huge effects toned down.** Quartz's "+1d4 to every attack" was a permanent bless, better
    than a +2 weapon, so it's now +1 to attack rolls. Onyx's AC +2 on top of a Ring of Protection
    was AC +3, so it's now AC +1.
@@ -104,7 +104,7 @@ Marked 🔧 means it needs the **worn combat buff**. An effect definition gets a
 in the `types.SpellBuff` schema, and every worn effect's block goes on the wearer for the whole
 fight. That covers resistances, immunities, on-hit dice, retaliation, wards, death ward,
 sanctuary and save dice, with no per-gem Go. This is also where the rule in point 5 lives: the
-same rider from two pieces is added once.
+damage dice add per piece, the rest of the rider once.
 
 Marked 🆕 means a one-off hook. These are **for the maintainer to review**, and each has a
 fallback in §5.
@@ -280,7 +280,7 @@ Generated like the rest (gem-system.md §7, Option A):
 - **Worn effects follow the gear:** `effects.SyncWorn` runs on every gear change and on load:
   one instance per piece, none for a piece that's gone.
 - **Fights:** `combat.wornBuffs` puts every worn `combat_buff` on at a fight's start, one per
-  `spell_id` (the gem), the higher `rank` winning. `attack_spells` and `sanctuary_once` are new
+  `spell_id` (the gem), the higher `rank` winning, plus the other pieces' damage dice. `attack_spells` and `sanctuary_once` are new
   buff fields.
 - **Hooks:** `"when": "night"` on a periodic modifier and `fatigue_slow` in `effects.TickEffects`
   (and `status.Exert`); `light` in `combat.holdsLight` and the night stealth rule; `fight_mana`

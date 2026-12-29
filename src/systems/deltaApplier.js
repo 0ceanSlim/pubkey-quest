@@ -24,6 +24,7 @@ import { getGameStateSync } from '../state/gameState.js';
 import { effectsDisplay } from '../ui/effectsDisplay.js';
 import { buildingButton } from '../ui/locationDisplay.js';
 import { attachConditionBar, attachLightBar, attachWearBar, attachChargeBar } from '../ui/conditionBar.js';
+import { groupDigits, setStackCount } from '../lib/gold.js';
 
 class DeltaApplier {
     constructor() {
@@ -151,7 +152,7 @@ class DeltaApplier {
 
         // Gold
         if (charDelta.gold !== undefined) {
-            this.updateElement('gold-amount', charDelta.gold);
+            this.updateElement('gold-amount', groupDigits(charDelta.gold));
         }
 
         // XP
@@ -357,12 +358,13 @@ class DeltaApplier {
         // Update quantity
         if (slotDelta.quantity !== undefined) {
             if (slotDelta.quantity > 1) {
+                const itemId = slotDelta.item_id || slotDiv.dataset.itemId;
                 if (existingQty) {
-                    existingQty.textContent = slotDelta.quantity;
+                    setStackCount(existingQty, itemId, slotDelta.quantity);
                 } else {
                     const qtyLabel = document.createElement('div');
                     qtyLabel.className = 'quantity-label absolute bottom-0 right-0 text-white text-xs px-1 bg-black bg-opacity-50';
-                    qtyLabel.textContent = slotDelta.quantity;
+                    setStackCount(qtyLabel, itemId, slotDelta.quantity);
                     slotDiv.appendChild(qtyLabel);
                 }
             } else {

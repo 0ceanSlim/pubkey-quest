@@ -415,6 +415,11 @@ func POIEnterHandler(w http.ResponseWriter, r *http.Request) {
 		partyShare(sess, []string{req.POIID}, "🗺️ "+sess.SaveData.D+" leads the party into "+poiData.Name+".")
 	}
 
+	// Going in stops you on the road: you come back out at its entrance, not
+	// further along (or at the far town).
+	if travel.GetEnvironmentData(sess.SaveData.Location) != nil {
+		sess.SaveData.TravelStopped = true
+	}
 	sess.ActivePOI = &poi.Session{POIID: req.POIID, Title: poiData.Name, Nodes: poiData.Nodes, CurrentNode: poiData.StartNode, Spends: true}
 	data := map[string]any{}
 	questsBefore := markQuests(&sess.SaveData)

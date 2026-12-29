@@ -17,6 +17,7 @@ import (
 
 	"pubkey-quest/cmd/server/game/locks"
 	"pubkey-quest/cmd/server/game/mining"
+	"pubkey-quest/cmd/server/game/numfmt"
 
 	"pubkey-quest/cmd/server/game/requirement"
 	"pubkey-quest/cmd/server/game/skillcheck"
@@ -33,19 +34,19 @@ type Choice struct {
 // StepResult is the outcome of resolving one node — everything the UI needs to
 // present it and everything the session needs to advance.
 type StepResult struct {
-	NodeID   string   `json:"node_id"`
-	Text     string   `json:"text,omitempty"`
-	Outcome  []string `json:"outcome,omitempty"` // what happened: check result, loot, damage…
-	Choices  []Choice `json:"choices,omitempty"` // present on choice nodes
-	Combat   string   `json:"combat,omitempty"`  // monster id — the caller bridges into combat
+	NodeID  string   `json:"node_id"`
+	Text    string   `json:"text,omitempty"`
+	Outcome []string `json:"outcome,omitempty"` // what happened: check result, loot, damage…
+	Choices []Choice `json:"choices,omitempty"` // present on choice nodes
+	Combat  string   `json:"combat,omitempty"`  // monster id — the caller bridges into combat
 	// CombatCount / CombatSurprise carry a monster node's authored group size and
 	// ambush flag (the player's ambush: the monsters are surprised) through to
 	// the combat bridge.
 	CombatCount    int      `json:"-"`
 	CombatSurprise bool     `json:"-"`
 	CombatArena    []string `json:"-"`
-	Next     string   `json:"next,omitempty"`    // node to resolve on "continue" (empty if choices/terminal)
-	Terminal bool     `json:"terminal"`
+	Next           string   `json:"next,omitempty"` // node to resolve on "continue" (empty if choices/terminal)
+	Terminal       bool     `json:"terminal"`
 
 	// CheckSkill / CheckSuccess report the result of a check (or passive_check)
 	// node so the caller can record a SkillCheckPassed event (advancing quest
@@ -72,8 +73,8 @@ type StepResult struct {
 
 // Deps injects the systems a node may touch, so the walker stays testable.
 type Deps struct {
-	Ctx         requirement.Context                    // choice gating + effective skill values
-	Rng         *rand.Rand                             // check rolls
+	Ctx         requirement.Context                            // choice gating + effective skill values
+	Rng         *rand.Rand                                     // check rolls
 	GrantReward func(save *types.SaveFile, r *types.POIReward) // XP/gold/items/effect
 	ApplyEffect func(save *types.SaveFile, effectID string)    // status effect
 	AddItem     func(save *types.SaveFile, itemID string, qty int)
@@ -280,7 +281,7 @@ func Resolve(node types.POIStep, nodeID string, save *types.SaveFile, deps Deps)
 				taken = deps.TakeGold(save, node.Cost.Gold)
 			}
 			if taken > 0 {
-				res.Outcome = append(res.Outcome, fmt.Sprintf("You're %d gold lighter.", taken))
+				res.Outcome = append(res.Outcome, fmt.Sprintf("You're %s gold lighter.", numfmt.Commas(taken)))
 			} else {
 				res.Outcome = append(res.Outcome, "Your purse was empty: they got nothing.")
 			}
@@ -497,7 +498,7 @@ func rewardSummary(r *types.POIReward) string {
 		parts = append(parts, fmt.Sprintf("%d XP", r.XP))
 	}
 	if r.Gold > 0 {
-		parts = append(parts, fmt.Sprintf("%d gold", r.Gold))
+		parts = append(parts, fmt.Sprintf("%s gold", numfmt.Commas(r.Gold)))
 	}
 	for _, it := range r.Items {
 		q := it.Quantity

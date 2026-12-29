@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	serverdb "pubkey-quest/cmd/server/db"
+	"pubkey-quest/cmd/server/game/numfmt"
 	gameSpells "pubkey-quest/cmd/server/game/spells"
 )
 
@@ -60,10 +61,10 @@ func MemorizeScrollHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.DryRun {
 		json.NewEncoder(w).Encode(map[string]interface{}{"success": true, "data": res,
-			"message": fmt.Sprintf("Commit %s to memory for %d gold and %s? The scroll is used up.", res.Name, res.Gold, hours)})
+			"message": fmt.Sprintf("Commit %s to memory for %s gold and %s? The scroll is used up.", res.Name, numfmt.Commas(res.Gold), hours)})
 		return
 	}
 	log.Printf("📖 Memorized %s for %s (%d gold, %d min)", res.SpellID, req.Npub, res.Gold, res.Minutes)
 	json.NewEncoder(w).Encode(map[string]interface{}{"success": true, "data": res, "color": "green",
-		"message": fmt.Sprintf("You commit %s to memory. (%d gold, %s)", res.Name, res.Gold, hours)})
+		"message": fmt.Sprintf("You commit %s to memory. (%s gold, %s)", res.Name, numfmt.Commas(res.Gold), hours)})
 }

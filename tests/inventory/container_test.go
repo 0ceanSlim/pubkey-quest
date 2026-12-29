@@ -199,3 +199,70 @@ func TestAddFromKeylessSlots(t *testing.T) {
 		t.Errorf("pouch contents[0] = %q, want arcane-powder", got)
 	}
 }
+
+func moveInPouch(t *testing.T, s *types.SaveFile, pouch, from, to int) {
+	t.Helper()
+	if _, err := inventory.HandleMoveInContainerAction(s, p(map[string]interface{}{
+		"container_slot": float64(pouch), "from_container_slot": float64(from), "to_container_slot": float64(to),
+	})); err != nil {
+		t.Fatalf("move %d→%d: %v", from, to, err)
+	}
+}
+
+func pouchItem(s *types.SaveFile, pouch, i int) (string, int) {
+	m, _ := pouchContents(s, pouch)[i].(map[string]interface{})
+	id, _ := m["item"].(string)
+	switch q := m["quantity"].(type) {
+	case float64:
+		return id, int(q)
+	case int:
+		return id, q
+	}
+	return id, 0
+}
+
+// A pouch rearranges like the pack: onto an empty slot it moves, onto another
+// item it swaps, onto the same item it stacks.
+func TestRearrangeInsideAPouch(t *testing.T) {
+	setup(t)
+	s := newSave(4, 20)
+	general(s)[0] = pouchSlot(0, 1) // arcane-powder ×1 in slot 0
+
+	moveInPouch(t, s, 0, 0, 3)
+	if id, _ := pouchItem(s, 0, 3); id != "arcane-powder" {
+		t.Fatalf("moved to slot 3: got %q", id)
+	}
+	if id, _ := pouchItem(s, 0, 0); id != "" {
+		t.Fatalf("slot 0 should be empty after the move, got %q", id)
+	}
+
+	pouchContents(s, 0)[1] = map[string]interface{}{"item": "bat-guano", "quantity": float64(2)}
+	moveInPouch(t, s, 0, 1, 3)
+	if a, _ := pouchItem(s, 0, 1); a != "arcane-powder" {
+		t.Errorf("swap: slot 1 = %q, want arcane-powder", a)
+	}
+	if b, n := pouchItem(s, 0, 3); b != "bat-guano" || n != 2 {
+		t.Errorf("swap: slot 3 = %q ×%d, want bat-guano ×2", b, n)
+	}
+
+	pouchContents(s, 0)[2] = map[string]interface{}{"item": "arcane-powder", "quantity": float64(1)}
+	moveInPouch(t, s, 0, 2, 1)
+	if id, n := pouchItem(s, 0, 1); id != "arcane-powder" || n != 2 {
+		t.Errorf("stack: slot 1 = %q ×%d, want arcane-powder ×2", id, n)
+	}
+	if id, _ := pouchItem(s, 0, 2); id != "" {
+		t.Errorf("stack: slot 2 should be empty, got %q", id)
+	}
+
+	// Out of range and empty-source moves are refused.
+	if _, err := inventory.HandleMoveInContainerAction(s, p(map[string]interface{}{
+		"container_slot": float64(0), "from_container_slot": float64(0), "to_container_slot": float64(9),
+	})); err == nil {
+		t.Error("a move past the pouch's last slot was allowed")
+	}
+	if _, err := inventory.HandleMoveInContainerAction(s, p(map[string]interface{}{
+		"container_slot": float64(0), "from_container_slot": float64(0), "to_container_slot": float64(2),
+	})); err == nil {
+		t.Error("moving an empty slot was allowed")
+	}
+}

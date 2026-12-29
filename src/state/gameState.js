@@ -442,10 +442,9 @@ export async function initializeGame() {
         await updateAllDisplays();
         finishLoading();
 
-        // Time runs by default: the world stops itself when something needs
-        // you (a fight, a find, hunger setting in), not because you sat still.
-        // (A party follower's clock is the leader's; play() leaves it alone.)
-        import('../systems/timeClock.js').then((m) => m.play()).catch(() => {});
+        // A loaded game starts paused (the server's clock starts stopped too):
+        // nothing happens to you while the page loads or while you get your
+        // bearings. The ▶ button, or any action that moves time, starts it.
 
         // Emit event to notify systems that game state is loaded and UI is ready
         // This allows time clock to sync to the correct time from save

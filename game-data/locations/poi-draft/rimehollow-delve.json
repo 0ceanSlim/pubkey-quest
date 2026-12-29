@@ -78,7 +78,7 @@
           "next": "depths-entry"
         },
         {
-          "label": "Work the face again.",
+          "label": "Work the face.",
           "next": "face"
         },
         {
@@ -184,7 +184,7 @@
       "text": "The gallery ends in a wall of solid ice. The only way out is back up the rope.",
       "choices": [
         {
-          "label": "Work the face again.",
+          "label": "Work the face.",
           "next": "depths-face"
         },
         {

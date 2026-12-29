@@ -22,6 +22,7 @@ import { smoothClock } from '../systems/smoothClock.js';
 import { eventBus } from '../lib/events.js';
 import { logger } from '../lib/logger.js';
 import { refreshGameState } from '../state/gameState.js';
+import { groupDigits } from '../lib/gold.js';
 
 // ─── Pixel icons ─────────────────────────────────────────────────────────────
 
@@ -204,7 +205,7 @@ function renderScene(box, flash) {
                 <div class="fs-card-text">
                     <div class="fs-card-name">${esc(c.size)} ${esc(c.species)}</div>
                     <div>${esc(c.weight)}</div>
-                    <div class="fs-card-value">${esc(c.value)} gold</div>
+                    <div class="fs-card-value">${groupDigits(c.value)} gold</div>
                 </div>
             </div>`;
         return;

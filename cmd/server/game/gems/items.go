@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/types"
 )
 
@@ -132,7 +133,7 @@ func gemItem(c *types.GemsConfig, g Gem) map[string]any {
 	item["description"] = fmt.Sprintf("%s, still in its rough skin: %s.", t.Description, carats(s))
 	item["sprite"] = "/res/img/items/gem-" + g.Type + "-uncut.png"
 	item["notes"] = []string{
-		fmt.Sprintf("Rough: its quality won't show until a jeweller cuts it (%d gold).", s.CutFee),
+		fmt.Sprintf("Rough: its quality won't show until a jeweller cuts it (%s gold).", numfmt.Commas(s.CutFee)),
 		"Sells as a standard cut gem would.",
 	}
 	return item
@@ -161,7 +162,7 @@ func pieceItem(c *types.GemsConfig, g Gem) map[string]any {
 	return map[string]any{
 		"id":          g.ID(),
 		"name":        Name(c, g),
-		"description": fmt.Sprintf("A %s of %d gold, set with a %s.", strings.ToLower(p.Name), p.Gold, gem),
+		"description": fmt.Sprintf("A %s of %s gold, set with a %s.", strings.ToLower(p.Name), numfmt.Commas(p.Gold), gem),
 		"type":        "Adventuring Gear",
 		"value":       value,
 		"rarity":      Rarity(value),

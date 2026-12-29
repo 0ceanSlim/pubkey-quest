@@ -13,6 +13,7 @@ import { eventBus } from '../lib/events.js';
 import { refreshGameState, getGroundItems, setGroundItems } from '../state/gameState.js';
 import { showMessage, showActionText } from './messaging.js';
 import { getItemById } from '../state/staticData.js';
+import { setStackCount } from '../lib/gold.js';
 
 // The GROUND button shows how many piles lie here, and lights up when any do.
 eventBus.on('ground:changed', (list) => {
@@ -124,7 +125,7 @@ export function openGroundModal() {
                 const quantityLabel = document.createElement('div');
                 quantityLabel.className = 'absolute bottom-0 right-0 text-white';
                 quantityLabel.style.fontSize = '10px';
-                quantityLabel.textContent = `${ground.quantity}`;
+                setStackCount(quantityLabel, ground.item, ground.quantity);
                 itemSlot.appendChild(quantityLabel);
             }
 

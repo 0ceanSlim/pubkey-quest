@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"pubkey-quest/cmd/server/game/events"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"slices"
 	"strings"
 
@@ -14,8 +15,8 @@ import (
 	"pubkey-quest/cmd/server/game/condition"
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/gameutil"
-	"pubkey-quest/cmd/server/game/npc"
 	"pubkey-quest/cmd/server/game/inventory"
+	"pubkey-quest/cmd/server/game/npc"
 	"pubkey-quest/cmd/server/game/shop"
 	"pubkey-quest/cmd/server/game/status"
 	"pubkey-quest/cmd/server/game/teleport"
@@ -469,7 +470,7 @@ func handleBuyFromShop(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]any{
 			"success": false,
-			"error":   fmt.Sprintf("Not enough gold (need %d, have %d)", totalCost, playerGold),
+			"error":   fmt.Sprintf("Not enough gold (need %s, have %s)", numfmt.Commas(totalCost), numfmt.Commas(playerGold)),
 		})
 		return
 	}
@@ -528,10 +529,10 @@ func handleBuyFromShop(w http.ResponseWriter, r *http.Request) {
 	// Build response message
 	var message string
 	if itemsAdded < transaction.Quantity {
-		message = fmt.Sprintf("Bought %dx %s for %d gold (inventory full - %d didn't fit)", itemsAdded, item.Name, actualCost, transaction.Quantity-itemsAdded)
+		message = fmt.Sprintf("Bought %dx %s for %s gold (inventory full - %d didn't fit)", itemsAdded, item.Name, numfmt.Commas(actualCost), transaction.Quantity-itemsAdded)
 		log.Printf("⚠️ Partial buy: %s bought %dx %s for %dg (%d didn't fit - inventory full)", transaction.Npub, itemsAdded, transaction.ItemID, actualCost, transaction.Quantity-itemsAdded)
 	} else {
-		message = fmt.Sprintf("Bought %dx %s for %d gold", itemsAdded, item.Name, actualCost)
+		message = fmt.Sprintf("Bought %dx %s for %s gold", itemsAdded, item.Name, numfmt.Commas(actualCost))
 		log.Printf("✅ Buy successful: %s bought %dx %s for %dg (IN MEMORY)", transaction.Npub, itemsAdded, transaction.ItemID, actualCost)
 	}
 
@@ -686,7 +687,7 @@ func handleSellToShop(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]any{
 			"success": false,
-			"error":   fmt.Sprintf("Merchant doesn't have enough gold (needs %d, has %d)", totalValue, merchantGold),
+			"error":   fmt.Sprintf("Merchant doesn't have enough gold (needs %s, has %s)", numfmt.Commas(totalValue), numfmt.Commas(merchantGold)),
 		})
 		return
 	}
@@ -757,7 +758,7 @@ func handleSellToShop(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
 		"success":     true,
-		"message":     fmt.Sprintf("Sold %dx %s for %dg", transaction.Quantity, item.Name, totalValue),
+		"message":     fmt.Sprintf("Sold %dx %s for %sg", transaction.Quantity, item.Name, numfmt.Commas(totalValue)),
 		"gold_earned": totalValue,
 		"new_gold":    playerGold + totalValue,
 		"items_sold":  transaction.Quantity,

@@ -409,7 +409,7 @@
           "next": "galleries-entry"
         },
         {
-          "label": "Work the face again.",
+          "label": "Work the face.",
           "next": "adit-face"
         },
         {
@@ -572,7 +572,7 @@
           "next": "deeps-entry"
         },
         {
-          "label": "Work the face again.",
+          "label": "Work the face.",
           "next": "galleries-face"
         },
         {

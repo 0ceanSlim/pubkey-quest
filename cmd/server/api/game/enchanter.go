@@ -11,6 +11,7 @@ import (
 	"pubkey-quest/cmd/server/game/gems"
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
+	"pubkey-quest/cmd/server/game/numfmt"
 	"pubkey-quest/types"
 )
 
@@ -147,7 +148,9 @@ func handleEnchant(session *GameSession, params map[string]any) (*GameActionResp
 	}
 	cfg := enchantConfig(npcID)
 	itemID, _ := params["item_id"].(string)
-	window := func() map[string]interface{} { return map[string]interface{}{"enchanter": enchanterWindow(state, npcID)} }
+	window := func() map[string]interface{} {
+		return map[string]interface{}{"enchanter": enchanterWindow(state, npcID)}
+	}
 	refuse := func(msg string) (*GameActionResponse, error) {
 		return &GameActionResponse{Success: false, Message: msg, Color: "yellow", Data: window()}, nil
 	}
@@ -166,7 +169,7 @@ func handleEnchant(session *GameSession, params map[string]any) (*GameActionResp
 	}
 	fee := gems.EnchantFee(c, g, cfg)
 	if gameutil.GetGoldQuantity(state) < fee {
-		return refuse(fmt.Sprintf("The work is %d gold. You don't have enough.", fee))
+		return refuse(fmt.Sprintf("The work is %s gold. You don't have enough.", numfmt.Commas(fee)))
 	}
 	// The piece goes on the table; it comes back as it was, or enchanted.
 	if !gameutil.ConsumeItem(state, itemID, 1) {
@@ -174,10 +177,10 @@ func handleEnchant(session *GameSession, params map[string]any) (*GameActionResp
 	}
 	gameutil.DeductGold(state, fee)
 	made := g
-	msg := fmt.Sprintf("✨ The stone wakes: %s. (Paid %d gold.)", itemName(g.ID()+types.EnchantedSuffix), fee)
+	msg := fmt.Sprintf("✨ The stone wakes: %s. (Paid %s gold.)", itemName(g.ID()+types.EnchantedSuffix), numfmt.Commas(fee))
 	failed := enchantRoll() >= gems.EnchantChance(c, g, cfg)
 	if failed {
-		msg = fmt.Sprintf("✨ The working slides off your %s: the stone won't wake this time. Your piece is unharmed. (Paid %d gold.)", gems.Name(c, g), fee)
+		msg = fmt.Sprintf("✨ The working slides off your %s: the stone won't wake this time. Your piece is unharmed. (Paid %s gold.)", gems.Name(c, g), numfmt.Commas(fee))
 	} else {
 		made.Enchanted = true
 	}
