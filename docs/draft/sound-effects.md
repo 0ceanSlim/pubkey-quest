@@ -101,6 +101,23 @@ Where the build differs from the plan below:
   once the last log line has played; a jingle ducks the music (`sfx:duck`).
 - **Not built:** the debug console's "Sounds" list.
 
+## Built: footsteps and fishing (2026-12-29, unplaytested, uncommitted)
+
+15 more sounds, approved over 2 rounds (artifact "Pubkey Quest: fishing and footstep sounds"), all synth.
+
+- **Footsteps** (client, `combatSystem.js` → Footsteps): `step-grass|dirt|sand|stone|water|deep|wood`, one per
+  square a token moves. The cell's terrain picks first (water, deep water; rough ground sounds like grass), else the
+  battlefield's floor: forest/grassland grass; default/mountain/hill/swamp dirt; desert/coast/arctic sand;
+  street/urban/cellar stone; interior wood. Caltrops, cover and the rest sound like their floor. Monster steps ride
+  the grid animation (`_ms` cadence, so they follow the fight speed); your steps play from `doMoveToCell` at
+  `_ms(300)`; party members' when a poll shows them moved. Others play at gain 0.6, and only one footfall plays per
+  90 ms however many tokens move. `play(cue, { gain })` takes the gain.
+- **Fishing** (server, `api/game/fishing_sfx.go`): each cue rides the `fish_*` response that shows it (`SFX`), so a
+  bite or an escape is never early: cast + plop (rod casts and recasts), bob (float twitches), bite (float dives),
+  reel (hooked, Reel, Give line), land (a catch or a find; Quick fish and the net too), snap + escape (the line
+  parts), escape (any other getaway). The client plays a response's fishing cues one after another
+  (`sfxSystem.playInTurn`) and loads the `fishing` group when the window opens.
+
 ## Plan (2026-12-19, approved)
 
 ### 1. First-pass cues (46)

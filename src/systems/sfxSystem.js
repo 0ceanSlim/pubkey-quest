@@ -9,7 +9,8 @@
  *
  * Nothing plays before the first click or key press (browsers need a
  * gesture); cues before that are dropped, not queued. Groups load lazily:
- * jingles on unlock, combat when a fight opens, music when its track is asked for.
+ * jingles on unlock, combat when a fight opens (the footsteps with it), fishing
+ * when the Cast & Reel window opens, music when its track is asked for.
  *
  * @module systems/sfxSystem
  */
@@ -116,8 +117,10 @@ function pickFile(entry, take) {
 
 /**
  * Play one cue now. Returns its length in seconds (0 if nothing played).
+ * `opts.gain` scales it (0–1) under its own volume: others' footsteps are
+ * quieter than yours.
  */
-export function play(cue) {
+export function play(cue, opts = {}) {
     if (!ctx || muted || volume <= 0 || !manifest) {
         if (ctx && !manifest) getManifest();
         return 0;
@@ -140,18 +143,18 @@ export function play(cue) {
         if (!buf) {
             // Not loaded yet: play it if it arrives at once, else let it go.
             const asked = performance.now();
-            loadFile(url).then(b => { if (b && performance.now() - asked < 400) startBuffer(entry, b, i * gap); });
+            loadFile(url).then(b => { if (b && performance.now() - asked < 400) startBuffer(entry, b, i * gap, opts.gain); });
             continue;
         }
         if (voices >= MAX_VOICES) break;
-        startBuffer(entry, buf, i * gap);
+        startBuffer(entry, buf, i * gap, opts.gain);
         length = Math.max(length, i * gap + buf.duration);
     }
     if (length && entry.duck) window.dispatchEvent(new CustomEvent('sfx:duck', { detail: { ms: length * 1000 } }));
     return length;
 }
 
-function startBuffer(entry, buf, after) {
+function startBuffer(entry, buf, after, gain = 1) {
     if (voices >= MAX_VOICES) return;
     {
         const src = ctx.createBufferSource();
@@ -159,7 +162,7 @@ function startBuffer(entry, buf, after) {
         const jitter = entry.jitter ?? 0;
         src.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
         const g = ctx.createGain();
-        g.gain.value = entry.volume ?? 0.6;
+        g.gain.value = (entry.volume ?? 0.6) * Math.max(0, Math.min(1, gain ?? 1));
         src.connect(g).connect(master);
         voices++;
         src.onended = () => { voices--; };
@@ -169,10 +172,18 @@ function startBuffer(entry, buf, after) {
 
 /**
  * Cues from a response outside the combat log: of several jingles only the
- * most important plays (two at once sound broken); the rest play as they are.
+ * most important plays (two at once sound broken); fishing sounds play one
+ * after another (the plop as the cast ends, the escape after the snap); the
+ * rest play as they are.
  */
 export function playCues(list) {
     if (!Array.isArray(list) || !list.length) return;
+    const fishing = list.filter(cue => manifest?.sounds[parseCue(cue).id]?.group === 'fishing');
+    if (fishing.length) {
+        playInTurn(fishing);
+        list = list.filter(cue => !fishing.includes(cue));
+        if (!list.length) return;
+    }
     let best = null;
     for (const cue of list) {
         const entry = manifest?.sounds[parseCue(cue).id];
@@ -187,6 +198,13 @@ export function playCues(list) {
         setTimeout(() => play(cue), delay);
         delay += JINGLE_GAP_MS;
     }
+}
+
+/** Each cue as the one before it ends (a sound not loaded yet waits the jingle gap). */
+function playInTurn(cues, i = 0) {
+    if (i >= cues.length) return;
+    const length = play(cues[i]);
+    setTimeout(() => playInTurn(cues, i + 1), Math.max(JINGLE_GAP_MS, length * 1000 - 40));
 }
 
 /**

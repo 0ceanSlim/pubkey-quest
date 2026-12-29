@@ -46,7 +46,7 @@ func TestRenderAllSounds(t *testing.T) {
 		if f.Sounds[strings.SplitN(id, ".", 2)[0]].Group == "music" {
 			max = 60
 		}
-		if r.Seconds < 0.03 || r.Seconds > max {
+		if r.Seconds < 0.02 || r.Seconds > max { // a footfall on stone is barely 0.03s
 			t.Errorf("%s: %.2fs long", id, r.Seconds)
 		}
 		rms, loud := level(r.WAV[44:], int(binary.LittleEndian.Uint16(r.WAV[34:36])))

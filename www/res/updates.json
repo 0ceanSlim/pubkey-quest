@@ -2,6 +2,14 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-29-footsteps-fishing-sounds",
+      "when": "December 29, 2026",
+      "icon": "👣",
+      "size": "minor",
+      "title": "Footsteps and fishing sounds",
+      "summary": "Fights now have footsteps that change with the ground: grass, dirt, sand, stone, wooden floors and splashing through water. Fishing has sound too: the cast, the plop, the bobber, the bite, the reel, and the catch, or the snap when it gets away."
+    },
+    {
       "id": "2026-12-29-mixed-companies",
       "when": "December 29, 2026",
       "icon": "🏕️",

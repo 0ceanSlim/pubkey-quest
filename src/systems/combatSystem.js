@@ -212,8 +212,10 @@ export function renderCombatState(cs) {
     // initiative carry `pos_before` (their spawn cell, before the opening move)
     // so their sprites enter from where they appeared instead of teleporting.
     const prevPos = _monsterPositions(_lastState);
+    const prevAllies = _allyPositions(_lastState);
     _lastState = cs;
     _pickTarget(cs);
+    _walkAllies(cs, prevAllies);
 
     // ── Target panel + turn-order strip ─────────────────────────────────────
     _renderTargetPanel(cs);
@@ -481,6 +483,7 @@ export async function doMoveToCell(x, y) {
     const npub = getNpub(), saveID = getSaveID();
     if (!npub || !saveID) return;
     try {
+        const from = _lastState?.player_pos;
         const resp = await combatPost('/api/combat/move', { npub, save_id: saveID, x, y });
         const cs = await resp.json();
         if (!resp.ok || !cs.success) {
@@ -489,6 +492,7 @@ export async function doMoveToCell(x, y) {
             return;
         }
         renderCombatState(cs);
+        _walkSteps(cs, from, cs.player_pos);
     } catch (err) {
         logger.error('doMoveToCell error:', err);
         _logError('Network error — could not process movement.');
@@ -2046,8 +2050,59 @@ function _scheduleGridSteps(cs, id, mover, startAt) {
             if (_lastState !== cs) return;
             _shownPos[id] = p;
             _paintGrid(cs);
+            _footstep(cs, p, _OTHERS_STEP_GAIN);
         }, Math.max(0, fireAt - performance.now()));
     });
+}
+
+// ─── Footsteps ────────────────────────────────────────────────────────────────
+// One quiet footfall per square a token moves (game-data/systems/sfx.json
+// step-*). Open ground sounds like the battlefield's floor; water, deep water
+// and rough ground have their own; caltrops, cover and the rest sound like the
+// floor they're on. Monster steps keep the grid's cadence (so they follow the
+// fight speed), and however many tokens move at once only one footfall plays
+// per _STEP_GAP_MS: a pack of six is a patter, not a pile-up.
+const _STEP_FLOOR = {
+    forest: 'grass', grassland: 'grass',
+    default: 'dirt', mountain: 'dirt', hill: 'dirt', swamp: 'dirt',
+    desert: 'sand', coast: 'sand', arctic: 'sand',
+    street: 'stone', urban: 'stone', cellar: 'stone',
+    interior: 'wood',
+};
+const _STEP_CELL = { water: 'water', deep_water: 'deep', difficult: 'grass' };
+const _STEP_GAP_MS = 90;
+const _YOUR_STEP_MS = 300;      // your token jumps; its steps play at this cadence
+const _OTHERS_STEP_GAIN = 0.6;  // monsters' and allies' steps, under yours
+let _lastStepAt = -1e9;
+
+function _footstep(cs, p, gain = 1) {
+    const now = performance.now();
+    if (now - _lastStepAt < _STEP_GAP_MS) return;
+    _lastStepAt = now;
+    const kind = _STEP_CELL[_terrainAt(cs, p.x, p.y)] || _STEP_FLOOR[cs?.grid?.battlefield] || 'dirt';
+    playSfx(`step-${kind}`, { gain });
+}
+
+/** Footsteps along a token's move from → to, one per square. */
+function _walkSteps(cs, from, to, gain = 1) {
+    if (!from || !to || (from.x === to.x && from.y === to.y)) return;
+    _chebyshevPath(from, to).forEach((p, i) => {
+        setTimeout(() => { if (_lastState === cs) _footstep(cs, p, gain); }, i * _ms(_YOUR_STEP_MS));
+    });
+}
+
+/** Where each party member stands, by id. */
+function _allyPositions(cs) {
+    const out = {};
+    for (const a of (cs?.allies ?? [])) if (a.pos) out[a.id] = a.pos;
+    return out;
+}
+
+/** Party members who moved since the last look (not you: your own move plays from doMoveToCell). */
+function _walkAllies(cs, prev) {
+    for (const a of (cs.allies ?? [])) {
+        if (!a.you && !a.fled && a.pos && prev[a.id]) _walkSteps(cs, prev[a.id], a.pos, _OTHERS_STEP_GAIN);
+    }
 }
 
 // ─── Flair popups ─────────────────────────────────────────────────────────────

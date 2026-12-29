@@ -14,6 +14,9 @@
  *
  * Keys: W wait · Space strike · R reel · H hold · G give · C recast · Esc stop.
  *
+ * Sounds come from the server with each move (api/game/fishing_sfx.go), so
+ * they never run ahead of what the window shows; this only loads them.
+ *
  * @module ui/fishing
  */
 
@@ -23,6 +26,7 @@ import { eventBus } from '../lib/events.js';
 import { logger } from '../lib/logger.js';
 import { refreshGameState } from '../state/gameState.js';
 import { groupDigits } from '../lib/gold.js';
+import { loadGroup as loadSfxGroup } from '../systems/sfxSystem.js';
 
 // ─── Pixel icons ─────────────────────────────────────────────────────────────
 
@@ -118,6 +122,7 @@ export async function openFishing({ kind, node = '' }) {
         return { status: 'refused', data: null, message: err.message };
     }
     const win = result.data?.window || {};
+    loadSfxGroup('fishing');
     return new Promise((resolve) => {
         open = {
             kind, node, win, view: null,

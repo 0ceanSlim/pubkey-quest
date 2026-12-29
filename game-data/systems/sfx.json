@@ -648,6 +648,136 @@
         ]
       }
     },
+    "step-grass": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, on grass: open ground in forest and grassland, and rough ground (the 'difficult' cells) anywhere.",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "grass-1": {"layers": [{"noise": {"attack": 0.002, "release": 0.05, "from_hz": 170, "mode": "low"}, "gain": 0.8}, {"noise": {"attack": 0.012, "release": 0.09, "from_hz": 3200, "to_hz": 2400, "q": 0.7}, "gain": 0.7}]},
+        "grass-3": {"layers": [{"noise": {"attack": 0.002, "release": 0.045, "from_hz": 190, "mode": "low"}, "gain": 0.7}, {"noise": {"attack": 0.02, "release": 0.11, "from_hz": 2600, "to_hz": 4000, "q": 0.6, "curve": 1.5}, "gain": 0.6}]}
+      }
+    },
+    "step-dirt": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, on packed earth: roads and open ground with no other floor, and the mountain, hill and swamp battlefields.",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "dirt-3": {"layers": [{"noise": {"attack": 0.002, "release": 0.06, "from_hz": 200, "mode": "low"}, "gain": 0.9}, {"noise": {"attack": 0.003, "release": 0.05, "from_hz": 700, "to_hz": 500, "q": 1.5}, "gain": 0.7}]}
+      }
+    },
+    "step-sand": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, on sand or snow: desert, coast and arctic battlefields.",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "sand-1": {"layers": [{"noise": {"attack": 0.002, "release": 0.05, "from_hz": 140, "mode": "low"}, "gain": 0.5}, {"noise": {"attack": 0.02, "release": 0.13, "from_hz": 1600, "to_hz": 900, "q": 0.8, "curve": 1.5}, "gain": 0.7}]},
+        "sand-2": {"layers": [{"noise": {"attack": 0.002, "release": 0.05, "from_hz": 150, "mode": "low"}, "gain": 0.4}, {"noise": {"attack": 0.03, "release": 0.15, "from_hz": 1300, "to_hz": 800, "q": 0.7, "curve": 1.8}, "gain": 0.7}]},
+        "sand-3": {"layers": [{"noise": {"attack": 0.002, "release": 0.04, "from_hz": 160, "mode": "low"}, "gain": 0.5}, {"noise": {"attack": 0.015, "release": 0.11, "from_hz": 2000, "to_hz": 1100, "q": 0.9, "curve": 1.5}, "gain": 0.6}, {"noise": {"attack": 0.001, "release": 0.01, "from_hz": 3500, "q": 1.5}, "repeat": 3, "every": 0.02, "scatter": 0.02, "gain": 0.3}]}
+      }
+    },
+    "step-stone": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, on stone: street, urban and cellar battlefields.",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "stone-1": {"layers": [{"noise": {"attack": 0.002, "release": 0.03, "from_hz": 220, "mode": "low"}, "gain": 0.8}, {"noise": {"attack": 0.001, "release": 0.025, "from_hz": 3200, "q": 2.0}, "gain": 0.7}]},
+        "stone-2": {"layers": [{"noise": {"attack": 0.002, "release": 0.025, "from_hz": 260, "mode": "low"}, "gain": 0.7}, {"noise": {"attack": 0.001, "release": 0.02, "from_hz": 4000, "q": 2.5}, "gain": 0.6}]},
+        "stone-3": {"layers": [{"noise": {"attack": 0.002, "release": 0.035, "from_hz": 200, "mode": "low"}, "gain": 0.8}, {"noise": {"attack": 0.001, "release": 0.03, "from_hz": 2600, "q": 1.8}, "gain": 0.7}]}
+      }
+    },
+    "step-water": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, into a shallow water cell.",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "water-1": {"layers": [{"noise": {"attack": 0.005, "release": 0.18, "from_hz": 900, "to_hz": 2200, "q": 0.8, "mode": "high", "curve": 2}, "gain": 0.7}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 1500, "to_hz": 2800, "q": 10}, "delay": 0.05, "repeat": 3, "every": 0.05, "scatter": 0.03, "gain": 0.4}]},
+        "water-2": {"layers": [{"noise": {"attack": 0.008, "release": 0.2, "from_hz": 700, "to_hz": 1800, "q": 0.7, "mode": "high", "curve": 2.2}, "gain": 0.7}, {"noise": {"attack": 0.003, "release": 0.05, "from_hz": 1200, "to_hz": 2400, "q": 12}, "delay": 0.07, "repeat": 2, "every": 0.06, "scatter": 0.03, "gain": 0.45}]},
+        "water-3": {"layers": [{"noise": {"attack": 0.004, "release": 0.15, "from_hz": 1100, "to_hz": 2600, "q": 0.9, "mode": "high", "curve": 2}, "gain": 0.6}, {"noise": {"attack": 0.003, "release": 0.035, "from_hz": 1800, "to_hz": 3200, "q": 10}, "delay": 0.04, "repeat": 4, "every": 0.035, "scatter": 0.03, "gain": 0.35}]}
+      }
+    },
+    "step-deep": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, into a deep water cell.",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "deep-1": {"layers": [{"noise": {"attack": 0.06, "release": 0.25, "from_hz": 700, "to_hz": 300, "mode": "low", "curve": 1.5}, "gain": 0.9}, {"noise": {"attack": 0.04, "release": 0.2, "from_hz": 350, "to_hz": 800, "q": 4}, "gain": 0.5}]},
+        "deep-2": {"layers": [{"noise": {"attack": 0.08, "release": 0.3, "from_hz": 600, "to_hz": 260, "mode": "low", "curve": 1.5}, "gain": 0.9}, {"noise": {"attack": 0.05, "release": 0.22, "from_hz": 300, "to_hz": 700, "q": 5}, "gain": 0.5}]},
+        "deep-3": {"layers": [{"noise": {"attack": 0.05, "release": 0.22, "from_hz": 800, "to_hz": 350, "mode": "low", "curve": 1.5}, "gain": 0.9}, {"noise": {"attack": 0.03, "release": 0.18, "from_hz": 420, "to_hz": 900, "q": 4}, "gain": 0.5}]}
+      }
+    },
+    "step-wood": {
+      "group": "combat", "trigger": "One footfall per square moved in a fight, on a wooden floor: interior battlefields (inns, houses, shops).",
+      "volume": 0.28, "jitter": 0.07, "bits": 16,
+      "variants": {
+        "wood-4": {"layers": [{"noise": {"attack": 0.002, "release": 0.06, "from_hz": 140, "mode": "low"}, "gain": 0.9}, {"noise": {"attack": 0.001, "release": 0.04, "from_hz": 800, "q": 1.2}, "gain": 0.6}, {"noise": {"attack": 0.001, "release": 0.01, "from_hz": 2600, "q": 1.5}, "gain": 0.3}]},
+        "wood-5": {"layers": [{"noise": {"attack": 0.002, "release": 0.07, "from_hz": 120, "mode": "low"}, "gain": 1.0}, {"noise": {"attack": 0.001, "release": 0.03, "from_hz": 1100, "q": 1.0}, "gain": 0.5}, {"noise": {"attack": 0.001, "release": 0.02, "from_hz": 700, "q": 1.2}, "delay": 0.05, "gain": 0.25}]},
+        "wood-6": {"layers": [{"noise": {"attack": 0.002, "release": 0.05, "from_hz": 160, "mode": "low"}, "gain": 0.9}, {"noise": {"attack": 0.001, "release": 0.035, "from_hz": 1000, "to_hz": 650, "q": 1.0}, "gain": 0.6}, {"noise": {"attack": 0.001, "release": 0.01, "from_hz": 3000, "q": 1.5}, "gain": 0.25}]}
+      }
+    },
+    "fish-cast": {
+      "group": "fishing", "trigger": "Cast & Reel: you cast (with a rod, and on a recast).",
+      "volume": 0.45, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t1": {"layers": [{"noise": {"attack": 0.08, "release": 0.12, "from_hz": 600, "to_hz": 2400, "q": 1.5, "curve": 1.5}}, {"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 3400, "q": 3}, "repeat": 22, "every": 0.018, "scatter": 0.0026999999999999997, "gain": 0.4, "delay": 0.12}]},
+        "t2": {"layers": [{"noise": {"attack": 0.05, "release": 0.09, "from_hz": 800, "to_hz": 3000, "q": 1.8, "curve": 1.5}}, {"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 3800, "q": 3}, "repeat": 30, "every": 0.014, "scatter": 0.0021, "gain": 0.35, "delay": 0.09}]},
+        "t3": {"layers": [{"noise": {"attack": 0.1, "release": 0.16, "from_hz": 500, "to_hz": 2000, "q": 1.3, "curve": 1.5}}, {"noise": {"attack": 0.2, "release": 0.3, "from_hz": 2500, "to_hz": 4500, "q": 0.8}, "delay": 0.12, "gain": 0.25}]}
+      }
+    },
+    "fish-plop": {
+      "group": "fishing", "trigger": "Cast & Reel: the lure lands, as the cast ends (sent with fish-cast).",
+      "volume": 0.45, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t2": {"layers": [{"noise": {"attack": 0.004, "release": 0.12, "from_hz": 700, "to_hz": 220, "q": 14}}, {"noise": {"attack": 0.003, "release": 0.05, "from_hz": 1600, "to_hz": 3000, "q": 10}, "delay": 0.08, "repeat": 2, "every": 0.06, "gain": 0.3}]}
+      }
+    },
+    "fish-bob": {
+      "group": "fishing", "trigger": "Cast & Reel: the float twitches (a nibble, not yet a bite).",
+      "volume": 0.35, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t1": {"layers": [{"noise": {"attack": 0.003, "release": 0.05, "from_hz": 700, "to_hz": 1100, "q": 14}}]},
+        "t2": {"layers": [{"noise": {"attack": 0.003, "release": 0.045, "from_hz": 650, "to_hz": 1000, "q": 14}}, {"noise": {"attack": 0.003, "release": 0.05, "from_hz": 750, "to_hz": 1200, "q": 14}, "delay": 0.11, "gain": 0.7}]},
+        "t3": {"layers": [{"noise": {"attack": 0.004, "release": 0.06, "from_hz": 500, "to_hz": 850, "q": 16}}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 900, "to_hz": 1400, "q": 12}, "delay": 0.07, "gain": 0.5}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 800, "to_hz": 1250, "q": 12}, "delay": 0.16, "gain": 0.35}]}
+      }
+    },
+    "fish-bite": {
+      "group": "fishing", "trigger": "Cast & Reel: the float dives under (or the shadow comes in close): time to strike.",
+      "volume": 0.55, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t4": {"layers": [{"noise": {"attack": 0.004, "release": 0.12, "from_hz": 700, "to_hz": 220, "q": 14}, "gain": 0.6}, {"noise": {"attack": 0.002, "release": 0.2, "from_hz": 700, "to_hz": 2400, "mode": "high", "curve": 2.2}}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 1800, "to_hz": 3200, "q": 10}, "delay": 0.06, "repeat": 4, "every": 0.04, "scatter": 0.02, "gain": 0.4}]},
+        "t5": {"layers": [{"noise": {"attack": 0.002, "release": 0.2, "from_hz": 700, "to_hz": 2400, "mode": "high", "curve": 2.2}}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 1800, "to_hz": 3200, "q": 10}, "delay": 0.06, "repeat": 4, "every": 0.04, "scatter": 0.02, "gain": 0.4}, {"noise": {"attack": 0.002, "release": 0.14, "from_hz": 800, "to_hz": 2200, "mode": "high", "curve": 2.2}, "delay": 0.16, "gain": 0.55}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 1900, "to_hz": 3300, "q": 10}, "delay": 0.2, "repeat": 2, "every": 0.04, "scatter": 0.02, "gain": 0.3}]},
+        "t6": {"layers": [{"noise": {"attack": 0.01, "release": 0.12, "from_hz": 1500, "to_hz": 4000, "q": 1.2, "curve": 1.5}, "gain": 0.3}, {"noise": {"attack": 0.002, "release": 0.2, "from_hz": 700, "to_hz": 2400, "mode": "high", "curve": 2.2}}, {"noise": {"attack": 0.003, "release": 0.04, "from_hz": 1800, "to_hz": 3200, "q": 10}, "delay": 0.06, "repeat": 6, "every": 0.035, "scatter": 0.02, "gain": 0.4}]}
+      }
+    },
+    "fish-reel": {
+      "group": "fishing", "trigger": "Cast & Reel: a fish is hooked, and each Reel or Give line in the fight.",
+      "volume": 0.35, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t1": {"layers": [{"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 2600, "q": 3}, "repeat": 16, "every": 0.045, "scatter": 0.00675, "gain": 1.0, "delay": 0}, {"noise": {"attack": 0.05, "release": 0.1, "from_hz": 280, "mode": "low", "hold": 0.55}, "gain": 0.25}]},
+        "t2": {"layers": [{"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 2800, "q": 3}, "repeat": 24, "every": 0.03, "scatter": 0.0045, "gain": 1.0, "delay": 0}, {"noise": {"attack": 0.05, "release": 0.1, "from_hz": 300, "mode": "low", "hold": 0.55}, "gain": 0.25}]},
+        "t3": {"layers": [{"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 3200, "q": 3}, "repeat": 36, "every": 0.02, "scatter": 0.003, "gain": 1.0, "delay": 0}, {"noise": {"attack": 0.05, "release": 0.1, "from_hz": 340, "mode": "low", "hold": 0.55}, "gain": 0.3}]}
+      }
+    },
+    "fish-land": {
+      "group": "fishing", "trigger": "Fishing: a catch comes out of the water (Cast & Reel, Quick fish, the net, bare hands, or something fished up).",
+      "volume": 0.5, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t4": {"layers": [{"noise": {"attack": 0.01, "release": 0.2, "from_hz": 900, "to_hz": 2200, "mode": "high", "curve": 2}, "gain": 0.7}, {"noise": {"attack": 0.002, "release": 0.05, "from_hz": 220, "mode": "low"}, "gain": 0.8, "delay": 0.3}, {"noise": {"attack": 0.002, "release": 0.04, "from_hz": 240, "mode": "low"}, "gain": 0.6, "delay": 0.42}, {"noise": {"attack": 0.002, "release": 0.03, "from_hz": 260, "mode": "low"}, "gain": 0.4, "delay": 0.5}, {"tune": {"bpm": 180, "voices": [{"wave": "triangle", "volume": 0.6, "decay": 0.35, "sustain": 0.3, "notes": "C5/16 E5/16 G5/16 C6/8"}]}, "delay": 0.55, "gain": 0.22}]},
+        "t5": {"layers": [{"noise": {"attack": 0.01, "release": 0.2, "from_hz": 900, "to_hz": 2200, "mode": "high", "curve": 2}, "gain": 0.7}, {"noise": {"attack": 0.002, "release": 0.05, "from_hz": 220, "mode": "low"}, "gain": 0.8, "delay": 0.3}, {"noise": {"attack": 0.002, "release": 0.04, "from_hz": 240, "mode": "low"}, "gain": 0.6, "delay": 0.42}, {"noise": {"attack": 0.002, "release": 0.03, "from_hz": 260, "mode": "low"}, "gain": 0.4, "delay": 0.5}, {"tune": {"bpm": 180, "voices": [{"wave": "triangle", "volume": 0.6, "decay": 0.35, "sustain": 0.3, "notes": "G5/16 C6/8"}]}, "delay": 0.45, "gain": 0.25}]},
+        "t6": {"layers": [{"noise": {"attack": 0.01, "release": 0.2, "from_hz": 900, "to_hz": 2200, "mode": "high", "curve": 2}, "gain": 0.7}, {"noise": {"attack": 0.002, "release": 0.05, "from_hz": 220, "mode": "low"}, "gain": 0.8, "delay": 0.3}, {"noise": {"attack": 0.002, "release": 0.04, "from_hz": 240, "mode": "low"}, "gain": 0.6, "delay": 0.42}, {"noise": {"attack": 0.002, "release": 0.03, "from_hz": 260, "mode": "low"}, "gain": 0.4, "delay": 0.5}, {"tune": {"bpm": 180, "voices": [{"wave": "triangle", "volume": 0.6, "decay": 0.35, "sustain": 0.3, "notes": "C5/16 E5/16 G5/16 C6/8"}]}, "delay": 0.3, "gain": 0.3}]}
+      }
+    },
+    "fish-snap": {
+      "group": "fishing", "trigger": "Cast & Reel: the line snaps (followed by fish-escape).",
+      "volume": 0.5, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t4": {"layers": [{"noise": {"attack": 0.001, "release": 0.04, "from_hz": 3500, "q": 1.5}, "gain": 0.8}, {"ring": {"hz": 2200, "partials": [[1, 0.06, 1], [2.4, 0.04, 0.4]], "strike": 0.6}, "gain": 0.35}, {"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 3000, "q": 3}, "repeat": 20, "every": 0.012, "scatter": 0.0018, "gain": 0.4, "delay": 0.05}]},
+        "t5": {"layers": [{"noise": {"attack": 0.001, "release": 0.04, "from_hz": 3500, "q": 1.5}, "gain": 0.8}, {"noise": {"attack": 0.001, "release": 0.06, "from_hz": 1200, "to_hz": 400, "q": 2}, "gain": 0.6}, {"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 3000, "q": 3}, "repeat": 20, "every": 0.012, "scatter": 0.0018, "gain": 0.4, "delay": 0.04}]},
+        "t6": {"layers": [{"noise": {"attack": 0.001, "release": 0.04, "from_hz": 3500, "q": 1.5}, "gain": 0.8}, {"ring": {"hz": 2200, "partials": [[1, 0.1, 1], [2.4, 0.06, 0.4]], "strike": 0.5}, "gain": 0.15}, {"noise": {"attack": 0.0008, "release": 0.008, "from_hz": 3000, "q": 3}, "repeat": 24, "every": 0.01, "scatter": 0.0015, "fade": 0.9, "gain": 0.4, "delay": 0.04}]}
+      }
+    },
+    "fish-escape": {
+      "group": "fishing", "trigger": "Cast & Reel: a hooked fish gets away (thrown hook, slack line, a snap, letting it go, a barehand grab that slips).",
+      "volume": 0.45, "jitter": 0.04, "bits": 16,
+      "variants": {
+        "t4": {"layers": [{"noise": {"attack": 0.004, "release": 0.1, "from_hz": 900, "to_hz": 250, "q": 12}}, {"noise": {"attack": 0.004, "release": 0.25, "from_hz": 700, "to_hz": 1800, "mode": "high", "curve": 2}, "delay": 0.05, "gain": 0.6}, {"tune": {"bpm": 160, "voices": [{"wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.5, "sustain": 0.3, "notes": "G4/16 E4/16 C4/8"}]}, "delay": 0.3, "gain": 0.25}]},
+        "t5": {"layers": [{"noise": {"attack": 0.004, "release": 0.1, "from_hz": 900, "to_hz": 250, "q": 12}}, {"noise": {"attack": 0.004, "release": 0.25, "from_hz": 700, "to_hz": 1800, "mode": "high", "curve": 2}, "delay": 0.05, "gain": 0.6}, {"tune": {"bpm": 160, "voices": [{"wave": "square", "duty": 0.5, "volume": 0.5, "decay": 0.5, "sustain": 0.3, "notes": "E4/16 D#4/16 D4/16 C#4/4"}]}, "delay": 0.3, "gain": 0.22}]},
+        "t6": {"layers": [{"noise": {"attack": 0.004, "release": 0.1, "from_hz": 900, "to_hz": 250, "q": 12}}, {"noise": {"attack": 0.004, "release": 0.25, "from_hz": 700, "to_hz": 1800, "mode": "high", "curve": 2}, "delay": 0.05, "gain": 0.6}, {"tune": {"bpm": 160, "voices": [{"wave": "triangle", "volume": 0.6, "decay": 0.35, "sustain": 0.3, "notes": "E4/16 D#4/16 D4/16 C#4/4"}]}, "delay": 0.3, "gain": 0.3}]}
+      }
+    },
     "music-fight-easy": {
       "group": "music", "trigger": "Fight music for a trivial or easy fight (the guardrail's bands): bright skirmish. Loops; a random take each fight.",
       "volume": 0.5, "jitter": 0,

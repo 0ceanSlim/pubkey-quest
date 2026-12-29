@@ -75,6 +75,16 @@ const (
 	SaveKept      = "save-kept"
 	Coins         = "coins"
 	Error         = "error"
+
+	// Fishing (api/game/fishing_sfx.go): each rides the response that shows it.
+	FishCast   = "fish-cast"
+	FishPlop   = "fish-plop"
+	FishBob    = "fish-bob"
+	FishBite   = "fish-bite"
+	FishReel   = "fish-reel"
+	FishLand   = "fish-land"
+	FishSnap   = "fish-snap"
+	FishEscape = "fish-escape"
 )
 
 // Server lists every cue the server sends. The validator checks each has a sound.
@@ -84,11 +94,15 @@ var Server = []string{
 	Heal, Buff, Condition, Drink, DrinkWater, Rage, Ki, SneakAttack,
 	CryBeast, CryHumanoid, CryUndead, CryMonstrous, CryOther, FightStart, Flee, Victory, Defeat,
 	LevelUp, QuestAccepted, QuestStep, QuestComplete, Badge, Discover, SaveKept, Coins, Error,
+	FishCast, FishPlop, FishBob, FishBite, FishReel, FishLand, FishSnap, FishEscape,
 }
 
 // Client lists the sounds the client plays on its own: your-turn (party fights,
-// on the your_turn edge) and the fight music, picked by the state's difficulty.
-var Client = []string{"your-turn", "music-fight-easy", "music-fight-fair", "music-fight-tough", "music-fight-deadly"}
+// on the your_turn edge), the fight music, picked by the state's difficulty,
+// the footsteps on the fight grid (one per square, by the cell's terrain and the
+// battlefield).
+var Client = []string{"your-turn", "music-fight-easy", "music-fight-fair", "music-fight-tough", "music-fight-deadly",
+	"step-grass", "step-dirt", "step-sand", "step-stone", "step-water", "step-deep", "step-wood"}
 
 // Tag appends cues to a log line. No cues, no change.
 func Tag(line string, cues ...string) string {

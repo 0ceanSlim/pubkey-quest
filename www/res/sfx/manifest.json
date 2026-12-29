@@ -1,5 +1,5 @@
 {
-  "version": "c151444c13cc",
+  "version": "2e4e561368a3",
   "sounds": {
     "badge": {
       "file": "/res/sfx/badge.wav?v=7fa17c74",
@@ -204,6 +204,92 @@
       "jitter": 0,
       "priority": 50,
       "seconds": 1.377
+    },
+    "fish-bite": {
+      "variants": {
+        "t4": "/res/sfx/fish-bite.t4.wav?v=6f876690",
+        "t5": "/res/sfx/fish-bite.t5.wav?v=e0d2c443",
+        "t6": "/res/sfx/fish-bite.t6.wav?v=d75b39e6"
+      },
+      "group": "fishing",
+      "volume": 0.55,
+      "jitter": 0.04,
+      "seconds": 0.301
+    },
+    "fish-bob": {
+      "variants": {
+        "t1": "/res/sfx/fish-bob.t1.wav?v=9dce7348",
+        "t2": "/res/sfx/fish-bob.t2.wav?v=5a0fec7b",
+        "t3": "/res/sfx/fish-bob.t3.wav?v=914dc196"
+      },
+      "group": "fishing",
+      "volume": 0.35,
+      "jitter": 0.04,
+      "seconds": 0.202
+    },
+    "fish-cast": {
+      "variants": {
+        "t1": "/res/sfx/fish-cast.t1.wav?v=6a480bbd",
+        "t2": "/res/sfx/fish-cast.t2.wav?v=81a7c7a2",
+        "t3": "/res/sfx/fish-cast.t3.wav?v=5c0dd43e"
+      },
+      "group": "fishing",
+      "volume": 0.45,
+      "jitter": 0.04,
+      "seconds": 0.62
+    },
+    "fish-escape": {
+      "variants": {
+        "t4": "/res/sfx/fish-escape.t4.wav?v=e3083c1f",
+        "t5": "/res/sfx/fish-escape.t5.wav?v=ffc48abf",
+        "t6": "/res/sfx/fish-escape.t6.wav?v=7171997b"
+      },
+      "group": "fishing",
+      "volume": 0.45,
+      "jitter": 0.04,
+      "seconds": 0.956
+    },
+    "fish-land": {
+      "variants": {
+        "t4": "/res/sfx/fish-land.t4.wav?v=042f547f",
+        "t5": "/res/sfx/fish-land.t5.wav?v=5b20192a",
+        "t6": "/res/sfx/fish-land.t6.wav?v=e57eb8f7"
+      },
+      "group": "fishing",
+      "volume": 0.5,
+      "jitter": 0.04,
+      "seconds": 0.966
+    },
+    "fish-plop": {
+      "variants": {
+        "t2": "/res/sfx/fish-plop.t2.wav?v=68666a4e"
+      },
+      "group": "fishing",
+      "volume": 0.45,
+      "jitter": 0.04,
+      "seconds": 0.192
+    },
+    "fish-reel": {
+      "variants": {
+        "t1": "/res/sfx/fish-reel.t1.wav?v=828cf6c5",
+        "t2": "/res/sfx/fish-reel.t2.wav?v=7d9446fb",
+        "t3": "/res/sfx/fish-reel.t3.wav?v=9f5c8e72"
+      },
+      "group": "fishing",
+      "volume": 0.35,
+      "jitter": 0.04,
+      "seconds": 0.708
+    },
+    "fish-snap": {
+      "variants": {
+        "t4": "/res/sfx/fish-snap.t4.wav?v=c398d8ad",
+        "t5": "/res/sfx/fish-snap.t5.wav?v=e218bf12",
+        "t6": "/res/sfx/fish-snap.t6.wav?v=cfcd4c84"
+      },
+      "group": "fishing",
+      "volume": 0.5,
+      "jitter": 0.04,
+      "seconds": 0.286
     },
     "flee": {
       "file": "/res/sfx/flee.wav?v=8982fb73",
@@ -460,6 +546,80 @@
       "volume": 0.5,
       "jitter": 0.05,
       "seconds": 0.278
+    },
+    "step-deep": {
+      "variants": {
+        "deep-1": "/res/sfx/step-deep.deep-1.wav?v=ad810d0a",
+        "deep-2": "/res/sfx/step-deep.deep-2.wav?v=53482ae9",
+        "deep-3": "/res/sfx/step-deep.deep-3.wav?v=785b4116"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.38
+    },
+    "step-dirt": {
+      "variants": {
+        "dirt-3": "/res/sfx/step-dirt.dirt-3.wav?v=a0652a82"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.061
+    },
+    "step-grass": {
+      "variants": {
+        "grass-1": "/res/sfx/step-grass.grass-1.wav?v=8d255d3e",
+        "grass-3": "/res/sfx/step-grass.grass-3.wav?v=2423d356"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.129
+    },
+    "step-sand": {
+      "variants": {
+        "sand-1": "/res/sfx/step-sand.sand-1.wav?v=07fd7bac",
+        "sand-2": "/res/sfx/step-sand.sand-2.wav?v=a8407f05",
+        "sand-3": "/res/sfx/step-sand.sand-3.wav?v=565ef6ea"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.18
+    },
+    "step-stone": {
+      "variants": {
+        "stone-1": "/res/sfx/step-stone.stone-1.wav?v=b6adf18e",
+        "stone-2": "/res/sfx/step-stone.stone-2.wav?v=c8dec33d",
+        "stone-3": "/res/sfx/step-stone.stone-3.wav?v=551c5466"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.036
+    },
+    "step-water": {
+      "variants": {
+        "water-1": "/res/sfx/step-water.water-1.wav?v=29d37955",
+        "water-2": "/res/sfx/step-water.water-2.wav?v=1e54aa1c",
+        "water-3": "/res/sfx/step-water.water-3.wav?v=a6606954"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.207
+    },
+    "step-wood": {
+      "variants": {
+        "wood-4": "/res/sfx/step-wood.wood-4.wav?v=e0fbd75e",
+        "wood-5": "/res/sfx/step-wood.wood-5.wav?v=60eaa64f",
+        "wood-6": "/res/sfx/step-wood.wood-6.wav?v=de70ba0c"
+      },
+      "group": "combat",
+      "volume": 0.28,
+      "jitter": 0.07,
+      "seconds": 0.071
     },
     "victory": {
       "file": "/res/sfx/victory.wav?v=a8ff4f22",

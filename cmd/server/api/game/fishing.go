@@ -355,7 +355,7 @@ func handleFishBegin(sess *session.GameSession, params map[string]any) (*GameAct
 	case bait == "":
 		msg = "You cast a bare hook. Something might be hungry enough."
 	}
-	return &GameActionResponse{Success: true, Message: msg, Color: "blue", Data: map[string]any{
+	return &GameActionResponse{Success: true, Message: msg, Color: "blue", SFX: fishCastCues(barehand), Data: map[string]any{
 		"fish": fs.View(), "window": fishWindow(sess, spotID), "lines": []string{msg},
 	}}, nil
 }
@@ -389,6 +389,7 @@ func handleFishAct(sess *session.GameSession, params map[string]any) (*GameActio
 	}
 	fs.Cond = fresh
 
+	before, float := fs.Phase, fs.Float
 	out, err := fs.Act(act, version)
 	if errors.Is(err, fishing.ErrStale) {
 		data["fish"], data["stale"] = fs.View(), true
@@ -398,7 +399,9 @@ func handleFishAct(sess *session.GameSession, params map[string]any) (*GameActio
 		return fishRefusal(err.Error()), nil
 	}
 	lines := applyFishOutcome(sess, fs, out, data)
-	return finishFishAct(sess, fs, lines, data), nil
+	resp := finishFishAct(sess, fs, lines, data)
+	resp.SFX = fishActCues(before, float, act, fs, out)
+	return resp, nil
 }
 
 // applyFishOutcome applies a move's consequences once: time, bait, the catch,
@@ -599,7 +602,7 @@ func handleFishQuick(sess *session.GameSession, params map[string]any) (*GameAct
 	lines := []string{fmt.Sprintf("You land a %s %s, %s. %s", size, strings.ToLower(sp.Name), fishing.WeighOut(r.Fish.Lb), check)}
 	lines = append(lines, addCatch(sess, *r.Fish, spotID, data)...)
 	data["lines"], data["window"] = lines, fishWindow(sess, spotID)
-	return &GameActionResponse{Success: true, Message: strings.Join(lines, " "), Color: "green", Data: data}, nil
+	return &GameActionResponse{Success: true, Message: strings.Join(lines, " "), Color: "green", SFX: fishLandCues(), Data: data}, nil
 }
 
 // handleHaulNet drags the net through the shallows. params: kind, node
@@ -651,7 +654,7 @@ func handleHaulNet(sess *session.GameSession, params map[string]any) (*GameActio
 		}
 	}
 	data["lines"], data["window"] = lines, fishWindow(sess, spotID)
-	return &GameActionResponse{Success: true, Message: strings.Join(lines, " "), Color: "green", Data: data}, nil
+	return &GameActionResponse{Success: true, Message: strings.Join(lines, " "), Color: "green", SFX: fishLandCues(), Data: data}, nil
 }
 
 // netFish turns a netted fish's item id back into a fish with a weight in its band.
