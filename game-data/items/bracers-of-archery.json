@@ -21,6 +21,5 @@
     "+2 damage on every hit with a bow (shortbow or longbow).",
     "Quest reward."
   ],
-  "image": "/res/img/items/bracers-of-archery.png",
-  "sprite": "/res/img/items/leather-vest.png"
+  "image": "/res/img/items/bracers-of-archery.png"
 }

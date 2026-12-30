@@ -21,6 +21,5 @@
     "+2 AC while nothing you wear counts as armor (no body armor, leg armor, armored helm or shield).",
     "Quest reward."
   ],
-  "image": "/res/img/items/bracers-of-defense.png",
-  "sprite": "/res/img/items/leather-vest.png"
+  "image": "/res/img/items/bracers-of-defense.png"
 }
