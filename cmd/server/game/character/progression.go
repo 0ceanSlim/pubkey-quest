@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 
+	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/types"
 )
 
@@ -97,8 +98,10 @@ func GrantXP(save *types.SaveFile, amount int, advancement []types.AdvancementEn
 
 	oldLevel := GetLevelFromXP(save.Experience, advancement)
 	res.OldLevel = oldLevel
-	res.OldMaxHP = DeriveMaxHP(save.Class, oldLevel, save.Stats)
-	res.OldMaxMana = DeriveMaxMana(save.Class, oldLevel, save.Stats)
+	// As Hydrate: feats and worn gear (a Berserker Axe) add to the maxima.
+	gearHP, gearMana := effects.GearMax(save)
+	res.OldMaxHP = DeriveMaxHP(save.Class, oldLevel, save.Stats) + featMaxHPBonus(save, oldLevel) + gearHP
+	res.OldMaxMana = DeriveMaxMana(save.Class, oldLevel, save.Stats) + gearMana
 
 	save.Experience += amount
 	if save.Experience < 0 {
@@ -107,8 +110,8 @@ func GrantXP(save *types.SaveFile, amount int, advancement []types.AdvancementEn
 
 	newLevel := GetLevelFromXP(save.Experience, advancement)
 	res.NewLevel = newLevel
-	save.MaxHP = DeriveMaxHP(save.Class, newLevel, save.Stats)
-	save.MaxMana = DeriveMaxMana(save.Class, newLevel, save.Stats)
+	save.MaxHP = DeriveMaxHP(save.Class, newLevel, save.Stats) + featMaxHPBonus(save, newLevel) + gearHP
+	save.MaxMana = DeriveMaxMana(save.Class, newLevel, save.Stats) + gearMana
 	res.NewMaxHP = save.MaxHP
 	res.NewMaxMana = save.MaxMana
 

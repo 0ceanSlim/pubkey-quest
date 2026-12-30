@@ -1,0 +1,22 @@
+{
+  "id": "sword-of-life-stealing",
+  "name": "Sword of Life Stealing",
+  "description": "While held: a critical hit with the sword deals +3d6 necrotic damage and heals you as much.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "crit_dice": "3d6",
+    "crit_type": "necrotic",
+    "crit_heal": true,
+    "weapon_kinds": [
+      "sword-of-life-stealing"
+    ],
+    "name": "Sword of Life Stealing"
+  },
+  "message": "You take up the Sword of Life Stealing."
+}

@@ -372,6 +372,9 @@ type SpellCondition struct {
 	CreatureTypes []string `json:"creature_types,omitempty"`
 	DamageDice    string   `json:"damage_dice,omitempty"`
 	DamageType    string   `json:"damage_type,omitempty"`
+	// Chance is the percent of hits a hit_condition lands on (a Dagger of
+	// Venom's 50); 0 = every hit.
+	Chance int `json:"chance,omitempty"`
 }
 
 // SpellBuff is a spell's effect on one combatant for the rest of a fight
@@ -444,6 +447,24 @@ type SpellBuff struct {
 	Weapons             []string `json:"weapons,omitempty"`               // item ids MeleeStat/WeaponDice apply to (empty = any melee)
 	ExtraMove           int      `json:"extra_move,omitempty"`            // extra grid cells of movement per turn
 	Revive              bool     `json:"revive,omitempty"`                // cast on a downed ally: they get up at 1 HP
+
+	// Magic items (docs/draft/magic-items.md). WeaponKinds limits the buff's
+	// weapon-attack bonus and its hit damage to attacks made with these
+	// weapons: an item id (the magic weapon itself), a base item id, a family
+	// ("bow", "axe", "dagger", "sword"…, types.WeaponFamilies), "melee",
+	// "ranged" or a weapon tag ("finesse"). Spell attacks still follow
+	// AttackSpells/HitSpells. HitVs limits HitDice to creatures of these types
+	// ("undead", "fiend", "dragon"); HitBonus still counts on every hit.
+	WeaponKinds []string `json:"weapon_kinds,omitempty"`
+	HitVs       []string `json:"hit_vs,omitempty"`
+	// On a critical hit: CritDice more damage of CritType (not doubled), and
+	// CritHeal heals the holder by as much (Sword of Life Stealing).
+	CritDice string `json:"crit_dice,omitempty"`
+	CritType string `json:"crit_type,omitempty"`
+	CritHeal bool   `json:"crit_heal,omitempty"`
+	// NoCrits turns critical hits against the holder into normal hits
+	// (adamantine armour).
+	NoCrits bool `json:"no_crits,omitempty"`
 
 	SaveDC int `json:"save_dc,omitempty"` // the caster's spell save DC, filled in at cast (sanctuary)
 }

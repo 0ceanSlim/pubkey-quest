@@ -1,0 +1,21 @@
+{
+  "id": "flame-tongue",
+  "name": "Flame Tongue",
+  "description": "While held: +2d6 fire damage on every hit with Flame Tongue.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "hit_dice": "2d6",
+    "hit_type": "fire",
+    "weapon_kinds": [
+      "flame-tongue"
+    ],
+    "name": "Flame Tongue"
+  },
+  "message": "You take up the Flame Tongue."
+}

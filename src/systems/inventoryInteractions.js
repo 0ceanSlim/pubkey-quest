@@ -946,6 +946,13 @@ export function showItemDetails(itemId, host = null, slotEl = null, count = 0) {
         combatRows.push(row('Range', has(long) ? `${esc(getProp('range'))}/${esc(long)} squares` : `${esc(getProp('range'))} squares`, '#93c5fd'));
     }
     if (has(getProp('ac'))) combatRows.push(row('Armor Class', esc(getProp('ac')), '#93c5fd'));
+    // Every worn piece is marked: "no armor" rules (unarmored defense, mage
+    // armor, Bracers of Defense) read this one mark.
+    const WORN_SLOTS = ['chest', 'legs', 'head', 'boots', 'gloves', 'neck', 'ring', 'bag', 'offhand'];
+    if (WORN_SLOTS.includes(String(gearSlot || '').toLowerCase())) {
+        const armor = getProp('counts_as_armor') === true;
+        combatRows.push(row('Counts as armor', armor ? 'Yes' : 'No', '#93c5fd'));
+    }
 
     // Consumable.
     const consumeRows = [];

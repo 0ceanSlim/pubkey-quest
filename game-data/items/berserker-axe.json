@@ -1,0 +1,34 @@
+{
+  "id": "berserker-axe",
+  "name": "Berserker Axe",
+  "description": "A broad, notched greataxe of northern make. Its grip is wrapped in red leather that never quite dries, and holding it makes your heart pound.",
+  "rarity": "rare",
+  "value": 6000,
+  "damage": "1d12",
+  "damage_type": "slashing",
+  "gear_slot": "mainhand",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "heavy",
+    "two-handed",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 7,
+  "base": "greataxe",
+  "effects_when_worn": [
+    "berserker-axe"
+  ],
+  "notes": [
+    "+1 to hit and damage with this axe.",
+    "+15 max HP while you hold it.",
+    "Two-handed: takes both hands.",
+    "Heavy: halflings and gnomes attack with disadvantage.",
+    "Reward from \"The Northern Way: The Jarl's Horn\" (Ottar Bare-Hand, Cragspire Falls; Barbarian, level 14)."
+  ],
+  "image": "/res/img/items/berserker-axe.png"
+}

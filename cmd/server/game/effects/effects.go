@@ -141,6 +141,13 @@ func ApplyEffectWithMessage(state *types.SaveFile, effectID string) (*types.Effe
 		duration = float64(effectData.Removal.Timer)
 	}
 
+	// A combat_buff with no modifiers still needs an entry to be on at all.
+	if len(effectData.Modifiers) == 0 && effectData.CombatBuff != nil {
+		state.ActiveEffects = append(state.ActiveEffects, types.ActiveEffect{
+			EffectID: effectID, DurationRemaining: duration, TotalDuration: duration, AppliedAt: state.TimeOfDay,
+		})
+	}
+
 	// Apply each modifier
 	for idx, modifier := range effectData.Modifiers {
 		// Determine how to apply based on type
@@ -270,6 +277,12 @@ func GetEffectTemplate(effectID string, effectIndex int) (stat string, value int
 		return "", 0, 0, "", fmt.Errorf("failed to load effect %s: %v", effectID, err)
 	}
 
+	// An effect that works only through its combat_buff (a Ring of Warmth, a
+	// honed edge) holds one entry with no stat, so it's on, lasts and ticks
+	// down like any other.
+	if len(effectData.Modifiers) == 0 && effectIndex == 0 && effectData.CombatBuff != nil {
+		return "", 0, 0, effectData.Name, nil
+	}
 	if effectIndex >= len(effectData.Modifiers) {
 		return "", 0, 0, effectData.Name, fmt.Errorf("invalid modifier index %d for effect %s", effectIndex, effectID)
 	}
@@ -549,6 +562,20 @@ func EffectiveStats(state *types.SaveFile) map[string]interface{} {
 		}
 		if !matched {
 			out[stat] = mod
+		}
+	}
+	// A score set by gear (Gauntlets of Ogre Power) never lowers a higher one.
+	for ability, floor := range scoreFloors(state) {
+		for k, v := range out {
+			if !strings.EqualFold(k, ability) {
+				continue
+			}
+			switch n := v.(type) {
+			case float64:
+				out[k] = math.Max(n, float64(floor))
+			case int:
+				out[k] = max(n, floor)
+			}
 		}
 	}
 	for k, v := range out {

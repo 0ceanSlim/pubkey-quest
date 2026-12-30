@@ -1,0 +1,24 @@
+{
+  "id": "frost-brand",
+  "name": "Frost Brand",
+  "description": "While held: +1d6 cold damage on every hit with Frost Brand, resistance to fire.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "hit_dice": "1d6",
+    "hit_type": "cold",
+    "resist": [
+      "fire"
+    ],
+    "weapon_kinds": [
+      "frost-brand"
+    ],
+    "name": "Frost Brand"
+  },
+  "message": "You take up the Frost Brand."
+}

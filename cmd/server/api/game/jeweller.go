@@ -10,6 +10,7 @@ import (
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/npc"
 	"pubkey-quest/cmd/server/game/numfmt"
+	"pubkey-quest/cmd/server/game/rolls"
 	"pubkey-quest/types"
 )
 
@@ -173,7 +174,7 @@ func handleJeweller(session *GameSession, params map[string]any) (*GameActionRes
 			return refuse(fmt.Sprintf("Cutting it is %s gold. You don't have enough.", numfmt.Commas(paid)))
 		}
 		made = g
-		made.Quality = gems.RollQuality(c, gems.Global)
+		made.Quality = gems.RollQuality(c, rolls.Next(state, itemID)) // this id's next cut: a reload cuts it the same
 		msg = cutLine(c, g, made)
 	case "set":
 		piece, _ := params["piece"].(string)
@@ -199,6 +200,9 @@ func handleJeweller(session *GameSession, params map[string]any) (*GameActionRes
 		return refuse("You don't have that gem any more.")
 	}
 	gameutil.DeductGold(state, paid)
+	if op == "cut" {
+		rolls.Used(state, itemID)
+	}
 	if added, _ := inventory.AddItemToInventory(state, made.ID(), 1); added == 0 {
 		session.Ground.Add(groundSpot(session), made.ID(), 1)
 		msg += " Your pack is full: it's on the ground."

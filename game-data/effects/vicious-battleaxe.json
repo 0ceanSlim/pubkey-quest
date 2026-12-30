@@ -1,0 +1,20 @@
+{
+  "id": "vicious-battleaxe",
+  "name": "Vicious Battleaxe",
+  "description": "While held: +1d6 damage on every hit with the axe.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "hit_dice": "1d6",
+    "weapon_kinds": [
+      "vicious-battleaxe"
+    ],
+    "name": "Vicious Battleaxe"
+  },
+  "message": "You take up the Vicious Battleaxe."
+}

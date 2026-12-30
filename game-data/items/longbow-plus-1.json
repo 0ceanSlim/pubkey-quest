@@ -1,0 +1,37 @@
+{
+  "id": "longbow-plus-1",
+  "name": "Longbow +1",
+  "description": "A tall bow of springy yew, capable of sending an arrow farther and harder than any shortbow. This one carries a faint enchantment that steadies the hand.",
+  "rarity": "uncommon",
+  "value": 7000,
+  "ammunition": "arrows",
+  "damage": "1d8",
+  "damage_type": "piercing",
+  "gear_slot": "mainhand",
+  "range": "3",
+  "range_long": "6",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-ranged",
+    "ammunition",
+    "heavy",
+    "two-handed",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Ranged Weapons",
+  "weight": 2,
+  "base": "longbow",
+  "effects_when_worn": [
+    "longbow-plus-1"
+  ],
+  "notes": [
+    "+1 to hit and damage with it.",
+    "Two-handed: takes both hands, and needs arrows.",
+    "Dropped by knights, wights and minotaurs (1 in 50, one of four +1 weapons)."
+  ],
+  "image": "/res/img/items/longbow-plus-1.png",
+  "sprite": "/res/img/items/longbow.png"
+}

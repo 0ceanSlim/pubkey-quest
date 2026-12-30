@@ -1,0 +1,25 @@
+{
+  "id": "boots-of-elvenkind",
+  "name": "Boots of Elvenkind",
+  "description": "Supple grey boots that make no sound at all, on stone or dry leaves.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "boots",
+  "type": "Wondrous Item",
+  "weight": 1,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "boots-of-elvenkind"
+  ],
+  "notes": [
+    "+3 Thieving, which covers sneaking.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/boots-of-elvenkind.png"
+}

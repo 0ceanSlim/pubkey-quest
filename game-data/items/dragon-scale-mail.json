@@ -1,0 +1,31 @@
+{
+  "id": "dragon-scale-mail",
+  "name": "Dragon Scale Mail",
+  "description": "A coat of white dragon scales laid over supple hide. It never quite warms, and the cold slides off it.",
+  "rarity": "legendary",
+  "value": 15000,
+  "weight": 27,
+  "stack": 1,
+  "type": "Medium Armor",
+  "gear_slot": "chest",
+  "counts_as_armor": true,
+  "ac": "9 + Dex(max2)",
+  "tags": [
+    "equipment",
+    "medium",
+    "magic",
+    "drop-only"
+  ],
+  "base": "scalemail-cuirass",
+  "effects_when_worn": [
+    "dragon-scale-mail"
+  ],
+  "notes": [
+    "Body armor: base AC 9 plus Dexterity bonus (max +2), one better than a scale mail cuirass.",
+    "Wear with Scale Mail Greaves for AC 15 + Dex (max 2).",
+    "Resistance to cold: half cold damage, and the Frozen Wastes' cold can't tire you.",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/dragon-scale-mail.png"
+}

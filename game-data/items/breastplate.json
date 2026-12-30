@@ -2,6 +2,7 @@
   "ac": "14 + Dex(max2)",
   "description": "A fitted steel breastplate covering the torso, light enough to allow freedom of movement without sacrificing solid protection.",
   "gear_slot": "chest",
+  "counts_as_armor": true,
   "id": "breastplate",
   "image": "/res/img/items/breastplate.png",
   "name": "Breastplate",

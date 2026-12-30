@@ -2,6 +2,7 @@
   "ac": "+2",
   "description": "A sturdy wooden shield reinforced with a steel rim and boss, strapped to the forearm to catch blows meant for its bearer.",
   "gear_slot": "offhand",
+  "counts_as_armor": true,
   "id": "shield",
   "image": "/res/img/items/shield.png",
   "name": "Shield",

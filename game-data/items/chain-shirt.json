@@ -2,6 +2,7 @@
   "ac": "13 + Dex(max2)",
   "description": "A shirt of fine interlocking rings worn under clothing, offering discreet protection without the bulk of a full hauberk.",
   "gear_slot": "chest",
+  "counts_as_armor": true,
   "id": "chain-shirt",
   "image": "/res/img/items/chain-shirt.png",
   "name": "Chain Shirt",

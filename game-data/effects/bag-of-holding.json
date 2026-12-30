@@ -1,0 +1,20 @@
+{
+  "id": "bag-of-holding",
+  "name": "Bag of Holding",
+  "description": "While worn: carry +250 lb.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "weight_capacity",
+      "type": "constant",
+      "value": 250
+    }
+  ],
+  "visible": true,
+  "icon": "fam-carry",
+  "message": "You put on the Bag of Holding."
+}

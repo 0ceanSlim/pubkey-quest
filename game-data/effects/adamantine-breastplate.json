@@ -1,0 +1,18 @@
+{
+  "id": "adamantine-breastplate",
+  "name": "Adamantine Breastplate",
+  "description": "While worn: critical hits against you become normal hits.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "icon": "fam-armor",
+  "combat_buff": {
+    "no_crits": true,
+    "name": "Adamantine Breastplate"
+  },
+  "message": "You put on the Adamantine Breastplate."
+}

@@ -8,6 +8,7 @@
   "stack": 1,
   "type": "Medium Armor",
   "gear_slot": "legs",
+  "counts_as_armor": true,
   "ac": "5",
   "tags": [
     "equipment",

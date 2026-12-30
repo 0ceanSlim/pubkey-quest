@@ -114,7 +114,7 @@ func bites(e types.Exposure, location string, timeOfDay int) bool {
 // Protected reports whether something keeps a weather off you entirely:
 // gear for it, resistance to it, or (asleep) a fire.
 func Protected(state *types.SaveFile, e *types.Exposure, fire bool) bool {
-	return carriesAny(state, e.Protect) || (fire && len(e.Fire) > 0) || resists(state, e.Resist)
+	return carriesAny(state, e.Protect) || (fire && len(e.Fire) > 0) || effects.Resists(state, e.Resist)
 }
 
 // watered reports whether a drink is still keeping the heat off at minute at.
@@ -157,7 +157,7 @@ func check(state *types.SaveFile, e *types.Exposure, mark int, fire bool) string
 	case adv < 0:
 		roll = min(roll, Roll())
 	}
-	total := roll + abilityMod(effects.Ability(state, "constitution"))
+	total := roll + abilityMod(effects.Ability(state, "constitution")) + effects.SaveBonus(state)
 	if total >= dc {
 		return ""
 	}
@@ -216,26 +216,6 @@ func abilityMod(score int) int {
 func carriesAny(state *types.SaveFile, ids []string) bool {
 	for _, id := range ids {
 		if gameutil.PlayerHasItem(state, id) {
-			return true
-		}
-	}
-	return false
-}
-
-// resists reports whether an effect on you resists a damage type (a worn
-// sapphire's Rimeheart, an enchanted diamond).
-func resists(state *types.SaveFile, damage string) bool {
-	if damage == "" {
-		return false
-	}
-	seen := map[string]bool{}
-	for _, a := range state.ActiveEffects {
-		if seen[a.EffectID] {
-			continue
-		}
-		seen[a.EffectID] = true
-		if d, err := effects.LoadEffectData(a.EffectID); err == nil && d.CombatBuff != nil &&
-			slices.ContainsFunc(d.CombatBuff.Resist, func(r string) bool { return strings.EqualFold(r, damage) }) {
 			return true
 		}
 	}

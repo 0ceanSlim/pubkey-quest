@@ -1,0 +1,27 @@
+{
+  "id": "cloak-of-elvenkind",
+  "name": "Cloak of Elvenkind",
+  "description": "A grey-green cloak that takes on the colours of whatever is behind you. With the hood up you're hard to pick out.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "chest",
+  "type": "Wondrous Item",
+  "weight": 1,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "cloak-of-elvenkind"
+  ],
+  "notes": [
+    "+4 Thieving, which covers sneaking.",
+    "A cloak takes the chest slot: no body armor with it.",
+    "Doesn't count as armor.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/cloak-of-elvenkind.png"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "mithral-chain-shirt",
+  "name": "Mithral Chain Shirt",
+  "description": "A chain shirt of mithral rings, light as linen and bright as new snow. Brunhild Hammerfall's work.",
+  "rarity": "rare",
+  "value": 8000,
+  "ac": "14 + Dex(max2)",
+  "gear_slot": "chest",
+  "counts_as_armor": true,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "medium",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Medium Armor",
+  "weight": 10,
+  "base": "chain-shirt",
+  "notes": [
+    "Body armor: base AC 14 plus Dexterity bonus (max +2), one better than a chain shirt, at half the weight.",
+    "Too hot for the Sunscorch Desert by day: worn, it gives disadvantage on the hourly Constitution save against the heat.",
+    "Forged to order by Brunhild in Ironpeak: 40 mithral ore and 50,000 gold."
+  ],
+  "image": "/res/img/items/mithral-chain-shirt.png"
+}

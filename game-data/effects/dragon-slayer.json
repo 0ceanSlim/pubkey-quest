@@ -1,0 +1,25 @@
+{
+  "id": "dragon-slayer",
+  "name": "Dragon Slayer",
+  "description": "While held: +1 to hit and damage with the sword, +3d6 damage against dragons.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "attack_bonus": 1,
+    "hit_bonus": 1,
+    "hit_dice": "3d6",
+    "hit_vs": [
+      "dragon"
+    ],
+    "weapon_kinds": [
+      "dragon-slayer"
+    ],
+    "name": "Dragon Slayer"
+  },
+  "message": "You take up the Dragon Slayer."
+}

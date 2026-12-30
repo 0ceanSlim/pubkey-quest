@@ -47,7 +47,18 @@ func SyncWorn(state *types.SaveFile) {
 	if state == nil || db.GetDB() == nil {
 		return
 	}
+	hp, mana := GearMax(state)
 	syncWorn(state, wornWanted(state), LoadEffectData)
+	// Gear that raises max HP or mana (a Berserker Axe) moves the maximum,
+	// never the current value: taking it off clamps you down, putting it back
+	// on doesn't heal (character.Hydrate counts it too).
+	hp2, mana2 := GearMax(state)
+	if hp2 != hp || mana2 != mana {
+		state.MaxHP += hp2 - hp
+		state.MaxMana += mana2 - mana
+		state.HP = min(state.HP, state.MaxHP)
+		state.Mana = min(state.Mana, state.MaxMana)
+	}
 }
 
 // wornWanted counts the worn effects the equipped gear grants.

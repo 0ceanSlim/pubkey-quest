@@ -442,6 +442,7 @@ func runMonsterDeathSaveTurn(cs *types.CombatSession, save *types.SaveFile, m *t
 		outcomeLine(result),
 	}
 	if result.IsHit {
+		log = append(log, blunted(&actor(cs).CombatState, &result)...)
 		log = append(log, applyDeathSaveHit(cs, result.IsCrit))
 	}
 	return append(log, tickMonsterConditions(m)...)

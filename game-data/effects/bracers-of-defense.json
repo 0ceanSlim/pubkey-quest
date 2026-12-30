@@ -1,0 +1,20 @@
+{
+  "id": "bracers-of-defense",
+  "name": "Bracers of Defense",
+  "description": "While worn: AC +2 while nothing you wear counts as armor.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "armorless_ac",
+      "type": "constant",
+      "value": 2
+    }
+  ],
+  "visible": true,
+  "icon": "fam-armor",
+  "message": "You put on the Bracers of Defense."
+}

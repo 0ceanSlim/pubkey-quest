@@ -1,0 +1,20 @@
+{
+  "id": "bracers-of-archery",
+  "name": "Bracers of Archery",
+  "description": "While worn: +2 damage with bows.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "hit_bonus": 2,
+    "weapon_kinds": [
+      "bow"
+    ],
+    "name": "Bracers of Archery"
+  },
+  "message": "You put on the Bracers of Archery."
+}

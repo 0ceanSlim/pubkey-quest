@@ -7,6 +7,7 @@ import (
 	"pubkey-quest/cmd/server/game/condition"
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/gems"
+	"pubkey-quest/cmd/server/game/rolls"
 	"pubkey-quest/cmd/server/stats"
 	"pubkey-quest/types"
 )
@@ -46,7 +47,8 @@ func shuck(state *types.SaveFile, toolID string, slot map[string]interface{}) *t
 // pack: "a fine pearl (small)!" (or that it's lost for want of room), or ""
 // for none.
 func pearlIn(state *types.SaveFile, shellfishID string) string {
-	g, found := gems.ForShellfish(gems.Config(), shellfishID, gems.Global)
+	g, found := gems.ForShellfish(gems.Config(), shellfishID, rolls.Next(state, shellfishID)) // this kind's next one: a reload opens it the same
+	rolls.Used(state, shellfishID)
 	if !found {
 		return ""
 	}

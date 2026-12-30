@@ -8,6 +8,7 @@ import (
 	"pubkey-quest/cmd/server/game/gametime"
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/gems"
+	"pubkey-quest/cmd/server/game/rolls"
 	"pubkey-quest/cmd/server/stats"
 	"pubkey-quest/types"
 )
@@ -33,7 +34,7 @@ func crackGeode(state *types.SaveFile, pickID string, slot map[string]interface{
 		return refuse("There's nothing in that to crack.")
 	}
 	gc := gems.Config()
-	g, found := gems.ForFace(gc, max(gc.Mining.GeodeTier, 1), nil, -1, gems.Global)
+	g, found := gems.ForFace(gc, max(gc.Mining.GeodeTier, 1), nil, -1, rolls.Next(state, types.GeodeID)) // the next geode's roll: a reload cracks it the same
 	if !found {
 		return refuse("You can't make out anything inside it.")
 	}
@@ -41,6 +42,7 @@ func crackGeode(state *types.SaveFile, pickID string, slot map[string]interface{
 		return refuse("No room in your pack for what's inside.")
 	}
 	gameutil.ConsumeItem(state, types.GeodeID, 1)
+	rolls.Used(state, types.GeodeID)
 	stats.AddMember(state, stats.GemTypes, g.Type)
 	gametime.AdvanceTime(state, max(gc.Mining.CrackMinutes, 1), true)
 	msg := fmt.Sprintf("You set the geode on a rock and tap round it with your %s until it splits. Inside, in a nest of crystal: a %s!",

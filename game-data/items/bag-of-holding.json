@@ -1,0 +1,33 @@
+{
+  "id": "bag-of-holding",
+  "name": "Bag of Holding",
+  "description": "A worn cloth bag that is much bigger on the inside than the outside, and weighs the same however much is in it.",
+  "rarity": "uncommon",
+  "value": 3000,
+  "type": "Adventuring Gear",
+  "weight": 15,
+  "stack": 1,
+  "gear_slot": "bag",
+  "counts_as_armor": false,
+  "tags": [
+    "container",
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "container_slots": 20,
+  "allowed_types": [
+    "any"
+  ],
+  "base": "backpack",
+  "effects_when_worn": [
+    "bag-of-holding"
+  ],
+  "notes": [
+    "Wear it in the bag slot: adds 20 inventory slots, like a backpack.",
+    "Adds 250 lbs of carrying capacity while worn (a backpack adds 25).",
+    "Can't be stored inside another container.",
+    "Dropped by oni and chimeras (1 in 50)."
+  ],
+  "image": "/res/img/items/bag-of-holding.png"
+}

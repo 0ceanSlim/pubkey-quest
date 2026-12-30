@@ -1,0 +1,25 @@
+{
+  "id": "pearl-of-power",
+  "name": "Pearl of Power",
+  "description": "A lustrous white pearl in a silver cage. Holding it, you feel spent magic trickle back.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "neck",
+  "type": "Wondrous Item",
+  "weight": 0,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "pearl-of-power"
+  ],
+  "notes": [
+    "Regain 1 mana every 30 minutes while you wear it.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/pearl-of-power.png"
+}

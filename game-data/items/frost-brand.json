@@ -1,0 +1,32 @@
+{
+  "id": "frost-brand",
+  "name": "Frost Brand",
+  "description": "A longsword rimed with frost that never melts. Fire gutters and shrinks back from it.",
+  "rarity": "legendary",
+  "value": 15000,
+  "damage": "1d8,1d10",
+  "damage_type": "slashing",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 3,
+  "base": "longsword",
+  "effects_when_worn": [
+    "frost-brand"
+  ],
+  "notes": [
+    "+1d6 cold damage on every hit with this sword.",
+    "Resistance to fire while you hold it: half fire damage, and the desert's heat can't tire you.",
+    "Versatile: 1d10 damage with an empty off hand.",
+    "Dropped by frost giants (1 in 1,000)."
+  ],
+  "image": "/res/img/items/frost-brand.png"
+}

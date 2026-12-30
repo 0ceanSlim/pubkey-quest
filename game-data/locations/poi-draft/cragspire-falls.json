@@ -24,6 +24,30 @@
           "next": "camp"
         },
         {
+          "label": "Climb the gorge after Ottar's dire wolves.",
+          "next": "gorge",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-bare-hand",
+              "min": 0,
+              "max": 0
+            }
+          ]
+        },
+        {
+          "label": "Wade out and stand under the falls.",
+          "next": "stand",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-bare-hand",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
           "label": "Leave the falls.",
           "next": "leave"
         }
@@ -42,6 +66,89 @@
         "ottar-bare-hand"
       ],
       "is_terminal": true
+    },
+    "gorge": {
+      "type": "check",
+      "text": "Above the falls the gorge narrows into a cleft of wet black rock. Ottar said the pack denned up here when the snow came down. You look for sign.",
+      "skill": "survival",
+      "dc": 12,
+      "success_text": "Prints as wide as your spread hand in the moss, and a hank of grey fur caught on a thorn. The trail climbs to a cave mouth under an overhang, and the smell of old meat.",
+      "success_next": "den",
+      "failure_text": "Rock, water, moss. Whatever came up here, the spray has washed its trail away.",
+      "failure_next": "gorge-lost"
+    },
+    "gorge-lost": {
+      "type": "choice",
+      "text": "The gorge splits three ways above you.",
+      "choices": [
+        {
+          "label": "Look for sign again.",
+          "next": "gorge"
+        },
+        {
+          "label": "Climb back down to the falls.",
+          "next": "falls"
+        }
+      ]
+    },
+    "den": {
+      "type": "monster",
+      "text": "The alpha comes out of the cave first: a wolf the size of a pony, grey muzzle drawn back from yellow teeth. Its mate circles round behind you. No barbarian ever chose an easy fight, Ottar said.",
+      "monster_id": "dire-wolf",
+      "count": 2,
+      "arena": [
+        "..#.......#..",
+        "...,,...,,...",
+        ".............",
+        "....#...#....",
+        ".............",
+        "..,,.....,,..",
+        ".............",
+        "..#.......#..",
+        "............."
+      ],
+      "next": "den-won"
+    },
+    "den-won": {
+      "type": "narrative",
+      "waypoint": "cragspire-wolf-den",
+      "text": "The alpha lies still in the moss. You stand over it, breathing hard, and roar at the gorge until the echoes come back. That part, you suspect, is what Ottar actually wanted. Time to tell him.",
+      "next": "falls"
+    },
+    "stand": {
+      "type": "check",
+      "text": "You wade out across the pool and step in under the falls. The water hits you like a wall of stone, cold enough to stop your heart.",
+      "skill": "constitution",
+      "dc": 13,
+      "success_text": "Your breath goes and comes back. Your legs hold. The cold is still there, but it's outside you now.",
+      "success_next": "stand-hold",
+      "failure_text": "The cold punches the air out of you and the water knocks you flat.",
+      "failure_next": "stand-knocked"
+    },
+    "stand-hold": {
+      "type": "check",
+      "text": "Then the roar gets inside your head, and every part of you begs to step out. Ottar said to stand until the falls give up.",
+      "skill": "resolve",
+      "dc": 13,
+      "success_text": "You stand. The roar goes on and on, and then somewhere inside it, it goes quiet, and you're only standing in water.",
+      "success_next": "stood",
+      "failure_text": "You break, and stagger out of the falls gasping, and slip on the stones.",
+      "failure_next": "stand-knocked"
+    },
+    "stand-knocked": {
+      "type": "damage",
+      "text": "You fetch up against the rocks at the pool's edge, half drowned.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 3
+      },
+      "next": "falls"
+    },
+    "stood": {
+      "type": "narrative",
+      "waypoint": "under-cragspire-falls",
+      "text": "When you wade back out your skin is red and steaming and you feel enormous. On the ledge, Ottar has stood up from his fire to watch.",
+      "next": "falls"
     },
     "leave": {
       "text": "You leave the roar of the falls behind.",

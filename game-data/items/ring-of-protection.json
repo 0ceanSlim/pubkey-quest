@@ -8,6 +8,7 @@
   "stack": 1,
   "type": "Ring",
   "gear_slot": "ring",
+  "counts_as_armor": false,
   "tags": [
     "equipment",
     "drop-only"

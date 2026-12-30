@@ -2,6 +2,50 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-30-magic-items",
+      "when": "December 30, 2026",
+      "icon": "✨",
+      "size": "major",
+      "title": "Magic items",
+      "summary": "Magic items have come to the game. Tougher monsters now rarely drop them: +1 weapons and shields, Boots of Speed, Gloves of Thievery, a Bag of Holding, a Flame Tongue, a Dragon Slayer, wands and more. Legendary ones, like the Frost Brand, are very hard to come by. Brunhild in Ironpeak now forges mithral and adamantine armor on commission. Wands work for any class: they cost no mana and charge back at dawn. More magic items will come as class and race quest rewards. Everything you can wear now says whether it counts as armor. Body armor, leg armor and shields do, so a Barbarian or Monk who wants the no-armor bonus must go without greaves too. Dragonborn and Tieflings now take half damage from fire, and Dwarves half damage from poison. The whetstone's honed edge and basic poison did nothing in fights before; they work now.",
+      "highlights": [
+        "Rare magic drops from tougher monsters",
+        "Wands for any class, recharged at dawn",
+        "Mithral and adamantine from Brunhild in Ironpeak",
+        "Item info shows what counts as armor",
+        "Dragonborn, Tieflings and Dwarves get their resistances",
+        "Whetstones and basic poison now work"
+      ]
+    },
+    {
+      "id": "2026-12-30-northern-way",
+      "when": "December 30, 2026",
+      "icon": "🪓",
+      "size": "major",
+      "title": "Skaldhall and The Northern Way",
+      "summary": "Barbarians: Ottar Bare-Hand at Cragspire Falls has a test for his own kind, \"The Northern Way\". It starts at level 4 and finishes at level 14. Out on the Frozen Wastes stands Skaldhall, a frost giant jarl's hall hung with the horns of broken clans. Anyone can storm it, and the jarl takes the high seat again every few days.",
+      "highlights": [
+        "A two-part Barbarian quest",
+        "Skaldhall, a high-level place on the Frozen Wastes for anyone"
+      ]
+    },
+    {
+      "id": "2026-12-30-deep-mine-gems",
+      "when": "December 30, 2026",
+      "icon": "⛏️",
+      "size": "minor",
+      "title": "Deep mine gems",
+      "summary": "Deep mines give smaller gems now. The Flooded Mine's deepest faces still pay best, but huge stones are very rare. A rock face, a jeweller's cut, a cracked geode or an opened oyster now comes out the same if you reload your save, so reloading won't get you a better gem. Gems you already have keep their value."
+    },
+    {
+      "id": "2026-12-30-gold-stacks",
+      "when": "December 30, 2026",
+      "icon": "💰",
+      "size": "minor",
+      "title": "Easier gold counts",
+      "summary": "Big stacks of gold are short and coloured, in your pack, pouches and vault: 10k and up in green, 1m and up in blue, 1b and up in purple. Hover or examine a stack for the exact amount."
+    },
+    {
       "id": "2026-12-29-footsteps-fishing-sounds",
       "when": "December 29, 2026",
       "icon": "👣",

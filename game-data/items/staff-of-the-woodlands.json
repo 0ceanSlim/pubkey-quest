@@ -1,0 +1,34 @@
+{
+  "id": "staff-of-the-woodlands",
+  "name": "Staff of the Woodlands",
+  "description": "A quarterstaff of living oak, still putting out a leaf or two in spring. Animals and green things seem to lean toward it.",
+  "rarity": "rare",
+  "value": 5000,
+  "damage": "1d6,1d8",
+  "damage_type": "bludgeoning",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "simple-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Simple Melee Weapons",
+  "weight": 5,
+  "base": "quarterstaff",
+  "provides": "bark-shavings",
+  "effects_when_worn": [
+    "staff-of-the-woodlands"
+  ],
+  "notes": [
+    "+1 to hit with weapon and spell attacks while you hold it.",
+    "+1 AC while you hold it.",
+    "Supplies Bark Shavings to any spell that needs it, at no cost.",
+    "A quarterstaff too: 1d6, or 1d8 with an empty off hand.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/staff-of-the-woodlands.png"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "holy-avenger",
+  "name": "Holy Avenger",
+  "description": "While held: +2 to hit and damage with the sword, +2d10 radiant damage against undead and fiends.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "attack_bonus": 2,
+    "hit_bonus": 2,
+    "hit_dice": "2d10",
+    "hit_type": "radiant",
+    "hit_vs": [
+      "undead",
+      "fiend"
+    ],
+    "weapon_kinds": [
+      "holy-avenger"
+    ],
+    "name": "Holy Avenger"
+  },
+  "message": "You take up the Holy Avenger."
+}

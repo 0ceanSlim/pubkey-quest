@@ -1,0 +1,35 @@
+{
+  "id": "doss-lute",
+  "name": "Doss Lute",
+  "description": "A lute from the Doss workshop, its soundboard golden with age. Played well, it makes a room fall quiet and lean in.",
+  "rarity": "uncommon",
+  "value": 5500,
+  "stack": 1,
+  "tags": [
+    "instrument",
+    "equipment",
+    "drop-only",
+    "magic"
+  ],
+  "type": "Musical Instrument",
+  "weight": 2,
+  "performance": {
+    "base_success": 60,
+    "charisma_modifier": 6,
+    "difficulty": "medium"
+  },
+  "base": "lute",
+  "gear_slot": "hands",
+  "counts_as": [
+    "lute"
+  ],
+  "effects_when_worn": [
+    "doss-lute"
+  ],
+  "notes": [
+    "Plays at bard shows wherever a lute is called for.",
+    "Hold it for +2 Influence and +4 max mana.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/doss-lute.png"
+}

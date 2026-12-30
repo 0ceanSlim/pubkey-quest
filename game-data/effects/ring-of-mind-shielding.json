@@ -1,0 +1,25 @@
+{
+  "id": "ring-of-mind-shielding",
+  "name": "Ring of Mind Shielding",
+  "description": "While worn: Resolve +3, can't be frightened.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "skill_resolve",
+      "type": "constant",
+      "value": 3
+    }
+  ],
+  "visible": true,
+  "combat_buff": {
+    "immune": [
+      "frightened"
+    ],
+    "name": "Ring of Mind Shielding"
+  },
+  "message": "You put on the Ring of Mind Shielding."
+}

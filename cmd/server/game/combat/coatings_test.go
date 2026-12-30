@@ -15,11 +15,11 @@ func TestCoatingWearsOffAfterItsHits(t *testing.T) {
 	me := &cs.Party[0]
 	me.CombatState.SpellBuffs = []types.SpellBuff{{Name: "Poisoned Blade", HitDice: "1d1", HitType: "poison", Hits: 3}}
 	for i := 1; i <= 3; i++ {
-		if extra, _ := buffHitDamage(cs, me, &cs.Monsters[0], true, false, false, "slashing"); extra != 1 {
+		if extra, _ := buffHitDamage(cs, me, &cs.Monsters[0], true, false, false, "slashing", nil); extra != 1 {
 			t.Fatalf("hit %d: extra %d, want 1", i, extra)
 		}
 	}
-	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[0], true, false, false, "slashing"); extra != 0 {
+	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[0], true, false, false, "slashing", nil); extra != 0 {
 		t.Fatalf("fourth hit: extra %d, want 0 (worn off)", extra)
 	}
 	if len(me.CombatState.SpellBuffs) != 0 {

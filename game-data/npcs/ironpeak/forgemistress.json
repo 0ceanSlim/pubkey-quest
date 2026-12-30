@@ -111,7 +111,7 @@
     },
     "main_menu": {
       "text": "Axes, hammers, crossbows, mail. Pick.",
-      "options": ["browse_shop", "ask_about_crossbows", "ask_about_picks", "goodbye"]
+      "options": ["browse_shop", "ask_about_crossbows", "ask_about_picks", "ask_about_mithral", "goodbye"]
     },
     "browse_shop": {
       "text": "Mind your fingers on the heavy crossbow. It doesn't care whose they are.",
@@ -146,6 +146,32 @@
     "deepiron_pick_made": {
       "text": "She holds a lump of deepiron to her ear and taps it, listening, then nods. Your old pick goes into the coals. By the time she's done, the head is blue-black and cold to the touch though it's just come off the anvil. \"There. Nothing under this mountain will stand up to that.\"",
       "gives": [{"id": "deepiron-pick", "quantity": 1}],
+      "options": ["main_menu", "goodbye"]
+    },
+    "ask_about_mithral": {
+      "text": "Mithral and adamantine. Now there's a dwarf's conversation. Bring me forty lumps of mithral and I'll draw it into a chain shirt you'll forget you're wearing: better than steel, half the weight. Fifty thousand gold for the work, and it's worth every coin. Forty lumps of adamantine and I'll beat you a breastplate that no blade finds a gap in. A hundred thousand for that one. Adamantine fights the hammer the whole way.",
+      "options": [
+        {
+          "label": "Commission a mithral chain shirt (40 mithral ore, 50,000 gold)",
+          "next": "mithral_shirt_made",
+          "cost": {"gold": 50000, "items": [{"id": "mithral-ore", "quantity": 40}]}
+        },
+        {
+          "label": "Commission an adamantine breastplate (40 adamantine ore, 100,000 gold)",
+          "next": "adamantine_breastplate_made",
+          "cost": {"gold": 100000, "items": [{"id": "adamantine-ore", "quantity": 40}]}
+        },
+        "main_menu"
+      ]
+    },
+    "mithral_shirt_made": {
+      "text": "She melts your ore down to bright metal and draws it into wire as fine as hair. It takes her the rest of the shift, ring by ring, whistling through her teeth. When she shakes the shirt out it ripples like water. \"Wear it under your coat and no one will know. Until they try to stab you.\"",
+      "gives": [{"id": "mithral-chain-shirt", "quantity": 1}],
+      "options": ["main_menu", "goodbye"]
+    },
+    "adamantine_breastplate_made": {
+      "text": "The adamantine won't soften in her forge, so she feeds it to the deep furnace at the back and works it white-hot, swearing at it in Dwarvish with every blow. Hours later she quenches it, and it comes out of the trough black and unmarked. She raps it with a hammer and the hammer bounces. \"There. Let them try for a lucky stroke.\"",
+      "gives": [{"id": "adamantine-breastplate", "quantity": 1}],
       "options": ["main_menu", "goodbye"]
     },
     "goodbye": {

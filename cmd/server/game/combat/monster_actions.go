@@ -477,6 +477,7 @@ func monsterAttack(mt *monsterTurn, cs *types.CombatSession, m *types.MonsterIns
 		fmt.Sprintf("  %s attacks with %s: rolled %d%s%s", m.Name, action.Name, result.Roll, formatModifier(attackBonus), AdvNote(result)),
 		outcomeLine(result),
 	)
+	log = append(log, blunted(&t.CombatState, &result)...)
 	if !result.IsHit {
 		return log
 	}

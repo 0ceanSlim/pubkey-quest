@@ -1,0 +1,19 @@
+{
+  "id": "boots-of-speed",
+  "name": "Boots of Speed",
+  "description": "While worn: +2 move in a fight.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "combat_move",
+      "type": "constant",
+      "value": 2
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Boots of Speed."
+}

@@ -1,0 +1,194 @@
+{
+  "id": "northern-way-jarls-horn",
+  "name": "The Northern Way: The Jarl's Horn",
+  "category": "class",
+  "difficulty": "Hard",
+  "step_count": 4,
+  "total_qp": 2,
+  "description": "Twenty winters ago Jarl Hrimgar broke Ottar's clan and hung its war-horn in Skaldhall, his hall on the Frozen Wastes. Bring the Salmon-Leap horn home to Cragspire Falls.",
+  "start_condition": {
+    "type": "talk",
+    "target": "ottar-bare-hand",
+    "location": "cragspire-falls",
+    "start_hint": "Speak with Ottar Bare-Hand at Cragspire Falls once you've finished his first test and reached level 14."
+  },
+  "requirements": [
+    {
+      "type": "class",
+      "values": [
+        "Barbarian"
+      ],
+      "description": "This is a barbarian's errand."
+    },
+    {
+      "type": "level",
+      "min": 14,
+      "description": "Ottar won't send you to Skaldhall before level 14."
+    }
+  ],
+  "prerequisites": [
+    "northern-way-bare-hand"
+  ],
+  "recommended": {
+    "recommended_stats": [
+      "Level 14+",
+      "Winter furs",
+      "A rope",
+      "Athletics 16"
+    ],
+    "combat_danger": "Deadly"
+  },
+  "stages": [
+    {
+      "id": "north",
+      "description": "Find Skaldhall, the jarl's hall, out on the Frozen Wastes between Frosthold and Ironpeak.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "skaldhall",
+          "description": "Reach Skaldhall."
+        }
+      ]
+    },
+    {
+      "id": "the-jarl",
+      "description": "Fight your way down the long hall to the high seat and kill Jarl Hrimgar.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "skaldhall-high-seat",
+          "description": "Kill Jarl Hrimgar at his high seat."
+        }
+      ]
+    },
+    {
+      "id": "the-horn",
+      "description": "Climb into Skaldhall's rafters and take down the horn with a salmon cut into its bell.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "skaldhall-salmon-horn",
+          "description": "Take down the Salmon-Leap horn."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "description": "Bring the horn home to Ottar at Cragspire Falls.",
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "ottar-bare-hand",
+          "description": "Give Ottar his clan's horn."
+        }
+      ],
+      "rewards": {
+        "xp": 24000,
+        "quest_points": 2,
+        "items": [
+          {
+            "id": "berserker-axe",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "dialogue": {
+    "offer": {
+      "option": "I'm ready for Skaldhall.",
+      "start": "offer",
+      "nodes": {
+        "offer": {
+          "text": "Ottar looks at you a long time. \"Yes,\" he says. \"I think you are. I was going to go myself, one day. Every winter I said, next winter. Now I am old and you are not.\"",
+          "options": [
+            "the-hall",
+            "accept",
+            "decline"
+          ]
+        },
+        "the-hall": {
+          "label": "Tell me about the hall.",
+          "text": "Black timber and blue ice, out on the Wastes between Frosthold and Ironpeak, off the road. You will hear it before you see it: every horn he ever took hangs from the eaves, moaning in the wind. He keeps wolves in the yard and thralls on the benches, and something lives under the floor. And the dragon, Snaer, always the dragon. Take furs, a rope, and every healing draught you can carry.",
+          "options": [
+            "accept",
+            "decline"
+          ]
+        },
+        "accept": {
+          "label": "I'll bring your horn home.",
+          "text": "Ours has a salmon cut into the bell, leaping. You will know it. Kill the jarl first, or you will never get near the rafters. And come back. Ottar has buried enough of his clan.",
+          "action": "accept"
+        },
+        "decline": {
+          "label": "Not yet.",
+          "text": "Twenty winters it has hung there. One more will not hurt it."
+        }
+      }
+    },
+    "active": {
+      "option": "About Skaldhall...",
+      "start": "status",
+      "nodes": {
+        "status": {
+          "text": "Ottar keeps glancing north. \"Well?\"",
+          "options": [
+            "where",
+            "jarl",
+            "rafters",
+            "back-to-it"
+          ]
+        },
+        "where": {
+          "label": "I haven't found the hall yet.",
+          "text": "Out on the Frozen Wastes, somewhere off the long road between Frosthold and Ironpeak. Keep your eyes off the road. You are looking for smoke, and you are listening for horns.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-jarls-horn",
+              "min": 0,
+              "max": 0
+            }
+          ]
+        },
+        "jarl": {
+          "label": "I've seen Skaldhall. The jarl still lives.",
+          "text": "Then you know what he is. The wolves in the yard you can avoid: go over the roof, with a rope. The rest you cannot avoid. He will set Snaer on you first. Kill the dragon fast and save your fury for the jarl.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-jarls-horn",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "rafters": {
+          "label": "Hrimgar is dead.",
+          "text": "Dead! Hrimgar! Ha! Then go up into the rafters. Climb, and look for the salmon. Do not come back to Ottar without it.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-jarls-horn",
+              "min": 2,
+              "max": 2
+            }
+          ]
+        },
+        "back-to-it": {
+          "label": "I'll bring it home.",
+          "text": "I know."
+        }
+      }
+    },
+    "completed": {
+      "option": "About the horn...",
+      "start": "after",
+      "nodes": {
+        "after": {
+          "text": "Ottar sounds the horn every dawn now, over the falls. Nobody has come yet. \"They will,\" he says. \"A horn carries further than you think. Some old fool in Frosthold will hear it and remember. Then another. That is how a clan comes back.\" He grins. \"You are first, of course. You will always be first.\""
+        }
+      }
+    }
+  }
+}

@@ -587,7 +587,8 @@ export async function doUseCombatItem(itemId) {
         // A potion goes to the ally you picked (they must be next to you), else
         // yourself; a scroll's spell picks like a cast.
         const it = window.getItemById?.(itemId);
-        const sp = it?.spell_id ? window.getSpellById?.(it.spell_id) : null;
+        const spellRef = it?.spell_id ?? it?.casts ?? it?.properties?.casts;
+        const sp = spellRef ? window.getSpellById?.(spellRef) : null;
         const offensive = !!(it?.throw || it?.scatter || (sp && (sp.spell_attack || sp.save_type || sp.damage)));
         const target = offensive ? (_targetID ?? '') : (_allyTargetID ?? '');
         const resp = await combatPost('/api/combat/use-item', { npub, save_id: saveID, item_id: itemId, target_id: target });
@@ -830,6 +831,24 @@ export function openCombatItemMenu() {
                 : (blocked
                     ? 'In your backpack: it takes your action and your bonus action. Keep what you need in your general slots or a pouch.'
                     : 'In your backpack: digging it out also uses your bonus action.'),
+            onClick: () => window.doUseCombatItem(id),
+        });
+    }
+
+    // A wand or staff in hand casts its spell from its charges: no mana, any
+    // class. The charges come back at dawn; the server says how many are left.
+    for (const hand of ['mainhand', 'offhand']) {
+        const id = inv.gear_slots?.[hand]?.item;
+        const item = id ? window.getItemById?.(id) : null;
+        const spellId = item?.casts ?? item?.properties?.casts;
+        if (!spellId || (hand === 'offhand' && inv.gear_slots?.mainhand?.item === id)) continue;
+        const spell = window.getSpellById?.(spellId);
+        const perDay = item?.charges?.max ?? item?.properties?.charges?.max;
+        entries.push({
+            label: `${item.name ?? id}: ${spell?.name ?? spellId}`,
+            meta: perDay ? `${perDay}/day · no mana` : 'no mana',
+            disabled: actionUsed,
+            tip: actionUsed ? 'Your action is used this turn.' : (spell?.description ?? item.description ?? ''),
             onClick: () => window.doUseCombatItem(id),
         });
     }

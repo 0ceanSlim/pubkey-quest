@@ -1,0 +1,20 @@
+{
+  "id": "ring-of-regeneration",
+  "name": "Ring of Regeneration",
+  "description": "While worn: 1 HP every 5 minutes.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "hp",
+      "type": "periodic",
+      "value": 1,
+      "tick_interval": 5
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Ring of Regeneration."
+}

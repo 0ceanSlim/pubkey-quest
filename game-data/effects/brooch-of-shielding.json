@@ -1,0 +1,19 @@
+{
+  "id": "brooch-of-shielding",
+  "name": "Brooch of Shielding",
+  "description": "While worn: resistance to force.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "resist": [
+      "force"
+    ],
+    "name": "Brooch of Shielding"
+  },
+  "message": "You put on the Brooch of Shielding."
+}

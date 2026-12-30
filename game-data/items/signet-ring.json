@@ -15,5 +15,6 @@
   ],
   "type": "Adventuring Gear",
   "weight": 0.1,
-  "gear_slot": "ring"
+  "gear_slot": "ring",
+  "counts_as_armor": false
 }

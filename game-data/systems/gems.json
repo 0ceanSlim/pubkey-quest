@@ -223,7 +223,7 @@
     ]
   },
   "mining": {
-    "_comment": "Gem cells at a rock face, by the face's tier (mining-system.md section 6). A seam's gems.types replaces the type weights with its own leaning.",
+    "_comment": "Gem cells at a rock face, by the face's tier (mining-system.md section 6). A seam's gems.types replaces the type weights with its own leaning. Deep faces (tiers 3-4) lean to precious types, so their size tilt sits below tier 2's: a cut gem averages about 4,750 gold in the Flooded Mine's galleries and 13,400 in its deeps (tests/mining).",
     "type_tilt": [
       [1, 0.5],
       [2, 1.0],
@@ -233,8 +233,8 @@
     "size_tilt": [
       [1, 0.15],
       [2, 0.4],
-      [3, 0.8],
-      [4, 1.5]
+      [3, 0.3],
+      [4, 0.25]
     ],
     "geode_share": 0.15,
     "quick_chance": 0.1,

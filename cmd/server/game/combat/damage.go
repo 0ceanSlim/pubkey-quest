@@ -42,9 +42,10 @@ func CalculatePlayerACFor(db *sql.DB, inventory map[string]interface{}, stats ma
 }
 
 // PlayerAC is the player's AC with what lasting spells add to the gear:
-// mage armor's base ("unarmored_ac": 13 + DEX while no body armour is worn),
-// "armor_class" bonuses, "armored_ac" while armour or a shield is on
-// (mending), and barkskin's "ac_floor". Combat adds its own round-to-round spell buffs on top (shield).
+// mage armor's base ("unarmored_ac": 13 + DEX while no armour but a shield is
+// worn), "armor_class" bonuses, "armored_ac" while anything that counts as
+// armour is on (mending), "armorless_ac" while nothing is (Bracers of
+// Defense), and barkskin's "ac_floor". Combat adds its own round-to-round spell buffs on top (shield).
 func PlayerAC(db *sql.DB, save *types.SaveFile) int {
 	stats := effectiveStats(save)
 	ac, bodyArmor, anyArmor := gearAC(db, save.Inventory, stats, save.Class)
@@ -56,6 +57,8 @@ func PlayerAC(db *sql.DB, save *types.SaveFile) int {
 	ac += effects.ModifierTotal(save, "armor_class")
 	if anyArmor {
 		ac += effects.ModifierTotal(save, "armored_ac")
+	} else {
+		ac += effects.ModifierTotal(save, "armorless_ac") // Bracers of Defense
 	}
 	// Barkskin: AC can't be lower than its floor.
 	if floor := effects.ModifierTotal(save, "ac_floor"); floor > ac {
@@ -65,8 +68,10 @@ func PlayerAC(db *sql.DB, save *types.SaveFile) int {
 }
 
 // gearAC computes AC from equipped gear and the class's unarmored defense, and
-// reports whether body armour (bodyArmor) or any armour piece or shield
-// (anyArmor) is worn.
+// reports whether armour other than a shield (bodyArmor) or anything that
+// counts as armour, a shield included (anyArmor), is worn. "Counts as armour"
+// is each piece's own mark (types.CountsAsArmor): body and leg armour,
+// shields and armoured helms.
 func gearAC(db *sql.DB, inventory map[string]interface{}, stats map[string]interface{}, class string) (ac int, bodyArmor, anyArmor bool) {
 	dexMod := StatMod(GetStatFromMap(stats, "dexterity"))
 
@@ -84,6 +89,12 @@ func gearAC(db *sql.DB, inventory map[string]interface{}, stats map[string]inter
 		if err != nil {
 			log.Printf("⚠️ AC calc: could not load item %s: %v", itemID, err)
 			continue
+		}
+		if types.CountsAsArmor(item) {
+			anyArmor = true
+			if slot != "offhand" {
+				bodyArmor = true
+			}
 		}
 
 		contrib, isBase := parseItemAC(item, dexMod)
@@ -109,17 +120,17 @@ func gearAC(db *sql.DB, inventory map[string]interface{}, stats map[string]inter
 		}
 	}
 
-	if !baseSet {
-		switch strings.ToLower(class) {
-		case "barbarian":
+	switch strings.ToLower(class) {
+	case "barbarian":
+		if !bodyArmor { // a shield is fine
 			baseAC = 10 + dexMod + StatMod(GetStatFromMap(stats, "constitution"))
-		case "monk":
-			if additiveAC == 0 { // no shield (or anything else in the way)
-				baseAC = 10 + dexMod + StatMod(GetStatFromMap(stats, "wisdom"))
-			}
+		}
+	case "monk":
+		if !anyArmor { // no armour and no shield
+			baseAC = 10 + dexMod + StatMod(GetStatFromMap(stats, "wisdom"))
 		}
 	}
-	return baseAC + additiveAC, baseSet, baseSet || additiveAC > 0
+	return baseAC + additiveAC, bodyArmor, anyArmor
 }
 
 // parseItemAC reads the "ac" field from a fully-deserialised item properties map

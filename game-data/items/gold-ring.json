@@ -16,5 +16,6 @@
     "Wear it on either hand (no magic in it), or sell it."
   ],
   "image": "/res/img/items/gold-ring.png",
-  "gear_slot": "ring"
+  "gear_slot": "ring",
+  "counts_as_armor": false
 }

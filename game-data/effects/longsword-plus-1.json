@@ -1,0 +1,21 @@
+{
+  "id": "longsword-plus-1",
+  "name": "Longsword +1",
+  "description": "While held: +1 to hit and damage with the longsword.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "attack_bonus": 1,
+    "hit_bonus": 1,
+    "weapon_kinds": [
+      "longsword-plus-1"
+    ],
+    "name": "Longsword +1"
+  },
+  "message": "You take up the Longsword +1."
+}

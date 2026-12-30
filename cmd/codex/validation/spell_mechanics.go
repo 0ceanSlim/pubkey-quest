@@ -133,6 +133,9 @@ func checkSpellCondition(c types.SpellCondition, field, filename string) []Issue
 	if (c.DamageDice == "") != (c.DamageType == "") {
 		bad("damage_dice and damage_type go together")
 	}
+	if c.Chance < 0 || c.Chance > 100 {
+		bad("chance %d isn't a percent (0 = every hit)", c.Chance)
+	}
 	return issues
 }
 

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"pubkey-quest/cmd/server/game/character"
+	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
@@ -236,9 +237,10 @@ func monsterSpellSaveTotal(m *types.MonsterInstance, stat string) int {
 }
 
 // playerSaveTotal rolls a player's saving throw: d20 + the ability modifier for
-// the given stat, plus what their spell buffs add (bless, resistance).
+// the given stat, plus what their spell buffs add (bless, resistance) and
+// their gear's flat bonus (a Stone of Good Luck).
 func playerSaveTotal(st *types.PlayerCombatState, save *types.SaveFile, stat string) int {
-	return RollD20() + character.AbilityMod(character.AbilityScore(effectiveStats(save), stat)) + buffSaveBonus(st)
+	return RollD20() + character.AbilityMod(character.AbilityScore(effectiveStats(save), stat)) + buffSaveBonus(st) + effects.SaveBonus(save)
 }
 
 // monsterEffectCondition maps a monster hit-special `effect` string to a combat

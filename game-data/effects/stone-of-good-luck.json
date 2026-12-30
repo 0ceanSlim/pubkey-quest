@@ -1,0 +1,19 @@
+{
+  "id": "stone-of-good-luck",
+  "name": "Stone of Good Luck",
+  "description": "While worn: +1 to saving throws.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "saving_throws",
+      "type": "constant",
+      "value": 1
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Stone of Good Luck."
+}

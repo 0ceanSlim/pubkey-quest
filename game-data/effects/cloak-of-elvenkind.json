@@ -1,0 +1,19 @@
+{
+  "id": "cloak-of-elvenkind",
+  "name": "Cloak of Elvenkind",
+  "description": "While worn: Thieving +4.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "skill_thieving",
+      "type": "constant",
+      "value": 4
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Cloak of Elvenkind."
+}

@@ -3,6 +3,7 @@ package character
 import (
 	"strings"
 
+	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/types"
 )
 
@@ -163,8 +164,9 @@ func Hydrate(save *types.SaveFile, advancement []types.AdvancementEntry) {
 		return
 	}
 	level := GetLevelFromXP(save.Experience, advancement)
-	save.MaxHP = DeriveMaxHP(save.Class, level, save.Stats) + featMaxHPBonus(save, level)
-	save.MaxMana = DeriveMaxMana(save.Class, level, save.Stats)
+	gearHP, gearMana := effects.GearMax(save)
+	save.MaxHP = DeriveMaxHP(save.Class, level, save.Stats) + featMaxHPBonus(save, level) + gearHP
+	save.MaxMana = DeriveMaxMana(save.Class, level, save.Stats) + gearMana
 	if save.HP > save.MaxHP {
 		save.HP = save.MaxHP
 	}

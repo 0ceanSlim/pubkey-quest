@@ -1,0 +1,195 @@
+{
+  "id": "northern-way-bare-hand",
+  "name": "The Northern Way: Bare-Hand",
+  "category": "class",
+  "difficulty": "Moderate",
+  "step_count": 3,
+  "total_qp": 1,
+  "description": "Ottar Bare-Hand looks you up and down and says you're one of his kind: a northerner in the blood, whatever town you were born in. Prove it the old way, and he'll tell you what his clan lost.",
+  "start_condition": {
+    "type": "talk",
+    "target": "ottar-bare-hand",
+    "location": "cragspire-falls",
+    "start_hint": "Find Ottar Bare-Hand's camp by Cragspire Falls, in the Cragspire Mountains."
+  },
+  "requirements": [
+    {
+      "type": "class",
+      "values": [
+        "Barbarian"
+      ],
+      "description": "Ottar only tests his own kind: barbarians."
+    },
+    {
+      "type": "level",
+      "min": 4,
+      "description": "Ottar won't send you after the alpha before level 4."
+    }
+  ],
+  "prerequisites": [],
+  "recommended": {
+    "recommended_stats": [
+      "Level 4+",
+      "Constitution 13",
+      "Resolve 13",
+      "Survival 12"
+    ],
+    "combat_danger": "Moderate"
+  },
+  "stages": [
+    {
+      "id": "the-alpha",
+      "description": "Climb the gorge above Cragspire Falls, find the dire-wolf pack's den, and kill the alpha and its mate.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "cragspire-wolf-den",
+          "description": "Kill the dire-wolf alpha in its den above the falls."
+        }
+      ]
+    },
+    {
+      "id": "stand-the-falls",
+      "description": "Wade out and stand under Cragspire Falls until the falls give up.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "under-cragspire-falls",
+          "description": "Stand under the falls (Constitution, then Resolve)."
+        }
+      ]
+    },
+    {
+      "id": "back-to-ottar",
+      "description": "Go back to Ottar at his fire.",
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "ottar-bare-hand",
+          "description": "Return to Ottar."
+        }
+      ],
+      "rewards": {
+        "xp": 700,
+        "quest_points": 1,
+        "items": [
+          {
+            "id": "winter-furs",
+            "quantity": 1
+          },
+          {
+            "id": "climbers-draught",
+            "quantity": 2
+          }
+        ]
+      }
+    }
+  ],
+  "dialogue": {
+    "offer": {
+      "option": "Why are you looking at me like that?",
+      "start": "offer",
+      "nodes": {
+        "offer": {
+          "text": "Because you are one of us. I see it in how you stand: feet wide, like the ground owes you something. Town-born, maybe, but the north is in your blood. So. Does the blood mean anything to you, or is it only for show?",
+          "options": [
+            "salmon",
+            "what-test",
+            "accept",
+            "decline"
+          ]
+        },
+        "salmon": {
+          "label": "You've seen me take a salmon barehanded.",
+          "text": "Ha! I have. That is how I knew it the first time. But a salmon is a fish. Ottar's test is not a fish.",
+          "requirements": [
+            {
+              "type": "quest_completed",
+              "id": "barbarian-fishing"
+            }
+          ],
+          "options": [
+            "what-test",
+            "accept",
+            "decline"
+          ]
+        },
+        "what-test": {
+          "label": "What's the test?",
+          "text": "Two things, the old way. Up the gorge above the falls there is a dire-wolf pack, and the alpha is a big grey brute that has eaten three of my salmon and one of my boots. Kill it. Then come down and stand under the falls, in the full cold of it, until the falls give up before you do. Then we talk, you and Ottar.",
+          "options": [
+            "accept",
+            "decline"
+          ]
+        },
+        "accept": {
+          "label": "Show me the gorge.",
+          "text": "Up past the pool, where the rock goes black. Look for prints as wide as your hand. And when you find them, do not think too long. The wolf will not.",
+          "action": "accept"
+        },
+        "decline": {
+          "label": "Another time.",
+          "text": "The falls are not going anywhere. Neither is Ottar."
+        }
+      }
+    },
+    "active": {
+      "option": "About your test...",
+      "start": "status",
+      "nodes": {
+        "status": {
+          "text": "Well? Ottar is waiting.",
+          "options": [
+            "wolf",
+            "falls",
+            "back-to-it"
+          ]
+        },
+        "wolf": {
+          "label": "I'm still looking for the alpha.",
+          "text": "Up the gorge, where the rock goes black. It will have its mate with it. Two wolves, one of you. That is a fair fight, for one of us.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-bare-hand",
+              "min": 0,
+              "max": 0
+            }
+          ]
+        },
+        "falls": {
+          "label": "The alpha's dead.",
+          "text": "I heard you roar from here. Good. Now the falls. Wade out, step under, and stand. Your body will say no first, then your head. Do not listen to either.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-bare-hand",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "back-to-it": {
+          "label": "I'll see it done.",
+          "text": "Ha. Yes, you will."
+        }
+      }
+    },
+    "completed": {
+      "option": "About your clan...",
+      "start": "clan",
+      "nodes": {
+        "clan": {
+          "text": "Twenty winters ago my clan lived at the head of these falls. The Salmon-Leap clan, we were. Then came the hard winter, and out of it came a frost giant, Jarl Hrimgar, with his wolves and his white dragon. He broke us. He took our war-horn, the horn that called the clan together, and hung it in his hall with all the others. Without the horn we scattered. Only Ottar stayed.",
+          "options": [
+            "where"
+          ]
+        },
+        "where": {
+          "label": "Where is his hall?",
+          "text": "Skaldhall, out on the Frozen Wastes. You are not ready for it, and nor was I. One day you will be. When that day comes, Ottar will be here. Wear the furs. Out there, the cold kills more of us than the giants do."
+        }
+      }
+    }
+  }
+}

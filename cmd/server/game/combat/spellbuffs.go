@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"math/rand"
 	"sort"
 	"strings"
 
@@ -197,7 +198,7 @@ func hasBuffMechanics(b *types.SpellBuff) bool {
 		len(b.Resist) > 0 || b.AttackersDisadvantage || b.RangedDefense || len(b.WardTypes) > 0 ||
 		len(b.Immune) > 0 || b.Decoys > 0 || b.Sanctuary || b.DeathWard || b.EasyEscape ||
 		b.TempHPEachTurn > 0 || b.Retaliate != "" || b.NextAttackAdvantage ||
-		b.MeleeStat != "" || b.WeaponDice != "" || b.ExtraMove != 0
+		b.MeleeStat != "" || b.WeaponDice != "" || b.ExtraMove != 0 || b.CritDice != "" || b.NoCrits
 }
 
 // dropSpent clears buffs whose last one-shot part has been used.
@@ -354,10 +355,12 @@ func buffedAC(st *types.PlayerCombatState, ac int) int {
 
 // buffAttackRoll is what the holder's buffs add to an attack roll: flat bonuses
 // (weapon attacks only), rolled dice (bless) and advantage (true strike, spent).
-func buffAttackRoll(st *types.PlayerCombatState, weapon bool) (bonus, adv int, log []string) {
+// kinds is what the weapon is (types.WeaponKinds; nil for a spell): a bonus
+// limited to some weapons (a +1 sword's) counts only with them.
+func buffAttackRoll(st *types.PlayerCombatState, weapon bool, kinds []string) (bonus, adv int, log []string) {
 	for i := range st.SpellBuffs {
 		b := &st.SpellBuffs[i]
-		if (weapon || b.AttackSpells) && b.AttackBonus != 0 {
+		if b.AttackBonus != 0 && ((weapon && types.KindMatches(b.WeaponKinds, kinds)) || (!weapon && b.AttackSpells)) {
 			bonus += b.AttackBonus
 		}
 		if b.AttackDice != "" {
@@ -401,15 +404,18 @@ func breakOnAttack(st *types.PlayerCombatState) []string {
 }
 
 // buffHitDamage rolls the holder's on-hit buffs for a hit on m: extra damage
-// (divine favor, hex, a smite) and a smite's condition rider. melee/spell say
-// what kind of hit it was; weaponType types damage a buff doesn't name.
-func buffHitDamage(cs *types.CombatSession, holder *types.PartyCombatant, m *types.MonsterInstance, melee, spell, crit bool, weaponType string) (int, []string) {
+// (divine favor, hex, a smite, a magic weapon's), a critical hit's extra (Sword
+// of Life Stealing) and a condition rider (a smite's, a Dagger of Venom's).
+// melee/spell say what kind of hit it was; weaponType types damage a buff
+// doesn't name; kinds is what the weapon is (types.WeaponKinds; nil for a
+// spell), for buffs limited to some weapons.
+func buffHitDamage(cs *types.CombatSession, holder *types.PartyCombatant, m *types.MonsterInstance, melee, spell, crit bool, weaponType string, kinds []string) (int, []string) {
 	st := &holder.CombatState
 	total := 0
 	var log []string
 	for i := range st.SpellBuffs {
 		b := &st.SpellBuffs[i]
-		if b.HitDice == "" && b.HitBonus == 0 && b.HitCondition == nil {
+		if b.HitDice == "" && b.HitBonus == 0 && b.HitCondition == nil && b.CritDice == "" {
 			continue
 		}
 		if b.MarkedID != "" && b.MarkedID != m.InstanceID {
@@ -418,14 +424,22 @@ func buffHitDamage(cs *types.CombatSession, holder *types.PartyCombatant, m *typ
 		if (spell && !b.HitSpells) || (b.MeleeOnly && !melee) {
 			continue
 		}
+		if !spell && !types.KindMatches(b.WeaponKinds, kinds) {
+			continue
+		}
 		dtype := b.HitType
 		if dtype == "" {
 			dtype = weaponType
 		}
-		if b.HitDice != "" || b.HitBonus != 0 {
+		// Dice only against some creatures (a Mace of Disruption's undead).
+		dice := b.HitDice
+		if dice != "" && len(b.HitVs) > 0 && !containsFold(b.HitVs, m.Data.Type) {
+			dice = ""
+		}
+		if dice != "" || b.HitBonus != 0 {
 			d := b.HitBonus
-			if b.HitDice != "" {
-				d = ResolveDamageToMonster(b.HitDice, b.HitBonus, dtype, crit, m)
+			if dice != "" {
+				d = ResolveDamageToMonster(dice, b.HitBonus, dtype, crit, m)
 			}
 			if d > 0 {
 				total += d
@@ -440,7 +454,23 @@ func buffHitDamage(cs *types.CombatSession, holder *types.PartyCombatant, m *typ
 				}
 			}
 		}
-		if c := b.HitCondition; c != nil {
+		if crit && b.CritDice != "" && m.IsAlive {
+			ctype := b.CritType
+			if ctype == "" {
+				ctype = weaponType
+			}
+			if d := ResolveDamageToMonster(b.CritDice, 0, ctype, false, m); d > 0 {
+				total += d
+				line := fmt.Sprintf("  ✨ %s: +%d %s damage on the critical.", b.Name, d, ctype)
+				if b.CritHeal {
+					if got := heal(st, d); got > 0 {
+						line += fmt.Sprintf(" It heals you %d HP.", got)
+					}
+				}
+				log = append(log, line)
+			}
+		}
+		if c := b.HitCondition; c != nil && (c.Chance <= 0 || rand.Intn(100) < c.Chance) {
 			landed := true
 			if c.Save != "" {
 				saveTotal := monsterSpellSaveTotal(m, c.Save)
@@ -524,6 +554,7 @@ var conditionPhrase = map[string]string{
 	"beset":      "beset by spirits",
 	"laughing":   "helpless with laughter",
 	"exhausted":  "exhausted: its attacks have disadvantage",
+	"envenomed":  "envenomed",
 }
 
 // landCondition puts a spell's condition on a monster unless its type isn't
@@ -535,6 +566,11 @@ func landCondition(m *types.MonsterInstance, c *types.SpellCondition, spellID, c
 	}
 	if containsFold(m.Data.ConditionImmunities, c.Condition) {
 		return fmt.Sprintf("  %s can't be %s.", m.Name, c.Condition), false
+	}
+	// A burn that can't hurt it doesn't take: venom on a poison-proof foe.
+	if (c.DamageType != "" && containsFold(m.Data.DamageImmunities, c.DamageType)) ||
+		(c.Condition == "envenomed" && containsFold(m.Data.ConditionImmunities, "poisoned")) {
+		return fmt.Sprintf("  %s shrugs off the %s.", m.Name, c.DamageType), false
 	}
 	rounds := c.Rounds
 	if rounds <= 0 {
@@ -628,6 +664,21 @@ func deflectHit(cs *types.CombatSession, target *types.PartyCombatant, save *typ
 		return false, nil
 	}
 	return tryShieldReaction(cs, target, save, result.Total, playerAC)
+}
+
+// blunted turns a critical hit on the target into a normal hit when a buff
+// says so (adamantine armour's no_crits). Returns the log line.
+func blunted(st *types.PlayerCombatState, result *AttackResult) []string {
+	if !result.IsCrit {
+		return nil
+	}
+	for _, b := range st.SpellBuffs {
+		if b.NoCrits {
+			result.IsCrit = false
+			return []string{fmt.Sprintf("  🛡 %s turns the critical into a normal hit.", b.Name)}
+		}
+	}
+	return nil
 }
 
 // resistDamage halves damage of a type the target's buffs resist.

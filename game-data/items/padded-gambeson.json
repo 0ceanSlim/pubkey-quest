@@ -8,6 +8,7 @@
   "stack": 1,
   "type": "Light Armor",
   "gear_slot": "chest",
+  "counts_as_armor": true,
   "ac": "7 + Dex",
   "tags": [
     "equipment",

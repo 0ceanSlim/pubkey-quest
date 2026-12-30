@@ -1,0 +1,30 @@
+{
+  "id": "mace-plus-1",
+  "name": "Mace +1",
+  "description": "A heavy metal head atop a sturdy shaft, built to crush through armor rather than cut. This one carries a faint enchantment that steadies the hand.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "damage": "1d6",
+  "damage_type": "bludgeoning",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "simple-melee",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Simple Melee Weapons",
+  "weight": 5,
+  "base": "mace",
+  "effects_when_worn": [
+    "mace-plus-1"
+  ],
+  "notes": [
+    "+1 to hit and damage with it.",
+    "Dropped by knights, wights and minotaurs (1 in 50, one of four +1 weapons)."
+  ],
+  "image": "/res/img/items/mace-plus-1.png",
+  "sprite": "/res/img/items/mace.png"
+}

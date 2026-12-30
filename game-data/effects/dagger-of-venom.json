@@ -1,0 +1,28 @@
+{
+  "id": "dagger-of-venom",
+  "name": "Dagger of Venom",
+  "description": "While held: +1 to hit and damage with the dagger; each hit has a 50% chance to poison the foe (1d6 poison a turn for 3 turns).",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "attack_bonus": 1,
+    "hit_bonus": 1,
+    "hit_condition": {
+      "condition": "envenomed",
+      "rounds": 3,
+      "damage_dice": "1d6",
+      "damage_type": "poison",
+      "chance": 50
+    },
+    "weapon_kinds": [
+      "dagger-of-venom"
+    ],
+    "name": "Dagger of Venom"
+  },
+  "message": "You take up the Dagger of Venom."
+}

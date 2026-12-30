@@ -1,0 +1,25 @@
+{
+  "id": "amulet-of-health",
+  "name": "Amulet of Health",
+  "description": "A heavy amulet of red gold set with a garnet that pulses gently, like a heartbeat.",
+  "rarity": "rare",
+  "value": 5000,
+  "gear_slot": "neck",
+  "type": "Wondrous Item",
+  "weight": 0.5,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "amulet-of-health"
+  ],
+  "notes": [
+    "Your Constitution becomes 19 while you wear it. It never lowers a higher score.",
+    "Dropped by shambling mounds and stone giants (1 in 200)."
+  ],
+  "image": "/res/img/items/amulet-of-health.png"
+}

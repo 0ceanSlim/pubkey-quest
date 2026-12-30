@@ -5,10 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"math/rand"
 	"strings"
 	"sync"
-	"time"
 
 	gamedata "pubkey-quest/cmd/server/api/data"
 	serverdb "pubkey-quest/cmd/server/db"
@@ -21,6 +19,7 @@ import (
 	"pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/mining"
 	"pubkey-quest/cmd/server/game/poi"
+	"pubkey-quest/cmd/server/game/rolls"
 	"pubkey-quest/cmd/server/game/skillcheck"
 	"pubkey-quest/cmd/server/game/status"
 	"pubkey-quest/cmd/server/session"
@@ -139,8 +138,6 @@ func seamMemory(sess *session.GameSession) mining.Memory {
 	return mining.Memory(l.Seams)
 }
 
-func mineRng() *rand.Rand { return rand.New(rand.NewSource(time.Now().UnixNano())) }
-
 // useFace counts a face worked at a seam today and charges its exertion. It's
 // the "mine-face" a quest's "do" objective asks for.
 func useFace(sess *session.GameSession, seamID string, tierN int) []string {
@@ -198,15 +195,16 @@ func (p poiMining) Quick(node string, s types.Seam) poi.MineResult {
 	state := &p.sess.SaveData
 	rules := miningConfig().Rules
 	pick := bestPick(state)
+	rng := rolls.Face(state, p.seamID(node), "quick") // before the face is counted: a reload rolls it the same
 	passed := timeLines(gametime.AdvanceTime(state, rules.QuickMinutes, true))
 	tired := useFace(p.sess, p.seamID(node), s.Tier)
 	tired = append(tired, wearPick(state, pick, rules.QuickWear)...)
 	tired = append(tired, passed...)
-	r := skillcheck.Resolve(buildQuestContext(state).SkillValue("athletics"), s.DC, mineRng())
+	r := skillcheck.Resolve(buildQuestContext(state).SkillValue("athletics"), s.DC, rng)
 	res := poi.MineResult{Success: r.Success, Lines: []string{poi.RollLine("athletics", r)}}
 	if r.Success {
 		res.Lines = append(res.Lines, "The rock splits along the vein and the ore comes free.")
-		res.Lines = append(res.Lines, p.quickGem(s)...)
+		res.Lines = append(res.Lines, p.quickGem(s, rng)...)
 		res.Lines = append(res.Lines, faceXP(state, s.Tier)...)
 	} else {
 		res.Lines = append(res.Lines, "You hack at the face for half an hour and break nothing but rock.")
@@ -217,9 +215,8 @@ func (p poiMining) Quick(node string, s types.Seam) poi.MineResult {
 
 // quickGem is a quick roll's chance of a rough gem (gems.json mining): the
 // seam's leaning, no bigger than quick_max_size.
-func (p poiMining) quickGem(s types.Seam) []string {
+func (p poiMining) quickGem(s types.Seam, rng gems.Rng) []string {
 	gc := gems.Config()
-	rng := mineRng()
 	if rng.Float64() >= gc.Mining.QuickChance {
 		return nil
 	}
@@ -272,7 +269,7 @@ func handleMineBegin(sess *session.GameSession, params map[string]any) (*types.G
 	ctx := buildQuestContext(state)
 	pick := bestPick(state)
 	ms, err := mining.NewSession(miningConfig(), p.seamID(node), node, sess.ActivePOI.Title, seam,
-		pick.Pick, ctx.SkillValue("athletics"), ctx.SkillValue("perception"), mineRng())
+		pick.Pick, ctx.SkillValue("athletics"), ctx.SkillValue("perception"), rolls.Face(state, p.seamID(node), "veins"))
 	if err != nil {
 		return mineRefusal(err.Error())
 	}

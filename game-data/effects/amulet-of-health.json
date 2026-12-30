@@ -1,0 +1,19 @@
+{
+  "id": "amulet-of-health",
+  "name": "Amulet of Health",
+  "description": "While worn: Constitution is at least 19.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "constitution_set",
+      "type": "constant",
+      "value": 19
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Amulet of Health."
+}

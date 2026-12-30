@@ -8,6 +8,8 @@ import (
 
 	gamedata "pubkey-quest/cmd/server/api/data"
 	"pubkey-quest/cmd/server/game/character"
+	"pubkey-quest/cmd/server/game/condition"
+	"pubkey-quest/cmd/server/game/effects"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/spells"
 	"pubkey-quest/cmd/server/game/sfx"
@@ -145,7 +147,7 @@ func ProcessPlayerCast(db *sql.DB, cs *types.CombatSession, save *types.SaveFile
 	// buffs are restored if the cast then fails.
 	buffsBefore := append([]types.SpellBuff(nil), state.SpellBuffs...)
 	if monster != nil && spells.ShapeOf(spell) == "attack" {
-		b, a, lines := buffAttackRoll(state, false)
+		b, a, lines := buffAttackRoll(state, false, nil)
 		deps.AttackBonus = b
 		deps.AttackAdvantage = a + ConditionAttackAdvantage(state.Conditions, monster.Conditions)
 		preLog = append(preLog, lines...)
@@ -218,7 +220,7 @@ func castConsequences(cs *types.CombatSession, me *types.PartyCombatant, save *t
 	for i := range hits {
 		h := &hits[i]
 		if res.Shape == "attack" && res.Hit {
-			extra, lines := buffHitDamage(cs, me, h.Monster, false, true, res.Crit, res.DamageType)
+			extra, lines := buffHitDamage(cs, me, h.Monster, false, true, res.Crit, res.DamageType, nil)
 			h.Damage += extra
 			log = append(log, lines...)
 		}
@@ -384,7 +386,7 @@ func checkConcentrationOnDamage(cs *types.CombatSession, save *types.SaveFile, d
 		advNote = fmt.Sprintf(" [War Caster adv %d/%d]", r1, r2)
 	}
 	// It's a saving throw, so bless and resistance help.
-	if b := buffSaveBonus(&me.CombatState); b > 0 {
+	if b := buffSaveBonus(&me.CombatState) + effects.SaveBonus(save); b > 0 {
 		conMod += b
 		advNote += fmt.Sprintf(" [+%d spell]", b)
 	}
@@ -429,6 +431,10 @@ func ProcessPlayerUseItem(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 		return nil, fmt.Errorf("action already used this turn")
 	}
 
+	// A wand or staff held in a hand casts its spell from its charges.
+	if spellID, _ := item["casts"].(string); spellID != "" {
+		return processChargedCast(db, cs, save, itemID, spellID, name, targetID)
+	}
 	// A spell scroll casts the spell it carries (bypassing prepared/known/components).
 	if spellID, _ := item["spell_id"].(string); spellID != "" {
 		return processScrollUse(db, cs, save, itemID, spellID, name, targetID)
@@ -735,6 +741,79 @@ func processScrollUse(db *sql.DB, cs *types.CombatSession, save *types.SaveFile,
 		log = append([]string{fmt.Sprintf("  You dig the %s out of your pack (bonus action).", itemName)}, log...)
 	}
 	return append(log, castConsequences(cs, actor(cs), save, res, nil, monster, level, adv)...), nil
+}
+
+// processChargedCast casts the spell a held wand or staff carries ("casts":
+// a Wand of Fireballs) from one of its charges: no mana, any class, no
+// components; the charges come back at dawn (condition.UseChargeOn). It takes
+// the action.
+func processChargedCast(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, itemID, spellID, itemName, targetID string) ([]string, error) {
+	state := &actor(cs).CombatState
+	var slot map[string]interface{}
+	if gear, ok := save.Inventory["gear_slots"].(map[string]interface{}); ok {
+		for _, hand := range []string{"mainhand", "offhand"} {
+			if m, ok := gear[hand].(map[string]interface{}); ok && m["item"] == itemID {
+				slot = m
+				break
+			}
+		}
+	}
+	if slot == nil {
+		return nil, fmt.Errorf("hold the %s in a hand to use it", itemName)
+	}
+	if condition.ChargesLeftOn(slot, save.CurrentDay) <= 0 {
+		return nil, fmt.Errorf("the %s has no charges left today; they come back at dawn", itemName)
+	}
+	monster, err := ResolveTarget(cs, targetID)
+	if err != nil {
+		return nil, err
+	}
+	spell, err := gamedata.LoadSpellByID(db, spellID)
+	if err != nil {
+		return nil, err
+	}
+	if hostileSpell(db, spellID, spell) {
+		if err := checkSpellReach(spell, itemName, actor(cs).Pos, monster.Pos, monster.Name); err != nil {
+			return nil, err
+		}
+	}
+	monster, caught, err := aimArea(cs, actor(cs), spell, itemName, monster)
+	if err != nil {
+		return nil, err
+	}
+	adv, _ := character.LoadAdvancement(db)
+	level := character.GetLevelFromXP(save.Experience, adv)
+	var coverLog []string
+	if spells.TargetsEnemy(db, spellID) && !selfCentred(spell) {
+		restore, lines, err := applySpellCover(cs, monster)
+		if err != nil {
+			return nil, err
+		}
+		defer restore()
+		coverLog = lines
+	}
+	deps := spells.Deps{RollD20: RollD20, RollDice: RollDice, ResolveMonsterDamage: ResolveDamageToMonster, InCombat: true, Area: caught, NoMana: true}
+	res, err := spells.CastFromScroll(db, deps, save, spellID, level, monster)
+	if err != nil {
+		return nil, err
+	}
+	left := condition.UseChargeOn(slot, save.CurrentDay)
+	log := append([]string{fmt.Sprintf("  You level the %s (%d %s left today).", itemName, max(left, 0), chargeNoun(itemID, left))}, coverLog...)
+	log = append(log, tagCast(res.Log, res, monster)...)
+	state.ActionUsed = true
+	return append(log, castConsequences(cs, actor(cs), save, res, nil, monster, level, adv)...), nil
+}
+
+// chargeNoun is an item's word for its charges ("charges"), singular for one.
+func chargeNoun(itemID string, n int) string {
+	noun := "charges"
+	if c := condition.ChargesOf(itemID); c != nil && c.Noun != "" {
+		noun = c.Noun
+	}
+	if n == 1 {
+		noun = strings.TrimSuffix(noun, "s")
+	}
+	return noun
 }
 
 // findReachableConsumable returns the slot map (a live reference) holding itemID,

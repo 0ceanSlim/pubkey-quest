@@ -1,0 +1,39 @@
+{
+  "id": "staff-of-fire",
+  "name": "Staff of Fire",
+  "description": "A staff of blackened wood shod in red bronze, warm as a hearthstone. Embers drift up from its head when it's angry.",
+  "rarity": "legendary",
+  "value": 15000,
+  "damage": "1d6,1d8",
+  "damage_type": "bludgeoning",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "simple-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Simple Melee Weapons",
+  "weight": 5,
+  "base": "quarterstaff",
+  "casts": "fireball",
+  "charges": {
+    "max": 2,
+    "refill": "dawn",
+    "noun": "charges"
+  },
+  "effects_when_worn": [
+    "staff-of-fire"
+  ],
+  "notes": [
+    "Casts Fireball twice a day, with no mana, whatever your class: use it from the Use Item menu in a fight while you hold it.",
+    "The charges come back at dawn.",
+    "Resistance to fire while you hold it: half fire damage, and the desert's heat can't tire you.",
+    "A quarterstaff too: 1d6, or 1d8 with an empty off hand.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/staff-of-fire.png"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "dagger-of-venom",
+  "name": "Dagger of Venom",
+  "description": "A black dagger whose blade sweats a thin green poison of its own making.",
+  "rarity": "rare",
+  "value": 5000,
+  "damage": "1d4",
+  "damage_type": "piercing",
+  "gear_slot": "hands",
+  "range": "2",
+  "range_long": "3",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "simple-melee",
+    "finesse",
+    "light",
+    "thrown",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Simple Melee Weapons",
+  "use_on": "shuck",
+  "weight": 1,
+  "base": "dagger",
+  "effects_when_worn": [
+    "dagger-of-venom"
+  ],
+  "notes": [
+    "+1 to hit and damage with this dagger.",
+    "Each hit has a 50% chance to poison the foe: 1d6 poison damage at the start of each of its turns for 3 turns. A new poisoning restarts the 3 turns; it doesn't stack.",
+    "Dropped by driders and assassins (1 in 200)."
+  ],
+  "image": "/res/img/items/dagger-of-venom.png"
+}

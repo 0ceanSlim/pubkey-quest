@@ -1,0 +1,19 @@
+{
+  "id": "goggles-of-night",
+  "name": "Goggles of Night",
+  "description": "While worn: darkvision.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "darkvision",
+      "type": "constant",
+      "value": 1
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Goggles of Night."
+}

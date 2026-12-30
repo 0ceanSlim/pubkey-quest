@@ -29,6 +29,13 @@ type Limits struct {
 	ShowDay  int `json:"show_day,omitempty"` // the day a show was last played
 
 	Abilities map[string]AbilityDay `json:"abilities,omitempty"` // once-per-day class ability → uses that day
+
+	// Rolled counts what this character has had rolled, by item id: rough
+	// gems cut, geodes cracked, shellfish opened. The count seeds the next
+	// roll of that id with a server secret (game/rolls), so a reload gives
+	// the same cut and a public save can't predict it. It holds no outcome
+	// (no gem's quality) and is never pruned: at most one entry per id.
+	Rolled map[string]int `json:"rolled,omitempty"`
 }
 
 // AbilityDay is a once-per-day class ability's uses on a day.

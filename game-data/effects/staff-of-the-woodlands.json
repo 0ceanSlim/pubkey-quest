@@ -1,0 +1,27 @@
+{
+  "id": "staff-of-the-woodlands",
+  "name": "Staff of the Woodlands",
+  "description": "While held: +1 to hit with weapon and spell attacks, AC +1.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "armor_class",
+      "type": "constant",
+      "value": 1
+    }
+  ],
+  "visible": true,
+  "combat_buff": {
+    "attack_bonus": 1,
+    "attack_spells": true,
+    "weapon_kinds": [
+      "staff-of-the-woodlands"
+    ],
+    "name": "Staff of the Woodlands"
+  },
+  "message": "You take up the Staff of the Woodlands."
+}

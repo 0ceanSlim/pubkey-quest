@@ -1,0 +1,19 @@
+{
+  "id": "gauntlets-of-ogre-power",
+  "name": "Gauntlets of Ogre Power",
+  "description": "While worn: Strength is at least 19.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "strength_set",
+      "type": "constant",
+      "value": 19
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Gauntlets of Ogre Power."
+}

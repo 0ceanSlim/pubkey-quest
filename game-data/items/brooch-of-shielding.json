@@ -1,0 +1,25 @@
+{
+  "id": "brooch-of-shielding",
+  "name": "Brooch of Shielding",
+  "description": "A silver brooch shaped like a small round shield. Bolts of raw magic bend away from it.",
+  "rarity": "uncommon",
+  "value": 2000,
+  "gear_slot": "neck",
+  "type": "Wondrous Item",
+  "weight": 0,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "brooch-of-shielding"
+  ],
+  "notes": [
+    "Halves force damage, such as Magic Missile.",
+    "Dropped by will-o'-wisps and ghosts (1 in 50)."
+  ],
+  "image": "/res/img/items/brooch-of-shielding.png"
+}

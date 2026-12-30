@@ -1,0 +1,32 @@
+{
+  "id": "flame-tongue",
+  "name": "Flame Tongue",
+  "description": "A greatsword etched with a running line of script. Speak the word along the fuller and the blade wraps itself in fire.",
+  "rarity": "rare",
+  "value": 6000,
+  "damage": "2d6",
+  "damage_type": "slashing",
+  "gear_slot": "mainhand",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "heavy",
+    "two-handed",
+    "drop-only",
+    "magic"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 6,
+  "base": "greatsword",
+  "effects_when_worn": [
+    "flame-tongue"
+  ],
+  "notes": [
+    "+2d6 fire damage on every hit with this sword.",
+    "Two-handed: takes both hands.",
+    "Dropped by chain devils and half-red dragon veterans (1 in 200)."
+  ],
+  "image": "/res/img/items/flame-tongue.png"
+}

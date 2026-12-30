@@ -19,6 +19,7 @@
   ],
   "type": "Adventuring Gear",
   "gear_slot": "offhand",
+  "counts_as_armor": false,
   "weight": 1,
   "light": {
     "burn": 360,

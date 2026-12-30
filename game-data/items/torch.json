@@ -7,6 +7,7 @@
   "weight": 1,
   "type": "Adventuring Gear",
   "gear_slot": "offhand",
+  "counts_as_armor": false,
   "notes": [
     "Light it with a tinderbox: it goes into your off hand and burns for 1 hour.",
     "Hold it lit in your off hand: night fights outdoors without the darkness penalty (no need with darkvision).",

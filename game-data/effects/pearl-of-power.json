@@ -1,0 +1,20 @@
+{
+  "id": "pearl-of-power",
+  "name": "Pearl of Power",
+  "description": "While worn: 1 mana every 30 minutes.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "mana",
+      "type": "periodic",
+      "value": 1,
+      "tick_interval": 30
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Pearl of Power."
+}

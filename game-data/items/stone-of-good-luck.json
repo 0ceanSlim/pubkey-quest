@@ -1,0 +1,25 @@
+{
+  "id": "stone-of-good-luck",
+  "name": "Stone of Good Luck",
+  "description": "A polished agate on a leather cord, worn smooth by a thumb that rubbed it before every risk.",
+  "rarity": "uncommon",
+  "value": 2000,
+  "gear_slot": "neck",
+  "type": "Wondrous Item",
+  "weight": 0,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "stone-of-good-luck"
+  ],
+  "notes": [
+    "+1 to saving throws while you wear it.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/stone-of-good-luck.png"
+}

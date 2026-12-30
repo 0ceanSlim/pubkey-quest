@@ -1,0 +1,24 @@
+{
+  "id": "doss-lute",
+  "name": "Doss Lute",
+  "description": "While held: Influence +2, +4 max mana.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "skill_influence",
+      "type": "constant",
+      "value": 2
+    },
+    {
+      "stat": "max_mana",
+      "type": "constant",
+      "value": 4
+    }
+  ],
+  "visible": true,
+  "message": "You take up the Doss Lute."
+}

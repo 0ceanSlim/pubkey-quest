@@ -20,6 +20,7 @@
   ],
   "image": "/res/img/items/candle.png",
   "gear_slot": "offhand",
+  "counts_as_armor": false,
   "light": {
     "burn": 60,
     "spent": true

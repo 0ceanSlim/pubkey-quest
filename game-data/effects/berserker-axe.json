@@ -1,0 +1,27 @@
+{
+  "id": "berserker-axe",
+  "name": "Berserker Axe",
+  "description": "While held: +1 to hit and damage with the axe, +15 max HP.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "max_hp",
+      "type": "constant",
+      "value": 15
+    }
+  ],
+  "visible": true,
+  "combat_buff": {
+    "attack_bonus": 1,
+    "hit_bonus": 1,
+    "weapon_kinds": [
+      "berserker-axe"
+    ],
+    "name": "Berserker Axe"
+  },
+  "message": "You take up the Berserker Axe."
+}

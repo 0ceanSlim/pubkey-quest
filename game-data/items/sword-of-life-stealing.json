@@ -1,0 +1,31 @@
+{
+  "id": "sword-of-life-stealing",
+  "name": "Sword of Life Stealing",
+  "description": "A longsword with a blade as dark as wet slate. When it bites deep, a cold thread of life runs back up it into the wielder.",
+  "rarity": "rare",
+  "value": 6000,
+  "damage": "1d8,1d10",
+  "damage_type": "slashing",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 3,
+  "base": "longsword",
+  "effects_when_worn": [
+    "sword-of-life-stealing"
+  ],
+  "notes": [
+    "A critical hit with this sword deals +3d6 necrotic damage and heals you by the same amount.",
+    "Versatile: 1d10 damage with an empty off hand.",
+    "Dropped by vampire spawn and wraiths (1 in 200)."
+  ],
+  "image": "/res/img/items/sword-of-life-stealing.png"
+}

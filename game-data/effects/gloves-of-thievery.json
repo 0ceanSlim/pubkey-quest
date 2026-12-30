@@ -1,0 +1,19 @@
+{
+  "id": "gloves-of-thievery",
+  "name": "Gloves of Thievery",
+  "description": "While worn: Thieving +2.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "skill_thieving",
+      "type": "constant",
+      "value": 2
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Gloves of Thievery."
+}

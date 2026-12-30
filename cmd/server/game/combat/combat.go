@@ -9,12 +9,14 @@ import (
 	"time"
 
 	gamedata "pubkey-quest/cmd/server/api/data"
+	serverdb "pubkey-quest/cmd/server/db"
 	"pubkey-quest/cmd/server/game/character"
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/encounter"
 	"pubkey-quest/cmd/server/game/events"
 	"pubkey-quest/cmd/server/game/gems"
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
+	"pubkey-quest/cmd/server/game/magic"
 	"pubkey-quest/cmd/server/stats"
 	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
@@ -375,7 +377,7 @@ func newPlayerCombatant(npub string, save *types.SaveFile) types.PartyCombatant 
 			Helped: effects.ModifierTotal(save, "combat_help") > 0,
 			// Worn gear's riders, and weapon coatings applied before the
 			// fight (basic poison, a honed edge).
-			SpellBuffs: append(wornBuffs(save), takeCoatings(save)...),
+			SpellBuffs: append(append(raceBuffs(save), wornBuffs(save)...), takeCoatings(save)...),
 		},
 	}
 }
@@ -597,6 +599,7 @@ func executeMonsterOA(cs *types.CombatSession, monster *types.MonsterInstance, s
 	if !result.IsHit {
 		return log
 	}
+	log = append(log, blunted(&actor(cs).CombatState, &result)...)
 	dmg := ResolveDamageToPlayer(action.Hit.Dice, action.Hit.Mod, result.IsCrit)
 	crit := ""
 	if result.IsCrit {
@@ -893,7 +896,8 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	attackBonus := resolveAttackBonus(item, stats, save.Class, level, isUnarmed, thrown)
 	advantage := resolveAttackAdvantage(r, item, isUnarmed, save.Race, thrown)
 	// Spell buffs: bless's d4, magic weapon's +1, true strike's advantage.
-	buffBonus, buffAdv, buffLog := buffAttackRoll(state, true)
+	kinds := types.WeaponKinds(item, isRangedAttack)
+	buffBonus, buffAdv, buffLog := buffAttackRoll(state, true, kinds)
 	attackBonus += buffBonus
 	advantage += buffAdv
 	log = append(log, buffLog...)
@@ -1005,7 +1009,7 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	if !isUnarmed && item != nil {
 		weaponType = WeaponDamageType(item)
 	}
-	extra, hitLog := buffHitDamage(cs, actor(cs), monster, !isRangedAttack, false, result.IsCrit, weaponType)
+	extra, hitLog := buffHitDamage(cs, actor(cs), monster, !isRangedAttack, false, result.IsCrit, weaponType, kinds)
 	dmg += extra
 	log = append(log, hitLog...)
 
@@ -1570,6 +1574,22 @@ func killRewards(cs *types.CombatSession, monster *types.MonsterInstance, save *
 		if g, ok := gems.Parse(gems.Config(), gem); ok {
 			stats.AddMember(saveOf(who, save), stats.GemTypes, g.Type)
 		}
+	}
+
+	// Magic items (magic-drops.json): their own 1-in-N rolls, on top of the
+	// loot table, to someone in the fight.
+	for _, id := range magic.Config().Roll(monster.Data.ID, magic.Rarity, magic.Global) {
+		who := members[rand.Intn(len(members))]
+		who.Loot = appendOrStack(who.Loot, types.LootDrop{Item: id, Quantity: 1})
+		name := id
+		if it, err := serverdb.GetItemByID(id); err == nil && it != nil {
+			name = it.Name
+		}
+		line := fmt.Sprintf("  ✨ %s drops %s!", monster.Name, name)
+		if party {
+			line = fmt.Sprintf("  ✨ %s drops %s, and %s takes it!", monster.Name, name, who.Name)
+		}
+		log = append(log, line)
 	}
 
 	// Kill bonus: flat XP for the kill itself (set on tougher monsters, and on

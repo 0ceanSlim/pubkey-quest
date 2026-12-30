@@ -49,6 +49,13 @@ func ValidateAll() (*Result, error) {
 		result.Issues = append(result.Issues, itemIssues...)
 	}
 
+	// Validate magic items: the counts-as-armor mark, their keys, magic-drops.json
+	if magicIssues, err := ValidateMagicItems(); err != nil {
+		return nil, err
+	} else {
+		result.Issues = append(result.Issues, magicIssues...)
+	}
+
 	// Validate monsters
 	if monsterIssues, err := ValidateMonsters(); err != nil {
 		return nil, err
@@ -698,7 +705,16 @@ func validateItemFile(filePath string, validItemIDs map[string]bool) []Issue {
 	// Check if image file exists (warning, not error)
 	if image, ok := item["image"].(string); ok && image != "" {
 		imagePath := filepath.Join("www/res/img/items", idFromFilename+".png")
-		if _, err := os.Stat(imagePath); os.IsNotExist(err) {
+		// A "sprite" stands in until the item's own art lands (routes/sprites.go
+		// serves it for the item's id).
+		spriteOK := false
+		if sprite, _ := item["sprite"].(string); sprite != "" {
+			if rel, ok := strings.CutPrefix(sprite, "/res/"); ok {
+				_, err := os.Stat(filepath.Join("www/res", rel))
+				spriteOK = err == nil
+			}
+		}
+		if _, err := os.Stat(imagePath); os.IsNotExist(err) && !spriteOK {
 			issues = append(issues, Issue{
 				Type:     "warning",
 				Category: "items",
@@ -2107,8 +2123,11 @@ func validateEffectFile(filePath string, effectTypes map[string]effectTypeInfo) 
 		hasModifiers = true
 	}
 	// A weapon coating does its work through combat_buff instead.
-	if _, ok := effect["combat_buff"].(map[string]interface{}); ok {
+	if raw, ok := effect["combat_buff"].(map[string]interface{}); ok {
 		hasModifiers = true
+		for _, p := range EffectBuffProblems(raw) {
+			issues = append(issues, Issue{Type: "error", Category: "effects", File: filename, Field: "combat_buff", Message: p})
+		}
 	}
 
 	hasOldStructure := false

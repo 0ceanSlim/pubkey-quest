@@ -1,0 +1,31 @@
+{
+  "id": "mace-of-disruption",
+  "name": "Mace of Disruption",
+  "description": "While held: +2d6 radiant damage on hits against undead and fiends; sheds light.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "light",
+      "type": "constant",
+      "value": 1
+    }
+  ],
+  "visible": true,
+  "combat_buff": {
+    "hit_dice": "2d6",
+    "hit_type": "radiant",
+    "hit_vs": [
+      "undead",
+      "fiend"
+    ],
+    "weapon_kinds": [
+      "mace-of-disruption"
+    ],
+    "name": "Mace of Disruption"
+  },
+  "message": "You take up the Mace of Disruption."
+}

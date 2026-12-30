@@ -1,0 +1,402 @@
+{
+  "id": "skaldhall",
+  "name": "Skaldhall",
+  "category": "dungeon",
+  "parent_environment": "frozen-wastes",
+  "position": 0.42,
+  "description": "A frost giant jarl's hall of black timber and blue ice. The war-horns of every clan he has broken hang from its rafters.",
+  "discovery": {
+    "chance": 0.35,
+    "skill": "perception",
+    "dc": 15,
+    "message": "Far off the road, smoke rises straight up from a hall too big for anything human. Horns hang from its eaves and moan in the wind: Skaldhall."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "The hall rises out of the snowfield like an upturned ship: black timber beams thick as towers, walls of blue ice packed between them. Under the eaves hang horns, dozens of them, ox-horn and bronze and bone, and the wind across the ice blows through them all at once. The giants of the north call it Skaldhall. It's where they keep the songs of everyone they've beaten.",
+      "next": "cold"
+    },
+    "cold": {
+      "type": "narrative",
+      "requirements": [
+        {
+          "type": "item",
+          "id": "winter-furs",
+          "description": "Winter furs keep the glacier wind out."
+        }
+      ],
+      "text": "The wind off the glacier screams across the snowfield, but your furs keep it out. You pull the hood close and walk up to the gate.",
+      "failure_text": "The wind off the glacier screams across the open snow and goes straight through your clothes. By the time you reach the gate you can't feel your hands. Winter furs would have kept it out.",
+      "failure_next": "cold-bite",
+      "next": "gate"
+    },
+    "cold-bite": {
+      "type": "effect",
+      "text": "The cold has got into you, and it isn't leaving.",
+      "effect": {
+        "id": "fatigue",
+        "amount": 1
+      },
+      "next": "gate"
+    },
+    "gate": {
+      "type": "choice",
+      "text": "The gate is two slabs of timber, each the size of a house, barred from inside with a whole pine trunk. Through the gap between them you hear dogs, or something bigger than dogs. High above, smoke pours out of a hole in the ice-glazed roof.",
+      "choices": [
+        {
+          "label": "Heave the bar up through the gap.",
+          "next": "gate-heave"
+        },
+        {
+          "label": "Climb the roof to the smoke-hole. (You need a rope.)",
+          "next": "roof-rope"
+        },
+        {
+          "label": "Leave the hall to the giants.",
+          "next": "leave"
+        }
+      ]
+    },
+    "gate-heave": {
+      "type": "check",
+      "text": "You get your shoulder under the end of the pine trunk where it shows through the gap, and lift.",
+      "skill": "athletics",
+      "dc": 16,
+      "success_text": "The trunk grinds up out of its brackets and crashes down inside. The gate swings open on a yard of trampled snow, and four white wolves the size of horses get to their feet.",
+      "success_next": "yard-hounds",
+      "failure_text": "The trunk lifts a hand's width, then slips, and the gate slams shut on your fingers.",
+      "failure_next": "gate-crush"
+    },
+    "gate-crush": {
+      "type": "damage",
+      "text": "You pull your hand free, bleeding.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 6
+      },
+      "next": "gate"
+    },
+    "roof-rope": {
+      "type": "narrative",
+      "requirements": [
+        {
+          "type": "item",
+          "id": "rope",
+          "description": "The roof is glazed with ice: you need a rope."
+        }
+      ],
+      "text": "You throw your rope over a ridge-beam and test it with your weight. It holds.",
+      "failure_text": "The roof is a slope of black ice. Without a rope to throw over the ridge-beam, there's no way up.",
+      "failure_next": "gate",
+      "next": "roof"
+    },
+    "roof": {
+      "type": "check",
+      "failure_text": "Halfway up the rope glazes over and your grip goes.",
+      "failure_next": "roof-fall",
+      "text": "You haul yourself up the ice, hand over hand, while the horns moan around you.",
+      "skill": "athletics",
+      "dc": 15,
+      "success_text": "You reach the smoke-hole and slide down into the rafters, past the hanging horns, while the hounds in the yard sleep on. Below you is the long hall.",
+      "success_next": "long-hall"
+    },
+    "roof-fall": {
+      "type": "damage",
+      "text": "You slide down the ice and hit the snow hard.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 8
+      },
+      "next": "gate"
+    },
+    "yard-hounds": {
+      "type": "monster",
+      "text": "The jarl's hounds come across the yard at you, breath freezing as it leaves their jaws.",
+      "monster_id": "winter-wolf",
+      "count": 4,
+      "arena": [
+        ".............",
+        "..#.......#..",
+        ".....,,,.....",
+        "....,,,,,....",
+        ".............",
+        "..=.......=..",
+        ".....,,......",
+        "..#.......#..",
+        "............."
+      ],
+      "next": "hall-door"
+    },
+    "hall-door": {
+      "type": "narrative",
+      "text": "Across the yard the hall door stands open on smoke and firelight. Inside, a fire pit runs the length of the hall, and along it, on benches built for giants, sit the jarl's thralls: ogres in chains, gnawing at bones.",
+      "next": "long-hall"
+    },
+    "long-hall": {
+      "type": "choice",
+      "text": "The long hall stretches away into the smoke. At the far end, raised on a dais of ice, stands a high seat, and somebody huge is sitting in it.",
+      "choices": [
+        {
+          "label": "Walk down the hall in the open.",
+          "next": "thralls"
+        },
+        {
+          "label": "Slip along the wall through the smoke.",
+          "next": "sneak"
+        },
+        {
+          "label": "Get out while you still can.",
+          "next": "leave"
+        }
+      ]
+    },
+    "sneak": {
+      "type": "check",
+      "text": "You keep to the wall, where the smoke is thickest, and move only when the thralls laugh.",
+      "skill": "thieving",
+      "dc": 15,
+      "success_text": "Not one chained head turns. You're past the benches, halfway down the hall.",
+      "success_next": "hall-floor",
+      "failure_text": "A bone cracks under your boot. Every ogre on the benches looks up.",
+      "failure_next": "thralls"
+    },
+    "thralls": {
+      "type": "monster",
+      "text": "The thralls come off the benches, dragging their chains, glad of anything to break.",
+      "monster_id": "ogre",
+      "count": 4,
+      "arena": [
+        "..=.......=..",
+        "..=.......=..",
+        ".....!!!.....",
+        ".....!!!.....",
+        ".....!!!.....",
+        ".....!!!.....",
+        ".....!!!.....",
+        "..=.......=..",
+        "..=.......=.."
+      ],
+      "next": "hall-floor"
+    },
+    "hall-floor": {
+      "type": "narrative",
+      "text": "Past the benches the floor isn't timber any more but old, thick ice, and it's warm under your boots. Too warm. Something under it is glowing red, and moving.",
+      "next": "remorhaz"
+    },
+    "remorhaz": {
+      "type": "monster",
+      "text": "The ice bursts upward. A remorhaz heaves itself out of the floor, its back plates glowing like a forge, and the air around it shimmers with heat.",
+      "monster_id": "young-remorhaz",
+      "count": 1,
+      "arena": [
+        ".............",
+        "...,,...,,...",
+        "..,WW...WW,..",
+        "...,,...,,...",
+        "......!......",
+        "...,,...,,...",
+        "..,WW...WW,..",
+        "...,,...,,...",
+        "............."
+      ],
+      "next": "high-seat"
+    },
+    "high-seat": {
+      "type": "choice",
+      "text": "The jarl rises from his high seat: a frost giant three times your height, his beard braided with ice, an axe across his knees that could fell an oak. At his shoulder stands his huscarl, nearly as big. In the loft above them, something white and scaled uncoils.",
+      "choices": [
+        {
+          "label": "Face the jarl.",
+          "next": "dragon"
+        },
+        {
+          "label": "Back away down the hall.",
+          "next": "leave"
+        }
+      ]
+    },
+    "dragon": {
+      "type": "monster",
+      "text": "\"Kill it, Snaer,\" the jarl says, and the white dragon drops from the loft in a blast of freezing breath.",
+      "monster_id": "young-white-dragon",
+      "count": 1,
+      "arena": [
+        "..^^.....^^..",
+        ".............",
+        "....=...=....",
+        ".............",
+        ".....,,,.....",
+        ".............",
+        "....=...=....",
+        ".............",
+        "............."
+      ],
+      "next": "jarl"
+    },
+    "jarl": {
+      "type": "monster",
+      "text": "Jarl Hrimgar steps down from the dais with his huscarl beside him. \"Another little clan,\" he says. \"Another horn for my roof.\"",
+      "monster_id": "frost-giant",
+      "count": 2,
+      "arena": [
+        "....^^^^^....",
+        "....^^^^^....",
+        ".............",
+        "..=.......=..",
+        ".............",
+        ".....!!!.....",
+        ".............",
+        "..=.......=..",
+        "............."
+      ],
+      "next": "jarl-fallen"
+    },
+    "jarl-fallen": {
+      "type": "narrative",
+      "waypoint": "skaldhall-high-seat",
+      "text": "The jarl goes down like a falling tree and the whole hall shakes. The fire pit gutters. Up in the rafters, the horns of the broken clans sway and knock together, a sound like distant bells.",
+      "next": "after-jarl"
+    },
+    "after-jarl": {
+      "type": "choice",
+      "text": "The high seat stands empty. Behind it, chests and sacks are heaped against the ice wall: the jarl's hoard. Above you the horns hang in their hundreds.",
+      "choices": [
+        {
+          "label": "Search the jarl's hoard.",
+          "next": "hoard"
+        },
+        {
+          "label": "Climb into the rafters for Ottar's clan horn.",
+          "next": "rafters",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "northern-way-jarls-horn",
+              "min": 2,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "label": "Look up at the horns.",
+          "next": "horns"
+        },
+        {
+          "label": "Leave Skaldhall.",
+          "next": "leave-hall"
+        }
+      ]
+    },
+    "hoard": {
+      "type": "loot",
+      "text": "Giant-sized coin, northern silver melted into ingots and stamped with the jarl's rune, and whatever the clans had that was worth taking.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              3000,
+              20000
+            ]
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "common",
+            "weight": 300,
+            "entries": [
+              {
+                "item": "winter-furs",
+                "weight": 100,
+                "quantity": 1
+              },
+              {
+                "item": "greataxe",
+                "weight": 80,
+                "quantity": 1
+              },
+              {
+                "item": "raw-meat",
+                "weight": 120,
+                "quantity": [
+                  2,
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 540,
+            "entries": []
+          },
+          {
+            "name": "rare",
+            "weight": 160,
+            "entries": [
+              {
+                "item": "superior-healing",
+                "weight": 10,
+                "quantity": 1
+              },
+              {
+                "item": "greater-healing",
+                "weight": 30,
+                "quantity": 1
+              },
+              {
+                "item": "healing",
+                "weight": 80,
+                "quantity": 1
+              }
+            ]
+          }
+        ]
+      },
+      "next": "after-jarl"
+    },
+    "horns": {
+      "type": "narrative",
+      "text": "Every horn has a clan's marks cut into it: elk, bear, raven, a salmon leaping. Some are so old the marks have worn smooth. The giants don't kill a clan, the northmen say; they take its horn, and a clan that can't call itself together is only a crowd of people waiting to freeze.",
+      "next": "after-jarl"
+    },
+    "rafters": {
+      "type": "check",
+      "text": "You climb the high seat's back, then a roof-post, and edge out along a beam among the horns, looking for a salmon leaping.",
+      "skill": "athletics",
+      "dc": 14,
+      "success_text": "There, near the smoke-hole, blackened by twenty winters of smoke: a long bronze horn with a salmon cut into its bell, still on its own leather strap. You lift it down.",
+      "success_next": "horn-found",
+      "failure_text": "The beam is slick with soot and frost. Your foot goes.",
+      "failure_next": "rafters-fall"
+    },
+    "rafters-fall": {
+      "type": "damage",
+      "text": "You drop onto the dais beside the dead jarl.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 7
+      },
+      "next": "after-jarl"
+    },
+    "horn-found": {
+      "type": "narrative",
+      "waypoint": "skaldhall-salmon-horn",
+      "text": "The horn of Ottar's clan, the Salmon-Leap horn. You sling it over your shoulder. It is heavier than it looks, and it hums faintly whenever the wind finds the smoke-hole. Ottar is waiting at Cragspire Falls.",
+      "next": "after-jarl"
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You back away across the snow. The horns moan behind you.",
+      "is_terminal": true
+    },
+    "leave-hall": {
+      "type": "exit",
+      "text": "You walk out past the cold fire pit and into the snow. Behind you the horns moan in the wind. In a few days, the northmen say, another giant will claim the high seat. One always does.",
+      "is_terminal": true
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "shield-plus-1",
+  "name": "Shield +1",
+  "description": "A steel-rimmed shield whose face is painted with a ward that turns blows a hair wider than they should go.",
+  "rarity": "uncommon",
+  "value": 3000,
+  "ac": "+3",
+  "gear_slot": "offhand",
+  "counts_as_armor": true,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "shield",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Heavy Armor",
+  "weight": 6,
+  "base": "shield",
+  "notes": [
+    "Adds +3 AC instead of a shield's +2.",
+    "Takes your off hand: no two-handed or off-hand weapon.",
+    "Dropped by knights and ettins (1 in 50)."
+  ],
+  "image": "/res/img/items/shield-plus-1.png",
+  "sprite": "/res/img/items/shield.png"
+}

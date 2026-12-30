@@ -1,0 +1,26 @@
+{
+  "id": "boots-of-striding-and-springing",
+  "name": "Boots of Striding and Springing",
+  "description": "Soft boots with springy soles. Every step carries a little further than you meant it to.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "boots",
+  "type": "Wondrous Item",
+  "weight": 1,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "boots-of-striding-and-springing"
+  ],
+  "notes": [
+    "+1 square of movement in fights.",
+    "+2 Athletics.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/boots-of-striding-and-springing.png"
+}

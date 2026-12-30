@@ -67,7 +67,7 @@
     "max_hp": {
       "id": "max_hp",
       "property": "max_hp",
-      "description": "Modifies maximum hit points",
+      "description": "Adds to maximum hit points while it's on; worn gear moves the maximum, never the current HP (Berserker Axe)",
       "category": "capacity",
       "allows_periodic": false
     },
@@ -81,7 +81,7 @@
     "max_mana": {
       "id": "max_mana",
       "property": "max_mana",
-      "description": "Modifies maximum mana",
+      "description": "Adds to maximum mana while it's on; worn gear moves the maximum, never the current mana (Rod of the Pact Keeper)",
       "category": "capacity",
       "allows_periodic": false
     },
@@ -146,6 +146,69 @@
       "property": "ac_floor",
       "description": "Armour class can't be lower than this (barkskin)",
       "category": "capacity",
+      "allows_periodic": false
+    },
+    "armorless_ac": {
+      "id": "armorless_ac",
+      "property": "armorless_ac_modifier",
+      "description": "Adds to armour class only while nothing you wear counts as armour, shields included (Bracers of Defense)",
+      "category": "capacity",
+      "allows_periodic": false
+    },
+    "saving_throws": {
+      "id": "saving_throws",
+      "property": "save_bonus",
+      "description": "Adds to every saving throw, in a fight and against the weather (Stone of Good Luck)",
+      "category": "capacity",
+      "allows_periodic": false
+    },
+    "light": {
+      "id": "light",
+      "property": "light",
+      "description": "When positive, you shed light like a torch that never burns down: the dark doesn't hamper you (a Mace of Disruption, a worn amber)",
+      "category": "capacity",
+      "allows_periodic": false
+    },
+    "strength_set": {
+      "id": "strength_set",
+      "property": "stats.strength_floor",
+      "description": "Your Strength is at least this while it's on; it never lowers a higher score (Gauntlets of Ogre Power, Amulet of Health)",
+      "category": "stat",
+      "allows_periodic": false
+    },
+    "dexterity_set": {
+      "id": "dexterity_set",
+      "property": "stats.dexterity_floor",
+      "description": "Your Dexterity is at least this while it's on; it never lowers a higher score (Gauntlets of Ogre Power, Amulet of Health)",
+      "category": "stat",
+      "allows_periodic": false
+    },
+    "constitution_set": {
+      "id": "constitution_set",
+      "property": "stats.constitution_floor",
+      "description": "Your Constitution is at least this while it's on; it never lowers a higher score (Gauntlets of Ogre Power, Amulet of Health)",
+      "category": "stat",
+      "allows_periodic": false
+    },
+    "intelligence_set": {
+      "id": "intelligence_set",
+      "property": "stats.intelligence_floor",
+      "description": "Your Intelligence is at least this while it's on; it never lowers a higher score (Gauntlets of Ogre Power, Amulet of Health)",
+      "category": "stat",
+      "allows_periodic": false
+    },
+    "wisdom_set": {
+      "id": "wisdom_set",
+      "property": "stats.wisdom_floor",
+      "description": "Your Wisdom is at least this while it's on; it never lowers a higher score (Gauntlets of Ogre Power, Amulet of Health)",
+      "category": "stat",
+      "allows_periodic": false
+    },
+    "charisma_set": {
+      "id": "charisma_set",
+      "property": "stats.charisma_floor",
+      "description": "Your Charisma is at least this while it's on; it never lowers a higher score (Gauntlets of Ogre Power, Amulet of Health)",
+      "category": "stat",
       "allows_periodic": false
     },
     "travel_speed": {

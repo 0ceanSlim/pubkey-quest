@@ -8,6 +8,7 @@
   "stack": 1,
   "type": "Heavy Armor",
   "gear_slot": "legs",
+  "counts_as_armor": true,
   "ac": "6",
   "tags": [
     "equipment",

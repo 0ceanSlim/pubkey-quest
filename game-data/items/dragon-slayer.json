@@ -1,0 +1,32 @@
+{
+  "id": "dragon-slayer",
+  "name": "Dragon Slayer",
+  "description": "A longsword with a blade of blue-grey steel and a crossguard shaped like two spread wings, forged for one kind of quarry.",
+  "rarity": "rare",
+  "value": 6000,
+  "damage": "1d8,1d10",
+  "damage_type": "slashing",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 3,
+  "base": "longsword",
+  "effects_when_worn": [
+    "dragon-slayer"
+  ],
+  "notes": [
+    "+1 to hit and damage with this sword.",
+    "+3d6 damage when it hits a dragon.",
+    "Versatile: 1d10 damage with an empty off hand.",
+    "Dropped by young black and young green dragons (1 in 200)."
+  ],
+  "image": "/res/img/items/dragon-slayer.png"
+}

@@ -8,6 +8,7 @@
   "stack": 1,
   "type": "Medium Armor",
   "gear_slot": "chest",
+  "counts_as_armor": true,
   "ac": "9 + Dex(max2)",
   "tags": [
     "equipment",

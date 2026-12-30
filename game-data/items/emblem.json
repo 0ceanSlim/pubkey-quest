@@ -8,6 +8,7 @@
   "stack": 1,
   "type": "Holy Symbol",
   "gear_slot": "neck",
+  "counts_as_armor": false,
   "tags": [
     "equipment",
     "focus"

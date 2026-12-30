@@ -1,0 +1,26 @@
+{
+  "id": "goggles-of-night",
+  "name": "Goggles of Night",
+  "description": "Smoked glass lenses in a brass frame. Through them the darkest night looks like a grey dusk.",
+  "rarity": "uncommon",
+  "value": 2000,
+  "gear_slot": "head",
+  "type": "Wondrous Item",
+  "weight": 0.5,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "goggles-of-night"
+  ],
+  "notes": [
+    "See in the dark: night fights and dark mines don't hamper you.",
+    "Doesn't count as armor.",
+    "Dropped by shadow stalkers and werewolves (1 in 50)."
+  ],
+  "image": "/res/img/items/goggles-of-night.png"
+}

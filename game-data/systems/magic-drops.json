@@ -1,0 +1,27 @@
+{
+  "_comment": "Magic items monsters drop (docs/draft/magic-items.md). Each kill of a listed monster rolls each entry that lists it, on its own: a 1-in-N chance by the items' rarity (one_in), apart from and on top of the monster's loot table, whose odds don't change. A hit gives one of the entry's items, at random, to someone in the fight. Every item in an entry shares one rarity. Mythic never drops (only a hard quest gives one).",
+  "one_in": {
+    "uncommon": 50,
+    "rare": 200,
+    "legendary": 1000
+  },
+  "drops": [
+    {"items": ["flame-tongue"], "monsters": ["chain-devil", "half-red-dragon-veteran"]},
+    {"items": ["frost-brand"], "monsters": ["frost-giant"]},
+    {"items": ["dagger-of-venom"], "monsters": ["drider", "assassin"]},
+    {"items": ["bag-of-holding"], "monsters": ["oni", "chimera"]},
+    {"items": ["gloves-of-thievery"], "monsters": ["doppelganger", "lamia"]},
+    {"items": ["dragon-slayer"], "monsters": ["young-black-dragon", "young-green-dragon"]},
+    {"items": ["sword-of-life-stealing"], "monsters": ["vampire-spawn", "wraith"]},
+    {"items": ["boots-of-speed"], "monsters": ["vrock", "assassin"]},
+    {"items": ["ring-of-regeneration"], "monsters": ["hydra"]},
+    {"items": ["amulet-of-health"], "monsters": ["shambling-mound", "stone-giant"]},
+    {"items": ["boots-of-the-winterlands"], "monsters": ["young-remorhaz", "frost-giant"]},
+    {"items": ["wand-of-fireballs"], "monsters": ["mage"]},
+    {"items": ["longsword-plus-1", "mace-plus-1", "greataxe-plus-1", "longbow-plus-1"], "monsters": ["knight", "wight", "minotaur"]},
+    {"items": ["shield-plus-1"], "monsters": ["knight", "ettin"]},
+    {"items": ["goggles-of-night"], "monsters": ["shadow-stalker", "werewolf"]},
+    {"items": ["brooch-of-shielding"], "monsters": ["will-o-wisp", "ghost"]},
+    {"items": ["wand-of-magic-missiles"], "monsters": ["cult-fanatic", "green-hag"]}
+  ]
+}

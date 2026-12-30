@@ -39,6 +39,20 @@ func takeCoatings(save *types.SaveFile) []types.SpellBuff {
 	return buffs
 }
 
+// raceBuffs are a race's lasting defences, as fight buffs: its damage
+// resistances (effects.RaceResists: Dragonborn and Tieflings fire, Dwarves
+// poison).
+func raceBuffs(save *types.SaveFile) []types.SpellBuff {
+	if save == nil {
+		return nil
+	}
+	r := effects.RaceResists(save.Race)
+	if len(r) == 0 {
+		return nil
+	}
+	return []types.SpellBuff{{SpellID: "race-resistance", Name: save.Race + " resilience", Resist: r}}
+}
+
 // wornBuffs are the fight buffs worn gear carries (an enchanted ring's fire on
 // a hit, its resistances): every worn effect with a combat_buff, for the whole
 // fight, never used up. Every piece adds its own damage dice, so two ruby rings
@@ -76,7 +90,9 @@ func wornBuffs(save *types.SaveFile) []types.SpellBuff {
 			best[b.SpellID] = pick{b, data.Rank}
 			spare = old.buff
 		}
-		if seen && (spare.HitDice != "" || spare.Retaliate != "") {
+		// A weapon's own power rides only that weapon: a second one held
+		// adds nothing more (its kinds already match the first's).
+		if seen && len(spare.WeaponKinds) == 0 && (spare.HitDice != "" || spare.Retaliate != "") {
 			extra = append(extra, damageOnly(spare))
 		}
 	}
@@ -92,7 +108,7 @@ func wornBuffs(save *types.SaveFile) []types.SpellBuff {
 func damageOnly(b types.SpellBuff) types.SpellBuff {
 	return types.SpellBuff{
 		SpellID: b.SpellID, Name: b.Name,
-		HitDice: b.HitDice, HitType: b.HitType, HitBonus: b.HitBonus,
+		HitDice: b.HitDice, HitType: b.HitType, HitBonus: b.HitBonus, HitVs: b.HitVs,
 		MeleeOnly: b.MeleeOnly, HitSpells: b.HitSpells,
 		Retaliate: b.Retaliate, RetaliateType: b.RetaliateType,
 	}

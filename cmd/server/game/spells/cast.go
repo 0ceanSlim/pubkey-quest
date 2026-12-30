@@ -57,6 +57,10 @@ type Deps struct {
 	// costs anything; in combat, a spell with both a combat buff and an
 	// out-of-combat effect uses the buff.
 	InCombat bool
+	// NoMana: the spell comes from an item's charges (a Wand of Fireballs), so
+	// it costs no mana. Use with CastFromScroll, which skips the known,
+	// prepared and component gates.
+	NoMana bool
 	// AddItem puts a spell-created item in the caster's inventory (goodberry),
 	// returning how many fit. Nil leaves created items out.
 	AddItem func(save *types.SaveFile, itemID string, qty int) int
@@ -214,6 +218,9 @@ func resolveCast(deps Deps, save *types.SaveFile, spell map[string]interface{}, 
 	}
 
 	manaCost := intField(spell, "mana_cost")
+	if deps.NoMana {
+		manaCost = 0
+	}
 	if save.Mana < manaCost {
 		return nil, fmt.Errorf("not enough mana to cast %s (need %d, have %d)", name, manaCost, save.Mana)
 	}

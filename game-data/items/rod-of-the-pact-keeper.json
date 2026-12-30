@@ -1,0 +1,29 @@
+{
+  "id": "rod-of-the-pact-keeper",
+  "name": "Rod of the Pact Keeper",
+  "description": "A short rod of black iron set with a dull violet stone that warms when your patron is paying attention.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "focus",
+    "equipment",
+    "drop-only",
+    "magic"
+  ],
+  "type": "Arcane Focus",
+  "weight": 2,
+  "base": "rod",
+  "provides": "sulfur",
+  "effects_when_worn": [
+    "rod-of-the-pact-keeper"
+  ],
+  "notes": [
+    "+1 to hit with weapon and spell attacks while you hold it.",
+    "+6 max mana while you hold it.",
+    "Spellcasting focus: supplies Sulfur to any spell that needs it, at no cost.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/rod-of-the-pact-keeper.png"
+}

@@ -5,6 +5,7 @@
   "container_slots": 20,
   "description": "A small drawstring pouch of soft leather, worn at the belt for keeping coin and trinkets close at hand.",
   "gear_slot": "bag",
+  "counts_as_armor": false,
   "id": "pouch",
   "image": "/res/img/items/pouch.png",
   "name": "Pouch",

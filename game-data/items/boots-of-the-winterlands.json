@@ -1,0 +1,25 @@
+{
+  "id": "boots-of-the-winterlands",
+  "name": "Boots of the Winterlands",
+  "description": "Fur-lined boots of white sealskin. Your feet stay warm on bare ice.",
+  "rarity": "uncommon",
+  "value": 2000,
+  "gear_slot": "boots",
+  "type": "Wondrous Item",
+  "weight": 1,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "boots-of-the-winterlands"
+  ],
+  "notes": [
+    "Resistance to cold: half cold damage, and the Frozen Wastes' cold can't tire you.",
+    "Dropped by young remorhazes and frost giants (1 in 50)."
+  ],
+  "image": "/res/img/items/boots-of-the-winterlands.png"
+}

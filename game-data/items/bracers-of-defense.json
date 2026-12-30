@@ -1,0 +1,26 @@
+{
+  "id": "bracers-of-defense",
+  "name": "Bracers of Defense",
+  "description": "Plain bronze bracers, scratched from turning aside blades. They only work for someone who trusts their own skin.",
+  "rarity": "rare",
+  "value": 5000,
+  "gear_slot": "gloves",
+  "type": "Wondrous Item",
+  "weight": 1,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "bracers-of-defense"
+  ],
+  "notes": [
+    "+2 AC while nothing you wear counts as armor (no body armor, leg armor, armored helm or shield).",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/bracers-of-defense.png",
+  "sprite": "/res/img/items/leather-vest.png"
+}

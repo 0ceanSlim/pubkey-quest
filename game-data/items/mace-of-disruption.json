@@ -1,0 +1,30 @@
+{
+  "id": "mace-of-disruption",
+  "name": "Mace of Disruption",
+  "description": "A flanged mace of white-bronze, warm in the hand. It glows with a steady holy light, brighter near the dead.",
+  "rarity": "rare",
+  "value": 5000,
+  "damage": "1d6",
+  "damage_type": "bludgeoning",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "simple-melee",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Simple Melee Weapons",
+  "weight": 5,
+  "base": "mace",
+  "effects_when_worn": [
+    "mace-of-disruption"
+  ],
+  "notes": [
+    "+2d6 radiant damage when it hits undead or fiends.",
+    "Gives off light like a torch that never burns down, so the dark doesn't hamper you.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/mace-of-disruption.png"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "staff-of-fire",
+  "name": "Staff of Fire",
+  "description": "While held: resistance to fire.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "resist": [
+      "fire"
+    ],
+    "name": "Staff of Fire"
+  },
+  "message": "You take up the Staff of Fire."
+}

@@ -237,8 +237,15 @@ Mining uses the `gems.json` machinery (gem draft §2) with **tier in place of CR
 | Face tier | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | `type_tilt` | 0.5 | 1.0 | 1.6 | 2.5 |
-| `size_tilt` | 0.15 | 0.4 | 0.8 | 1.5 |
+| `size_tilt` | 0.15 | 0.4 | 0.3 | 0.25 |
 
+- Tiers 3 and 4 were 0.8 and 1.5 until 2026-12-29: with the deep seams' precious leanings that
+  made a Flooded Mine deeps gem worth about 636,000 gold once cut (1.7% of them huge). Their size
+  tilt now sits below tier 2's because the leaning carries the value: a cut gem averages about
+  4,750 gold in the galleries and 13,400 in the deeps (the test in `tests/mining/`).
+- Face, cut, geode and pearl rolls are seeded (`game/rolls`): a server secret, the character,
+  and the face (seam, day, faces worked that day) or the item id and how many of it were rolled
+  before (`Limits.Rolled`), so a reload gives the same result.
 - A seam's `gems.types` replaces the global type weights with its own leaning (Glasswind
   favours obsidian and turquoise), so a region feels like a region. The tilt still applies.
 - Mined gems are **uncut**, quality hidden until the jeweller cuts them (unchanged).

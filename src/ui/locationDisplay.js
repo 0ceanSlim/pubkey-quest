@@ -36,7 +36,7 @@ import { openJeweller } from './jeweller.js';
 import { openEnchanter } from './enchanter.js';
 import { attachConditionBar, attachLightBar, attachWearBar, attachChargeBar } from './conditionBar.js';
 import { play as playSfx } from '../systems/sfxSystem.js';
-import { groupDigits } from '../lib/gold.js';
+import { groupDigits, setStackCount } from '../lib/gold.js';
 
 /** Deposit everything carried (imported lazily: inventoryInteractions imports this module). */
 async function depositInventoryToVault() {
@@ -1929,6 +1929,8 @@ export function createVaultEntry(entry, index) {
     quantityLabel.className = 'absolute top-0 left-0';
     quantityLabel.style.cssText = `font-size: 8px; padding: 1px 2px; color: ${fmt.color}; text-shadow: 1px 1px 0 #000;`;
     quantityLabel.textContent = fmt.text;
+    // Gold reads as it does everywhere else (lib/gold.js).
+    if (entry.item_id === 'gold-piece') setStackCount(quantityLabel, entry.item_id, entry.quantity);
     cell.appendChild(quantityLabel);
 
     // Its condition (degradation): food's freshness, a lamp's oil, wear, charges.

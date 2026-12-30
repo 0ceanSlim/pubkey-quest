@@ -1456,6 +1456,7 @@ func migrateSystemsFiles() error {
 		"gems.json",
 		"survival.json",
 		"road-groups.json",
+		"magic-drops.json",
 		"badges.json",
 		"badge-media.json",
 	}

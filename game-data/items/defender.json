@@ -1,0 +1,31 @@
+{
+  "id": "defender",
+  "name": "Defender",
+  "description": "A longsword of pale steel whose blade seems to lean into every blow aimed at its bearer, as if it would rather guard than strike.",
+  "rarity": "mythic",
+  "value": 20000,
+  "damage": "1d8,1d10",
+  "damage_type": "slashing",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 3,
+  "base": "longsword",
+  "effects_when_worn": [
+    "defender"
+  ],
+  "notes": [
+    "+1 to hit and damage with this sword.",
+    "+2 AC while you hold it.",
+    "No source yet: it waits for the Dusthaven arena."
+  ],
+  "image": "/res/img/items/defender.png"
+}

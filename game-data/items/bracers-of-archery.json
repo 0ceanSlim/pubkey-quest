@@ -1,0 +1,26 @@
+{
+  "id": "bracers-of-archery",
+  "name": "Bracers of Archery",
+  "description": "Leather bracers stitched with green thread in a pattern of fletching. Your draw arm stops shaking.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "gloves",
+  "type": "Wondrous Item",
+  "weight": 1,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "bracers-of-archery"
+  ],
+  "notes": [
+    "+2 damage on every hit with a bow (shortbow or longbow).",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/bracers-of-archery.png",
+  "sprite": "/res/img/items/leather-vest.png"
+}

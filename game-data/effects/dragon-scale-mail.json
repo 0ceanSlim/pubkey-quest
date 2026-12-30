@@ -1,0 +1,19 @@
+{
+  "id": "dragon-scale-mail",
+  "name": "Dragon Scale Mail",
+  "description": "While worn: resistance to cold.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [],
+  "visible": true,
+  "combat_buff": {
+    "resist": [
+      "cold"
+    ],
+    "name": "Dragon Scale Mail"
+  },
+  "message": "You put on the Dragon Scale Mail."
+}

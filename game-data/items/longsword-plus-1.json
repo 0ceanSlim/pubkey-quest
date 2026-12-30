@@ -1,0 +1,32 @@
+{
+  "id": "longsword-plus-1",
+  "name": "Longsword +1",
+  "description": "A well-balanced blade with a long, straight edge. The signature weapon of knights and warriors. This one carries a faint enchantment that steadies the hand.",
+  "rarity": "uncommon",
+  "value": 3500,
+  "damage": "1d8,1d10",
+  "damage_type": "slashing",
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "weapon",
+    "equipment",
+    "martial-melee",
+    "versatile",
+    "magic",
+    "drop-only"
+  ],
+  "type": "Martial Melee Weapons",
+  "weight": 3,
+  "base": "longsword",
+  "effects_when_worn": [
+    "longsword-plus-1"
+  ],
+  "notes": [
+    "+1 to hit and damage with it.",
+    "Versatile: 1d10 damage with an empty off hand.",
+    "Dropped by knights, wights and minotaurs (1 in 50, one of four +1 weapons)."
+  ],
+  "image": "/res/img/items/longsword-plus-1.png",
+  "sprite": "/res/img/items/longsword.png"
+}

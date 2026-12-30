@@ -1,0 +1,26 @@
+{
+  "id": "ring-of-mind-shielding",
+  "name": "Ring of Mind Shielding",
+  "description": "A gold ring with a band of tiny interlocking gears that turn when someone tries to cow you.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "ring",
+  "type": "Ring",
+  "weight": 0,
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "magic",
+    "drop-only"
+  ],
+  "counts_as_armor": false,
+  "effects_when_worn": [
+    "ring-of-mind-shielding"
+  ],
+  "notes": [
+    "+3 Resolve.",
+    "You can't be frightened in a fight.",
+    "Quest reward."
+  ],
+  "image": "/res/img/items/ring-of-mind-shielding.png"
+}

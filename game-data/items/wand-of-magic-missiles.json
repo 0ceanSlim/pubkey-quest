@@ -1,0 +1,29 @@
+{
+  "id": "wand-of-magic-missiles",
+  "name": "Wand of Magic Missiles",
+  "description": "A slim white wand tipped with a bead of blue glass. Each use leaves a smell like a lightning strike.",
+  "rarity": "uncommon",
+  "value": 2500,
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "drop-only",
+    "magic"
+  ],
+  "type": "Wand",
+  "weight": 1,
+  "base": "wand",
+  "casts": "magic-missile",
+  "charges": {
+    "max": 3,
+    "refill": "dawn",
+    "noun": "charges"
+  },
+  "notes": [
+    "Casts Magic Missile three times a day, with no mana, whatever your class: use it from the Use Item menu in a fight while you hold it.",
+    "The charges come back at dawn.",
+    "Dropped by cult fanatics and green hags (1 in 50)."
+  ],
+  "image": "/res/img/items/wand-of-magic-missiles.png"
+}

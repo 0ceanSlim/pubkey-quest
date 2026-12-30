@@ -1,0 +1,24 @@
+{
+  "id": "boots-of-striding-and-springing",
+  "name": "Boots of Striding and Springing",
+  "description": "While worn: +1 move in a fight, Athletics +2.",
+  "source_type": "applied",
+  "category": "buff",
+  "removal": {
+    "type": "equipment"
+  },
+  "modifiers": [
+    {
+      "stat": "combat_move",
+      "type": "constant",
+      "value": 1
+    },
+    {
+      "stat": "skill_athletics",
+      "type": "constant",
+      "value": 2
+    }
+  ],
+  "visible": true,
+  "message": "You put on the Boots of Striding and Springing."
+}

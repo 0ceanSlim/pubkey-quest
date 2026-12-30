@@ -1,0 +1,29 @@
+{
+  "id": "wand-of-fireballs",
+  "name": "Wand of Fireballs",
+  "description": "A wand of red-veined wood capped in brass. The tip smokes faintly after use.",
+  "rarity": "rare",
+  "value": 6000,
+  "gear_slot": "hands",
+  "stack": 1,
+  "tags": [
+    "equipment",
+    "drop-only",
+    "magic"
+  ],
+  "type": "Wand",
+  "weight": 1,
+  "base": "wand",
+  "casts": "fireball",
+  "charges": {
+    "max": 3,
+    "refill": "dawn",
+    "noun": "charges"
+  },
+  "notes": [
+    "Casts Fireball three times a day, with no mana, whatever your class: use it from the Use Item menu in a fight while you hold it.",
+    "The charges come back at dawn.",
+    "Dropped by mages (1 in 200)."
+  ],
+  "image": "/res/img/items/wand-of-fireballs.png"
+}

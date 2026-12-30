@@ -128,31 +128,31 @@ func TestHitBuffs(t *testing.T) {
 		{Name: "Hex", HitDice: "1d1", HitType: "necrotic", HitSpells: true, MarkedID: "goblin#2"},
 	}
 	// Ranged hit on goblin 1: the melee smite and the mark (on goblin 2) don't apply.
-	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[0], false, false, false, "piercing"); extra != 0 {
+	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[0], false, false, false, "piercing", nil); extra != 0 {
 		t.Errorf("ranged hit on the unmarked goblin: extra %d, want 0", extra)
 	}
 	// Melee hit on goblin 2: smite (spent) + hex.
-	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[1], true, false, false, "slashing"); extra != 2 {
+	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[1], true, false, false, "slashing", nil); extra != 2 {
 		t.Errorf("melee hit on the hexed goblin: extra %d, want 2", extra)
 	}
 	if len(me.CombatState.SpellBuffs) != 1 || me.CombatState.SpellBuffs[0].Name != "Hex" {
 		t.Errorf("the smite should be spent, hex kept: %+v", me.CombatState.SpellBuffs)
 	}
 	// A spell hit carries hex (hit_spells).
-	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[1], false, true, false, "force"); extra != 1 {
+	if extra, _ := buffHitDamage(cs, me, &cs.Monsters[1], false, true, false, "force", nil); extra != 1 {
 		t.Errorf("spell hit on the hexed goblin: extra %d, want 1", extra)
 	}
 }
 
 func TestNextAttackAdvantageIsSpent(t *testing.T) {
 	st := &types.PlayerCombatState{SpellBuffs: []types.SpellBuff{{Name: "True Strike", Rounds: 2, NextAttackAdvantage: true}}}
-	if _, adv, _ := buffAttackRoll(st, true); adv != 1 {
+	if _, adv, _ := buffAttackRoll(st, true, nil); adv != 1 {
 		t.Errorf("adv = %d, want 1", adv)
 	}
 	if len(st.SpellBuffs) != 0 {
 		t.Errorf("true strike should be gone once used: %+v", st.SpellBuffs)
 	}
-	if _, adv, _ := buffAttackRoll(st, true); adv != 0 {
+	if _, adv, _ := buffAttackRoll(st, true, nil); adv != 0 {
 		t.Error("advantage should only apply once")
 	}
 }
