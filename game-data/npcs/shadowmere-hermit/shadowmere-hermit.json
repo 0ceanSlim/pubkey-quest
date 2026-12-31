@@ -4,6 +4,30 @@
   "race": "Human",
   "title": "Alchemist",
   "primary_home": "shadowmere-hermit",
+  "greeting": {
+    "first_time": "Mind the bubbling pot, dearie. It bites.",
+    "returning": "Back through the bog again? Come in, come in."
+  },
+  "dialogue": {
+    "main_menu": {
+      "text": "Draughts for the mind, tonics for the blood, fire in a bottle. What do you need?",
+      "options": ["browse_shop", "sell_items", "goodbye"]
+    },
+    "browse_shop": {
+      "text": "Look, but don't sniff the green ones.",
+      "action": "open_shop",
+      "options": ["main_menu"]
+    },
+    "sell_items": {
+      "text": "Something for old Muriel? I only pay for what I can use.",
+      "action": "open_sell",
+      "options": ["main_menu"]
+    },
+    "goodbye": {
+      "text": "Keep to the high tussocks on your way out.",
+      "action": "end_dialogue"
+    }
+  },
   "shop_config": {
     "shop_type": "specialty",
     "buys_items": true,

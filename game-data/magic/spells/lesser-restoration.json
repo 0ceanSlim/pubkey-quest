@@ -1,6 +1,6 @@
 {
   "name": "Lesser Restoration",
-  "description": "You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.",
+  "description": "You touch a creature and end being blinded, paralyzed or poisoned.",
   "level": 2,
   "school": "abjuration",
   "casting_time": "action",

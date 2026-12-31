@@ -1,6 +1,6 @@
 {
   "name": "Compelled Duel",
-  "description": "You attempt to compel a creature into a duel. One creature that you can see within range must make a Wisdom saving throw. On a failed save, the creature is drawn to you, compelled by your divine demand. For the duration, it has disadvantage on attack rolls against creatures other than you, and must make a Wisdom saving throw each time it attempts to move to a space that is more than 30 feet away from you; if it fails this saving throw, it can't move away from you during that turn.",
+  "description": "You attempt to compel a creature into a duel. One creature that you can see within range must make a Wisdom saving throw. On a failed save, for the duration it won't flee, it turns on you, and it has disadvantage on attack rolls against creatures other than you.",
   "level": 1,
   "school": "enchantment",
   "casting_time": "bonus action",

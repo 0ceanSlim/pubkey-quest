@@ -1,6 +1,6 @@
 {
   "name": "Hideous Laughter",
-  "description": "A creature of your choice that you can see within range perceives everything as hilariously funny and falls into fits of laughter. The target must succeed on a Wisdom saving throw or fall prone with laughter, becoming incapacitated. At the end of each of its turns it can make another Wisdom save, ending the effect on a success.",
+  "description": "A creature of your choice that you can see within range perceives everything as hilariously funny and falls into fits of laughter. The target must succeed on a Wisdom saving throw or be helpless with laughter: it can't act, and attacks against it have advantage. At the end of each of its turns it can make another Wisdom save, ending the effect on a success.",
   "level": 1,
   "school": "enchantment",
   "casting_time": "action",

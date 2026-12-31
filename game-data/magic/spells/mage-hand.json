@@ -1,6 +1,6 @@
 {
   "name": "Spectral Strike",
-  "description": "You conjure a spectral hand that lashes out at an enemy. Make a ranged spell attack against a creature within range. On a hit, the target takes 1d6 force damage and must make a Strength saving throw or be pushed 5 feet away from you.",
+  "description": "You conjure a spectral hand that lashes out at an enemy. Make a ranged spell attack against a creature within range. On a hit, the target takes 1d6 force damage and is pushed 5 feet away from you.",
   "level": 0,
   "school": "conjuration",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "1d6",
   "damage_type": "force",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 1d6 force, and on a hit the target is pushed 5 feet away from you.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,
@@ -37,5 +37,6 @@
   "material_component": {
     "required": [],
     "focus_provided": ""
-  }
+  },
+  "push": 1
 }

@@ -16,6 +16,7 @@ import { getItemById } from '../state/staticData.js';
 import { smoothClock } from './smoothClock.js';
 import { wikiEnabled, openWiki, WIKI_LABEL } from '../lib/wiki.js';
 import { groupDigits } from '../lib/gold.js';
+import { getOpenContainer, openContainer } from './containers.js';
 
 // Module state
 let currentMerchantID = null;
@@ -30,10 +31,10 @@ let sellStaging = [];  // {itemID, quantity, value, slotIndex, slotType}
  * Open shop interface for a merchant
  * @param {string} merchantID - Merchant NPC ID
  */
-export async function openShop(merchantID) {
+export async function openShop(merchantID, tab = 'buy') {
     logger.debug('Opening shop for merchant:', merchantID);
     currentMerchantID = merchantID;
-    currentTab = 'buy';
+    currentTab = tab;
     shopIsOpen = true;
 
     // Fetch shop data from backend
@@ -45,7 +46,10 @@ export async function openShop(merchantID) {
             throw new Error('Session not initialized');
         }
 
-        const response = await fetch(`/api/shop/${merchantID}?npub=${encodeURIComponent(npub)}&save_id=${encodeURIComponent(saveID)}`);
+        // Nothing on our counter: anything still on the server's (a page
+        // reloaded mid-sale) goes back in the pack.
+        const fresh = sellStaging.length === 0 ? '&fresh=1' : '';
+        const response = await fetch(`/api/shop/${merchantID}?npub=${encodeURIComponent(npub)}&save_id=${encodeURIComponent(saveID)}${fresh}`);
         if (!response.ok) {
             throw new Error('Failed to load shop data');
         }
@@ -61,8 +65,9 @@ export async function openShop(merchantID) {
         // Update header
         document.getElementById('shop-merchant-name').textContent = currentShopData.merchant_name || 'Shop';
 
-        // Render buy tab (default)
-        switchShopTab('buy');
+        // The tab asked for: "Sell items" opens on Sell (switching after
+        // openShop returned once raced the fetch and landed on Buy).
+        switchShopTab(tab);
 
     } catch (error) {
         logger.error('Error loading shop:', error);
@@ -698,7 +703,7 @@ async function removeStagedSell(index) {
 
         if (!result.success) {
             logger.error('Failed to restore item to inventory:', item.itemID, result.error);
-            showMessage('Failed to restore item', 'error');
+            showMessage(result.message || result.error || 'Failed to restore item', 'error');
             return;
         }
 
@@ -711,8 +716,9 @@ async function removeStagedSell(index) {
         await updateAllDisplays();
 
     } catch (error) {
+        // A refusal ("no room in your pack") throws with the reason.
         logger.error('Error restoring item:', error);
-        showMessage('Failed to restore item', 'error');
+        showMessage(error?.message || 'Failed to restore item', 'error');
     }
 }
 
@@ -759,9 +765,19 @@ async function restoreSellStagingItems() {
 /**
  * Confirm sell transaction
  */
-async function confirmSellTransaction() {
-    if (sellStaging.length === 0) return;
+let sellBusy = false; // a sale is in flight: a second Sell click (or staging) waits for it
 
+async function confirmSellTransaction() {
+    if (sellStaging.length === 0 || sellBusy) return;
+    sellBusy = true;
+    try {
+        await sellStagedItems();
+    } finally {
+        sellBusy = false;
+    }
+}
+
+async function sellStagedItems() {
     // Get session info from gameAPI (already initialized at game start)
     const npub = gameAPI.npub;
     const saveID = gameAPI.saveID;
@@ -805,7 +821,7 @@ async function confirmSellTransaction() {
 
     await clearSellStaging();
     await refreshGameState();
-    await openShop(currentMerchantID);
+    await openShop(currentMerchantID, 'sell'); // stay on Sell for the next batch
     updateAllDisplays();
     if (refused) {
         showMessage(`${refused}. Unsold items are back in your pack.`, 'error');
@@ -836,7 +852,8 @@ export function getCurrentTab() {
  * Called when player clicks inventory item while shop sell tab is open
  * @param {string} itemId - Item ID
  * @param {number} slotIndex - Slot index in inventory
- * @param {string} slotType - 'general' or 'inventory' (backpack)
+ * @param {string} slotType - 'general', 'inventory' (backpack) or 'container'
+ *   (a slot inside the open pouch)
  */
 export async function addItemToSell(itemId, slotIndex, slotType) {
     if (!shopIsOpen || currentTab !== 'sell') {
@@ -848,7 +865,11 @@ export async function addItemToSell(itemId, slotIndex, slotType) {
         showMessage("This merchant doesn't buy items", 'error');
         return;
     }
+    if (sellBusy) return; // the counter is being sold
+    await stageForSale(itemId, slotIndex, slotType);
+}
 
+async function stageForSale(itemId, slotIndex, slotType) {
     // Get item data
     const itemData = getItemById(itemId);
 
@@ -862,12 +883,16 @@ export async function addItemToSell(itemId, slotIndex, slotType) {
     const state = getGameStateSync();
     let inventorySlot = null;
 
+    const pouch = slotType === 'container' ? getOpenContainer() : null;
     if (slotType === 'general') {
         const generalSlots = Array.isArray(state.inventory) ? state.inventory : [];
         inventorySlot = generalSlots[slotIndex];
     } else if (slotType === 'inventory') {
         const backpack = state.equipment?.bag?.contents || [];
         inventorySlot = backpack[slotIndex];
+    } else if (pouch && pouch.fromSlotType === 'general') {
+        const generalSlots = Array.isArray(state.inventory) ? state.inventory : [];
+        inventorySlot = generalSlots[pouch.fromSlot]?.contents?.[slotIndex];
     }
 
     if (!inventorySlot || inventorySlot.item !== itemId) {
@@ -885,6 +910,7 @@ export async function addItemToSell(itemId, slotIndex, slotType) {
             merchant_id: currentMerchantID,
             from_slot: slotIndex,
             from_slot_type: slotType,
+            ...(pouch ? { container_slot: pouch.fromSlot } : {}),
             quantity: 1
         });
 
@@ -896,6 +922,7 @@ export async function addItemToSell(itemId, slotIndex, slotType) {
         // Refresh inventory display to show item removed
         await refreshGameState();
         await updateAllDisplays();
+        if (pouch) await openContainer(pouch.itemId, pouch.fromSlot, pouch.fromSlotType);
 
         // Add to staging list
         addToSellStaging(itemId, itemData.name, 1, result.data?.price ?? 0, slotIndex, slotType);

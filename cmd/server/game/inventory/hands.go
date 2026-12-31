@@ -6,6 +6,10 @@ import (
 	"pubkey-quest/types"
 )
 
+// IsTwoHandedWeapon reports whether an item is a two-handed weapon: held, it
+// fills both hand slots, one item shown in each.
+func IsTwoHandedWeapon(itemID string) bool { return isTwoHandedWeapon(itemID) }
+
 // NormalizeHands repairs hands that break the two-handed rule. A two-handed
 // weapon is held in both hands — stored as the same item in the mainhand and
 // offhand slots, the way equipping one does it. Older starting gear could leave

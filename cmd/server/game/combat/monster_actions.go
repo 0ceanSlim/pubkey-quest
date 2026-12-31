@@ -25,7 +25,11 @@ import (
 //   - limited actions (recharge 5–6, uses per fight) that it saves for when
 //     they're ready;
 //   - traits that run on their own: regeneration, a grip that hurts each turn,
-//     a charge, pack tactics, a burning hide, invisibility.
+//     a charge, pack tactics, a burning hide, invisibility, Undead Fortitude,
+//     Rampage;
+//   - hit riders beyond a condition: life drain (hit point maximum, until a
+//     long rest), life steal, a harpoon's pull, a stirge's attach, a swarm's
+//     weaker bites at half HP.
 //
 // Monsters spare each other: their areas catch only the party.
 
@@ -41,6 +45,9 @@ type monsterTurn struct {
 	reflex bool
 	hits   int // hits landed this turn (riders gated on after_hits)
 	dealt  int // damage dealt this turn, all targets
+	// dropped: its melee attack took someone to 0 HP this turn (a gnoll's
+	// Rampage gives it a bite).
+	dropped bool
 }
 
 func (t *monsterTurn) ac(cs *types.CombatSession, p *types.PartyCombatant, s *types.SaveFile) int {
@@ -309,6 +316,10 @@ func monsterAct(mt *monsterTurn, cs *types.CombatSession, m *types.MonsterInstan
 	if HasCondition(m.Conditions, "charmed") {
 		return []string{fmt.Sprintf("  %s is charmed and won't attack you.", m.Name)}
 	}
+	// An attached stirge drinks (holdTick) instead of attacking.
+	if drinking(cs, m) {
+		return []string{fmt.Sprintf("  %s clings on and keeps drinking.", m.Name)}
+	}
 	a := &m.Data.Actions[decision.ActionIndex]
 	switch a.Type {
 	case "multiattack":
@@ -494,7 +505,13 @@ func monsterAttack(mt *monsterTurn, cs *types.CombatSession, m *types.MonsterIns
 		log = append(log, "  Not quick enough to fully evade!")
 	}
 
-	dmg := ResolveDamageToPlayer(action.Hit.Dice, action.Hit.Mod, result.IsCrit)
+	// A swarm at half its hit points or fewer has fewer mouths.
+	dice := action.Hit.Dice
+	sp := action.Hit.Special
+	if sp != nil && strings.EqualFold(sp.Type, "half_hp_damage") && sp.BelowHalfDice != "" && m.CurrentHP*2 <= m.MaxHP {
+		dice = sp.BelowHalfDice
+	}
+	dmg := ResolveDamageToPlayer(dice, action.Hit.Mod, result.IsCrit)
 	// A monk with Deflect Missiles ready catches it and sends it back.
 	if caught, catchLog := deflectAttack(cs, t, save, m, *action, dmg); caught {
 		return append(log, catchLog...)
@@ -504,7 +521,7 @@ func monsterAttack(mt *monsterTurn, cs *types.CombatSession, m *types.MonsterIns
 		critStr = " CRITICAL HIT!"
 	}
 	log = append(log, sfx.Tag(fmt.Sprintf("  %s deals %d %s damage (%s).%s",
-		m.Name, dmg, action.Hit.Type, DiceLabel(action.Hit.Dice, action.Hit.Mod, result.IsCrit), critStr),
+		m.Name, dmg, action.Hit.Type, DiceLabel(dice, action.Hit.Mod, result.IsCrit), critStr),
 		hurtCues(cs, t, action.Hit.Type)...))
 	// Disarmed or slowed, it hits softer.
 	dmg, weakLog := weakenedDamage(m, dmg)
@@ -516,9 +533,33 @@ func monsterAttack(mt *monsterTurn, cs *types.CombatSession, m *types.MonsterIns
 	extra, extraLog := hitExtras(cs, save, m, action, t, result.IsCrit)
 	log = append(log, extraLog...)
 	dmg += extra
+	// A vampire's bite: necrotic it drinks.
+	stolen := 0
+	if sp != nil && strings.EqualFold(sp.Type, "life_steal") && sp.ExtraDice != "" {
+		d := ResolveDamageToPlayer(sp.ExtraDice, 0, result.IsCrit)
+		d, rl := resistDamage(&t.CombatState, sp.ExtraType, d)
+		log = append(log, fmt.Sprintf("  %s deals %d more %s damage.", m.Name, d, sp.ExtraType))
+		log = append(log, rl...)
+		dmg += d
+		stolen = d
+	}
 
 	mt.hits++
 	log = append(log, landOnMember(mt, cs, m, t, save, dmg, true)...)
+	if !ranged && !t.Standing() {
+		mt.dropped = true
+	}
+	// Life drain takes from the hit point maximum, even from the fallen.
+	if stolen > 0 {
+		if sp.HealOnHit && m.IsAlive && m.CurrentHP < m.MaxHP {
+			got := min(stolen, m.MaxHP-m.CurrentHP)
+			m.CurrentHP += got
+			log = append(log, fmt.Sprintf("  🩸 %s drinks deep and regains %d HP.", m.Name, got))
+		}
+		log = append(log, drainMaxHP(cs, t, save, stolen)...)
+	} else if sp != nil && strings.EqualFold(sp.Type, "save") && strings.EqualFold(sp.Effect, "max_hp_reduction") && dmg > 0 {
+		log = append(log, lifeDrainSave(cs, t, save, m, sp, dmg)...)
+	}
 	if !t.Standing() || cs.Phase != "active" {
 		return log
 	}
@@ -655,10 +696,131 @@ func monsterRider(mt *monsterTurn, cs *types.CombatSession, save *types.SaveFile
 	if sp.AfterHits > 0 && mt.hits < sp.AfterHits {
 		return nil
 	}
-	if strings.EqualFold(sp.Type, "grapple") {
+	switch strings.ToLower(sp.Type) {
+	case "grapple":
 		return applyGrip(cs, m, actor(cs), sp)
+	case "attach":
+		return attach(cs, m, actor(cs), action)
+	case "pull":
+		return pull(cs, save, m, actor(cs), sp)
 	}
 	return applyMonsterConditionRider(cs, save, *action)
+}
+
+// lifeDrainSave: a wight's or wraith's touch. On a failed Constitution save
+// the hit point maximum drops by the damage taken, until a long rest.
+func lifeDrainSave(cs *types.CombatSession, t *types.PartyCombatant, save *types.SaveFile, m *types.MonsterInstance, sp *types.MonsterHitSpecial, dmg int) []string {
+	ability := sp.Ability
+	if ability == "" {
+		ability = "constitution"
+	}
+	dc := sp.DC
+	if dc <= 0 {
+		dc = 10
+	}
+	who := whoName(cs, t)
+	roll := playerSaveTotal(&t.CombatState, save, ability)
+	if roll >= dc {
+		return []string{sfx.Tag(fmt.Sprintf("  %s %s the drain (%s save %d vs DC %d).", who, verbFor(who, "resist", "resists"), ability, roll, dc), sfx.For(sfx.SaveOK, t.ID))}
+	}
+	log := []string{sfx.Tag(fmt.Sprintf("  ✘ %s draws the life out of %s (%s save %d vs DC %d).", m.Name, strings.ToLower(objectOf(who)), ability, roll, dc), sfx.For(sfx.SaveFail, t.ID))}
+	return append(log, drainMaxHP(cs, t, save, dmg)...)
+}
+
+// drainMaxHP takes n off member t's hit point maximum until a long rest
+// (Limits.Drained, which character.Hydrate subtracts). At 0 they die (5e).
+func drainMaxHP(cs *types.CombatSession, t *types.PartyCombatant, save *types.SaveFile, n int) []string {
+	if n <= 0 {
+		return nil
+	}
+	st := &t.CombatState
+	n = min(n, st.MaxHP)
+	st.MaxHP -= n
+	st.CurrentHP = min(st.CurrentHP, st.MaxHP)
+	if save != nil {
+		if save.Limits == nil {
+			save.Limits = &types.Limits{}
+		}
+		save.Limits.Drained += n
+		save.MaxHP = max(save.MaxHP-n, 0)
+		save.HP = min(save.HP, save.MaxHP)
+	}
+	who := whoName(cs, t)
+	log := []string{fmt.Sprintf("  🩸 %s hit point maximum drops by %d, to %d, until %s %s a long rest.", possessive(who), n, st.MaxHP, strings.ToLower(who), verbFor(who, "take", "takes"))}
+	if st.MaxHP > 0 {
+		return log
+	}
+	st.CurrentHP, st.IsUnconscious, st.DeathSaveFailures = 0, true, 3
+	if PartyFight(cs) && len(standingMembers(cs)) > 0 {
+		return append(log, sfx.Tag(fmt.Sprintf("  💀 %s %s drained to nothing.", who, verbFor(who, "are", "is")), sfx.For(sfx.Down, t.ID)))
+	}
+	cs.Phase = "defeat"
+	return append(log, sfx.Tag(fmt.Sprintf("  💀 %s %s drained to nothing.", who, verbFor(who, "are", "is")), sfx.Defeat))
+}
+
+// attach: a stirge latches on. It holds on (no speed lost) and drinks its
+// bite's damage at the start of each of its turns instead of attacking, until
+// it has drunk 10 HP, the target breaks free at the end of their turn (5e:
+// an action to pull it off), or it dies.
+func attach(cs *types.CombatSession, m *types.MonsterInstance, t *types.PartyCombatant, action *types.MonsterAction) []string {
+	if conditionBlocked(cs, t, "attached") {
+		return nil
+	}
+	dice := action.Hit.Dice
+	if action.Hit.Mod != 0 {
+		dice = fmt.Sprintf("%s%+d", dice, action.Hit.Mod)
+	}
+	dc := 10 + StatMod(m.Data.Stats.Strength)
+	ApplyCondition(&t.CombatState.Conditions, types.CombatCondition{
+		Name: "attached", DurationRounds: -1, SaveDC: dc, SaveStat: "escape",
+		Source: m.InstanceID, Hold: true, DamageDice: dice, DamageType: action.Hit.Type,
+	})
+	return []string{sfx.Tag(fmt.Sprintf("  ✘ %s attaches to %s and starts to drink! (pull free: DC %d)", m.Name, strings.ToLower(objectOf(whoName(cs, t))), dc), sfx.Condition)}
+}
+
+// drinking reports whether a monster is attached to someone (it drinks
+// instead of attacking).
+func drinking(cs *types.CombatSession, m *types.MonsterInstance) bool {
+	for i := range cs.Party {
+		for _, c := range cs.Party[i].CombatState.Conditions {
+			if c.Hold && c.Name == "attached" && c.Source == m.InstanceID {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// pull: a merrow's harpoon. A failed Strength save drags the target up to
+// the distance toward the monster, stopping beside it or at anything in the way.
+func pull(cs *types.CombatSession, save *types.SaveFile, m *types.MonsterInstance, t *types.PartyCombatant, sp *types.MonsterHitSpecial) []string {
+	ability := sp.Ability
+	if ability == "" {
+		ability = "strength"
+	}
+	dc := sp.DC
+	if dc <= 0 {
+		dc = 8 + StatMod(m.Data.Stats.Strength) + 2
+	}
+	who := whoName(cs, t)
+	roll := playerSaveTotal(&t.CombatState, save, ability)
+	if roll >= dc {
+		return []string{fmt.Sprintf("  %s %s %s ground against the line (%s save %d vs DC %d).", who, verbFor(who, "hold", "holds"), yourOrTheir(who), ability, roll, dc)}
+	}
+	squares := max(sp.Distance/5, 1)
+	moved := 0
+	for moved < squares && chebyshev(t.Pos, m.Pos) > 1 {
+		next := types.Position{X: t.Pos.X + sign(m.Pos.X-t.Pos.X), Y: t.Pos.Y + sign(m.Pos.Y-t.Pos.Y)}
+		if !endable(cs, next, t.ID) {
+			break
+		}
+		t.Pos = next
+		moved++
+	}
+	if moved == 0 {
+		return []string{fmt.Sprintf("  ✘ %s yanks on the line, but %s can't be dragged any closer (%s save %d vs DC %d).", m.Name, strings.ToLower(who), ability, roll, dc)}
+	}
+	return []string{sfx.Tag(fmt.Sprintf("  ✘ %s hauls %s %d ft closer! (%s save %d vs DC %d)", m.Name, strings.ToLower(objectOf(who)), moved*5, ability, roll, dc), sfx.Condition)}
 }
 
 // applyGrip puts member t in the monster's grip: grappled (or the authored
@@ -913,9 +1075,30 @@ func holdTick(cs *types.CombatSession, save *types.SaveFile, m *types.MonsterIns
 			log = append(log, sfx.Tag(fmt.Sprintf("  %s %s %d %s damage (%s, %s).", who, verbFor(who, "take", "takes"), dmg, c.DamageType, m.Name, c.Name), hurtCues(cs, p, c.DamageType)...))
 			log = append(log, rl...)
 			log = append(log, damagePlayer(cs, s, dmg)...)
+			if c.Name == "attached" {
+				log = append(log, drunkFill(cs, p, m, dmg)...)
+			}
 		}
 	}
 	return log
+}
+
+// drunkFill counts the blood an attached stirge has drawn from p; at 10 it
+// lets go (5e).
+func drunkFill(cs *types.CombatSession, p *types.PartyCombatant, m *types.MonsterInstance, dmg int) []string {
+	conds := p.CombatState.Conditions
+	for i := range conds {
+		if conds[i].Name != "attached" || conds[i].Source != m.InstanceID {
+			continue
+		}
+		conds[i].Drained += dmg
+		if conds[i].Drained < 10 {
+			return nil
+		}
+		p.CombatState.Conditions = append(conds[:i], conds[i+1:]...)
+		return []string{fmt.Sprintf("  %s has drunk its fill and lets go of %s.", m.Name, strings.ToLower(objectOf(whoName(cs, p))))}
+	}
+	return nil
 }
 
 // releaseHolds frees everyone a monster was holding (it died or fled).
@@ -996,4 +1179,47 @@ func charmedBy(st *types.PlayerCombatState, m *types.MonsterInstance) bool {
 		}
 	}
 	return false
+}
+
+// rampage: when a gnoll's melee attack drops someone on its turn, it may move
+// up to half its speed and make its bite against someone else (5e Rampage, a
+// bonus action). The move draws no opportunity attack: whoever it dropped is
+// the one acting, and they're down.
+func rampage(mt *monsterTurn, cs *types.CombatSession, m *types.MonsterInstance) []string {
+	mech := m.Data.Mechanic("bonus_attack_on_kill")
+	if mech == nil || !mt.dropped || !m.Active() || cs.Phase != "active" || IsIncapacitated(m.Conditions) {
+		return nil
+	}
+	idx := -1
+	for i := range m.Data.Actions {
+		if strings.EqualFold(m.Data.Actions[i].Name, mech.Attack) {
+			idx = i
+			break
+		}
+	}
+	next := aiTarget(cs, m)
+	if idx < 0 || next == nil {
+		return nil
+	}
+	bite := &m.Data.Actions[idx]
+	reach := max(MonsterMeleeReach(m), 1)
+	log := []string{fmt.Sprintf("  🐾 %s's kill drives it into a rampage!", m.Name)}
+	if mech.MovementAllowed && chebyshev(m.Pos, next.Pos) > reach {
+		walk := m.Data.Speed.Walk
+		if walk <= 0 {
+			walk = 30
+		}
+		m.Data.Speed.Walk = max(walk/2, 5)
+		log = append(log, ApplyMonsterMove(cs, m, MonsterDecision{Move: -1, TargetRange: reach, Action: "attack", ActionIndex: idx}, 1, nil)...)
+		m.Data.Speed.Walk = walk
+		if !m.Active() || cs.Phase != "active" {
+			return log
+		}
+	}
+	t := aiTarget(cs, m)
+	if t == nil || !attackReaches(bite, chebyshev(m.Pos, t.Pos)) {
+		return append(log, fmt.Sprintf("  %s can't reach anyone to bite.", m.Name))
+	}
+	mt.dropped = false
+	return append(log, monsterAttack(mt, cs, m, bite, t)...)
 }

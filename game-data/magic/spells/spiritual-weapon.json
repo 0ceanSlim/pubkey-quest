@@ -1,6 +1,6 @@
 {
   "name": "Spiritual Weapon",
-  "description": "You create a floating, spectral weapon within range that lasts for the duration or until you cast this spell again. When you cast the spell, you can make a melee spell attack against a creature within 5 feet of the weapon. On a hit, the target takes force damage equal to 1d8 + your spellcasting ability modifier. As a bonus action on your turn, you can move the weapon up to 20 feet and repeat the attack against a creature within 5 feet of it.",
+  "description": "You create a floating, spectral weapon and strike with it: make a melee spell attack. On a hit, the target takes 1d8 + 3 force damage, and the weapon stays on it, striking again for 1d8 + 3 force damage at the start of each of its turns for 1 minute.",
   "level": 2,
   "school": "evocation",
   "casting_time": "bonus_action",
@@ -11,7 +11,7 @@
   "damage": "1d8 + 3",
   "damage_type": "force",
   "heal": null,
-  "effect": "Summons a floating spectral weapon. Initial melee spell attack on cast. Each subsequent turn: bonus action to move it up to 20 feet and attack again. Does not require concentration.",
+  "effect": "Melee spell attack: 1d8+3 force. On a hit the spectral weapon stays on that foe and strikes it again for 1d8+3 force at the start of each of its turns, for 10 rounds.",
   "type": "Spell",
   "spell_attack": "melee",
   "save_type": null,
@@ -44,5 +44,11 @@
       }
     ],
     "focus_provided": "Emblem provides unlimited sacred-oil"
+  },
+  "applies_condition": {
+    "condition": "spectral",
+    "rounds": 10,
+    "damage_dice": "1d8+3",
+    "damage_type": "force"
   }
 }

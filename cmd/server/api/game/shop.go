@@ -218,6 +218,12 @@ func handleGetShop(w http.ResponseWriter, r *http.Request, merchantID string) {
 	// Get item prices and current stock from merchant state
 	itemsWithPrices := make([]map[string]any, 0)
 	shopper, _ := session.GetSessionManager().GetSession(npub, saveID)
+	// A shop opened with nothing on the browser's counter ("fresh"): anything
+	// still on the server's counter was left there by a page that went away
+	// mid-sale, so it goes back in the pack instead of waiting for a save.
+	if shopper != nil && r.URL.Query().Get("fresh") == "1" && len(shopper.SellStaged) > 0 {
+		ReturnStagedSales(shopper)
+	}
 	for _, invItem := range shopConfig.Inventory {
 		// A Homeward Stone is only for those its keeper will attune one to,
 		// and not while they already hold one: it stays on the shelf, greyed
@@ -680,6 +686,34 @@ func handleSellToShop(w http.ResponseWriter, r *http.Request) {
 	merchantManager := world.GetMerchantManager()
 	merchantState, _ := merchantManager.GetMerchantState(transaction.Npub, transaction.MerchantID, shopConfig.StartingGold, shopConfig.GoldRegenRate, initialInventory, itemRestockInterval, goldRestockInterval, goldRegenInterval)
 
+	// Only items the server took onto the sell counter (stage_sell) can be
+	// sold — the shop never pays for an item the player doesn't have.
+	if transaction.Quantity <= 0 || session.SellStaged[transaction.ItemID] < transaction.Quantity {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]any{
+			"success": false,
+			"error":   "Put the item on the counter first",
+		})
+		return
+	}
+	// Food sells by freshness and gear by wear: each staged unit at its own
+	// condition's share (the last ones staged go first), the same share the
+	// counter quoted. The trader's purse is checked against what they'd
+	// really pay.
+	states := session.SellStagedState[transaction.ItemID]
+	if len(states) > 0 {
+		now := condition.Now(save)
+		totalValue = 0
+		for i := 0; i < transaction.Quantity; i++ {
+			share := 100
+			if j := len(states) - 1 - i; j >= 0 {
+				share = condition.SellShare(transaction.ItemID, states[j], now)
+			}
+			totalValue += sellPrice * share / 100
+		}
+	}
+
 	// Check merchant gold from state
 	merchantGold := merchantState.CurrentGold
 	if merchantGold < totalValue {
@@ -692,33 +726,12 @@ func handleSellToShop(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Only items the server took onto the sell counter (stage_sell) can be
-	// sold — the shop never pays for an item the player doesn't have.
-	if transaction.Quantity <= 0 || session.SellStaged[transaction.ItemID] < transaction.Quantity {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]any{
-			"success": false,
-			"error":   "Put the item on the counter first",
-		})
-		return
-	}
 	session.SellStaged[transaction.ItemID] -= transaction.Quantity
 	if session.SellStaged[transaction.ItemID] == 0 {
 		delete(session.SellStaged, transaction.ItemID)
 	}
-	// Food sells by freshness: each staged unit at its own condition's share
-	// (fresh full, stale half, spoiled nothing).
-	if len(session.SellStagedState[transaction.ItemID]) > 0 {
-		now := condition.Now(save)
-		totalValue = 0
-		for i := 0; i < transaction.Quantity; i++ {
-			share := 100
-			if st := popStagedState(session, transaction.ItemID); st != nil {
-				share = condition.SellShare(transaction.ItemID, st, now)
-			}
-			totalValue += sellPrice * share / 100
-		}
+	for i := 0; i < transaction.Quantity && len(session.SellStagedState[transaction.ItemID]) > 0; i++ {
+		popStagedState(session, transaction.ItemID)
 	}
 
 	// Add gold to player (using existing helper function)
@@ -758,7 +771,7 @@ func handleSellToShop(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
 		"success":     true,
-		"message":     fmt.Sprintf("Sold %dx %s for %sg", transaction.Quantity, item.Name, numfmt.Commas(totalValue)),
+		"message":     fmt.Sprintf("Sold %dx %s for %s gold", transaction.Quantity, item.Name, numfmt.Commas(totalValue)),
 		"gold_earned": totalValue,
 		"new_gold":    playerGold + totalValue,
 		"items_sold":  transaction.Quantity,
@@ -812,6 +825,9 @@ func handleStageSell(sess *session.GameSession, params map[string]any) (*types.G
 	if q, ok := params["quantity"].(float64); ok && q > 0 {
 		qty = int(q)
 	}
+	if itemID == "gold-piece" {
+		return &types.GameActionResponse{Success: false, Message: "Gold is what they pay you in.", Color: "yellow"}, nil
+	}
 	price := -1
 	if merchantID, _ := params["merchant_id"].(string); merchantID != "" {
 		npcData, err := db.GetNPCByID(merchantID)
@@ -853,6 +869,11 @@ func handleStageSell(sess *session.GameSession, params map[string]any) (*types.G
 			sess.SellStagedState = map[string][]map[string]interface{}{}
 		}
 		sess.SellStagedState[itemID] = append(sess.SellStagedState[itemID], st)
+		// The quote is what the sale will pay for this one: worn gear and
+		// stale food go for their share, as the sale itself counts them.
+		if price > 0 {
+			price = price * condition.SellShare(itemID, st, condition.Now(&sess.SaveData)) / 100
+		}
 	}
 	resp.Data = nil
 	if price >= 0 {
@@ -876,50 +897,65 @@ func popStagedState(sess *session.GameSession, itemID string) map[string]interfa
 	return st
 }
 
-// handleUnstageSell puts an item from the sell counter back in the pack.
+// handleUnstageSell puts an item from the sell counter back in the pack, onto
+// its stack where it fits. What the pack can't take stays on the counter.
 func handleUnstageSell(sess *session.GameSession, params map[string]any) (*types.GameActionResponse, error) {
 	itemID, _ := params["item_id"].(string)
 	qty := 1
 	if q, ok := params["quantity"].(float64); ok && q > 0 {
 		qty = int(q)
 	}
-	if sess.SellStaged[itemID] < qty {
+	if qty < 1 || sess.SellStaged[itemID] < qty {
 		return &types.GameActionResponse{Success: false, Message: "That isn't on the counter"}, nil
 	}
-	// An item with condition comes back as it went (one per unit).
-	var resp *types.GameActionResponse
-	var err error
-	if len(sess.SellStagedState[itemID]) > 0 {
-		for i := 0; i < qty; i++ {
-			st := popStagedState(sess, itemID)
-			resp, err = handleAddItemAction(&sess.SaveData, map[string]any{"item_id": itemID, "quantity": float64(1), "state": st})
-			if err != nil || resp == nil || !resp.Success {
-				return resp, err
-			}
-		}
-	} else {
-		resp, err = handleAddItemAction(&sess.SaveData, map[string]any{"item_id": itemID, "quantity": float64(qty)})
-		if err != nil || resp == nil || !resp.Success {
-			return resp, err
-		}
+	back := returnStaged(sess, itemID, qty)
+	if back < qty {
+		return &types.GameActionResponse{Success: false, Message: "There's no room in your pack for that.", Color: "yellow"}, nil
 	}
-	sess.SellStaged[itemID] -= qty
-	if sess.SellStaged[itemID] == 0 {
-		delete(sess.SellStaged, itemID)
+	return &types.GameActionResponse{Success: true, Message: fmt.Sprintf("Took back %dx %s", qty, itemDisplayName(itemID))}, nil
+}
+
+// returnStaged moves up to qty of an item from the sell counter into the pack
+// (an item with condition one unit at a time, as it went) and returns how many
+// went back.
+func returnStaged(sess *session.GameSession, itemID string, qty int) int {
+	qty = min(qty, sess.SellStaged[itemID])
+	back := 0
+	for back < qty && len(sess.SellStagedState[itemID]) > 0 {
+		st := popStagedState(sess, itemID)
+		if n, _ := inventory.AddItemWithState(&sess.SaveData, itemID, 1, st); n < 1 {
+			sess.SellStagedState[itemID] = append(sess.SellStagedState[itemID], st)
+			break
+		}
+		back++
 	}
-	return resp, nil
+	if back < qty && len(sess.SellStagedState[itemID]) == 0 {
+		n, _ := inventory.AddItemToInventory(&sess.SaveData, itemID, qty-back)
+		back += n
+	}
+	if back > 0 {
+		sess.SellStaged[itemID] -= back
+		if sess.SellStaged[itemID] <= 0 {
+			delete(sess.SellStaged, itemID)
+		}
+		status.UpdateEncumbrancePenaltyEffects(&sess.SaveData)
+	}
+	return back
 }
 
 // ReturnStagedSales puts everything on the sell counter back in the pack, so
-// a save never captures items that were mid-sale.
+// a save never captures items that were mid-sale. What the pack can't hold
+// goes on the ground at the player's feet (theirs, like anything they drop),
+// never nowhere.
 func ReturnStagedSales(sess *session.GameSession) {
 	for itemID, qty := range sess.SellStaged {
+		qty -= returnStaged(sess, itemID, qty)
 		for qty > 0 && len(sess.SellStagedState[itemID]) > 0 {
-			handleAddItemAction(&sess.SaveData, map[string]any{"item_id": itemID, "quantity": float64(1), "state": popStagedState(sess, itemID)})
+			sess.Ground.AddWithState(groundSpot(sess), itemID, 1, popStagedState(sess, itemID))
 			qty--
 		}
 		if qty > 0 {
-			handleAddItemAction(&sess.SaveData, map[string]any{"item_id": itemID, "quantity": float64(qty)})
+			sess.Ground.Add(groundSpot(sess), itemID, qty)
 		}
 	}
 	sess.SellStaged = nil

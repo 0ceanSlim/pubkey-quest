@@ -248,13 +248,33 @@ function isContainerItem(itemId) {
     return !!getItemById(itemId)?.tags?.includes('container');
 }
 
+/** The shop is open on its Sell tab: clicks put things on the counter. */
+function selling() {
+    return isShopOpen() && getCurrentTab() === 'sell';
+}
+
+/** A pack slot's container has something in it (it opens to sell from, rather
+ *  than going on the counter: the shop won't take a full one). */
+function holdsItems(desc) {
+    const state = getGameStateSync();
+    const slots = desc.surface === 'inventory'
+        ? (state.equipment?.bag?.contents || [])
+        : (Array.isArray(state.inventory) ? state.inventory : []);
+    return (slots[desc.index]?.contents || []).some((c) => c && c.item);
+}
+
 /** Default action on a tap/click, honoring vault-open and shop-sell modes. */
 async function routeClick(src) {
     if (!src.itemId) return;
     const ref = src.surface === 'equipment' ? src.slotName : src.index;
 
-    // Clicking an item inside the open container modal removes it.
+    // Clicking an item inside the open container modal removes it (or, on
+    // the shop's Sell tab, puts it on the counter).
     if (src.surface === 'container') {
+        if (selling()) {
+            await addItemToSell(src.itemId, src.index, 'container');
+            return;
+        }
         await removeFromContainer(src.index);
         return;
     }
@@ -263,7 +283,7 @@ async function routeClick(src) {
     // container can't go inside another, so clicking one switches to it (or
     // closes it, if it's the one already open).
     const open = getOpenContainer();
-    if (open && (src.surface === 'general' || src.surface === 'inventory')) {
+    if (open && (src.surface === 'general' || src.surface === 'inventory') && (!selling() || isContainerItem(src.itemId))) {
         if (isContainerItem(src.itemId)) {
             if (open.itemId === src.itemId && String(open.fromSlot) === String(src.index) && open.fromSlotType === src.surface) {
                 await closeContainer();
@@ -297,9 +317,14 @@ async function routeClick(src) {
     // would open a container behind the shop, or equip mid-trade). On the sell tab
     // a click stages the item for sale; on the buy tab (the default, and the state
     // after every buy/sell) it's a no-op.
+    // A pouch with something in it opens instead, to sell from.
     if (isShopOpen()) {
         if (getCurrentTab() === 'sell' && (src.surface === 'general' || src.surface === 'inventory')) {
-            addItemToSell(src.itemId, src.index, src.surface);
+            if (isContainerItem(src.itemId) && holdsItems(src)) {
+                await openContainer(src.itemId, src.index, src.surface);
+            } else {
+                addItemToSell(src.itemId, src.index, src.surface);
+            }
         }
         return;
     }
@@ -518,9 +543,12 @@ function onHoverMove(e) {
     // The same precedence a click follows (routeClick): an open pouch, the vault,
     // the shop.
     const packSlot = desc.surface === 'general' || desc.surface === 'inventory';
-    if (getOpenContainer() && packSlot && isContainerItem(desc.itemId)) {
+    if (selling() && desc.surface === 'container') {
+        label = 'Sell';
+        color = '#facc15';
+    } else if (getOpenContainer() && packSlot && isContainerItem(desc.itemId)) {
         label = 'Open';
-    } else if (getOpenContainer() && packSlot) {
+    } else if (getOpenContainer() && packSlot && !selling()) {
         label = 'Store';
         color = '#facc15';
     } else if (vaultOpen && desc.surface === 'equipment') {
@@ -534,8 +562,8 @@ function onHoverMove(e) {
     } else if (isShopOpen() && desc.surface !== 'container') {
         // Selling: a pack item goes on the counter; anything else does nothing.
         if (getCurrentTab() !== 'sell' || !packSlot) { hideTip(); return; }
-        label = 'Sell';
-        color = '#facc15';
+        label = isContainerItem(desc.itemId) && holdsItems(desc) ? 'Open' : 'Sell';
+        color = label === 'Sell' ? '#facc15' : ACTION_COLORS.open;
     }
 
     const tip = ensureTip();

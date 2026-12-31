@@ -67,11 +67,7 @@
       "hit": {
         "dice": "1d8",
         "mod": 2,
-        "type": "piercing",
-        "special": {
-          "type": "lycanthropy_curse",
-          "description": "A humanoid hit by this attack must succeed on a DC 12 Constitution saving throw or be cursed with lycanthropy."
-        }
+        "type": "piercing"
       }
     },
     {

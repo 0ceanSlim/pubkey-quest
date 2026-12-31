@@ -11,7 +11,7 @@
   "damage": null,
   "damage_type": null,
   "heal": "1d4+2",
-  "effect": null,
+  "effect": "Bonus action: you or an ally in range regain 1d4+2 HP.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": null,

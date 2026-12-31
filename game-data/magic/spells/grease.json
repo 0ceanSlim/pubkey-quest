@@ -1,6 +1,6 @@
 {
   "name": "Grease",
-  "description": "Slick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration. When the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Dexterity saving throw or fall prone.",
+  "description": "Slick grease covers the ground in a 15-foot square centered on a point within range. Each enemy standing in it must succeed on a Dexterity saving throw or fall prone.",
   "level": 1,
   "school": "conjuration",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": null,
   "damage_type": null,
   "heal": null,
-  "effect": "Creates a 10-ft-square zone of slick grease. On initial cast: Dexterity save or fall prone. Any creature entering or ending its turn in the zone must save or fall prone. The zone is difficult terrain for its duration.",
+  "effect": "Every enemy in a 15-foot square makes a Dexterity save or falls prone.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "dexterity",

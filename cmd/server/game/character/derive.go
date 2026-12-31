@@ -3,6 +3,7 @@ package character
 import (
 	"strings"
 
+	"pubkey-quest/cmd/server/db"
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/types"
 )
@@ -154,6 +155,24 @@ func DeriveMaxMana(class string, level int, stats map[string]interface{}) int {
 	return mana
 }
 
+// Drained is the hit point maximum life drain has taken (a wight's touch),
+// until a long rest.
+func Drained(save *types.SaveFile) int {
+	if save == nil || save.Limits == nil {
+		return 0
+	}
+	return save.Limits.Drained
+}
+
+// A gear change re-derives the maxima here, where levels are known.
+func init() {
+	effects.Rehydrate = func(save *types.SaveFile) {
+		if adv, err := LoadAdvancement(db.GetDB()); err == nil {
+			Hydrate(save, adv)
+		}
+	}
+}
+
 // Hydrate recomputes derived character fields (MaxHP, MaxMana) from class, the
 // level implied by XP, and ability scores, then clamps current HP/Mana to the
 // new maxima. Call it whenever a save is loaded and after any XP change. It
@@ -165,7 +184,8 @@ func Hydrate(save *types.SaveFile, advancement []types.AdvancementEntry) {
 	}
 	level := GetLevelFromXP(save.Experience, advancement)
 	gearHP, gearMana := effects.GearMax(save)
-	save.MaxHP = DeriveMaxHP(save.Class, level, save.Stats) + featMaxHPBonus(save, level) + gearHP
+	save.MaxHP = DeriveMaxHP(save.Class, level, effects.WornStats(save)) + featMaxHPBonus(save, level) + gearHP - Drained(save)
+	save.MaxHP = max(save.MaxHP, 1)
 	save.MaxMana = DeriveMaxMana(save.Class, level, save.Stats) + gearMana
 	if save.HP > save.MaxHP {
 		save.HP = save.MaxHP

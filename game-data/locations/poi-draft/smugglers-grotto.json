@@ -1,0 +1,306 @@
+{
+  "id": "smugglers-grotto",
+  "name": "Smugglers' Grotto",
+  "category": "dungeon",
+  "parent_environment": "suncrest-coastlands",
+  "position": 0.5,
+  "description": "A sea cave under the cliffs where a barge crew lands cargo no customs-house ever sees. They pray to a cold black candle instead of drinking.",
+  "discovery": {
+    "chance": 0.4,
+    "skill": "perception",
+    "dc": 14,
+    "message": "Where the cliffs drop straight into the sea, a goat-path you'd never have noticed winds down the rock, and somebody has kept it clear. Far below, the swell booms in the mouth of a cave."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "The goat-path zigzags down the cliff face toward a cave mouth the sea runs straight into. Halfway down, tucked into a cleft where they can watch both the path and the water, a handful of hard-faced men are sitting round a shuttered lantern. Saltwind's customs-men have never found this place. The smugglers' lookouts make sure of that.",
+      "next": "lookouts"
+    },
+    "lookouts": {
+      "type": "choice",
+      "text": "The lookouts haven't seen you yet. Below them the path ends at a shelf of rock beside the cave mouth.",
+      "choices": [
+        {
+          "label": "Walk down and deal with the lookouts.",
+          "next": "lookout-fight"
+        },
+        {
+          "label": "Slip past them along the rock.",
+          "next": "slip-past"
+        },
+        {
+          "label": "Climb back up and leave them to it.",
+          "next": "leave"
+        }
+      ]
+    },
+    "slip-past": {
+      "type": "check",
+      "text": "You leave the path and edge along the cliff below the cleft, a handhold at a time, with the sea sucking at the rocks beneath you.",
+      "skill": "thieving",
+      "dc": 13,
+      "success_text": "Above you a lookout spits over the edge and goes back to his dice. You drop onto the shelf by the cave mouth without a sound.",
+      "success_next": "cave-mouth",
+      "failure_text": "A stone skitters out from under your boot and clatters down the cliff. \"Oi!\" A lantern shutter bangs open.",
+      "failure_next": "lookout-fight"
+    },
+    "lookout-fight": {
+      "type": "monster",
+      "text": "The lookouts come out of the cleft with cudgels and long knives, and none of them is in the mood to talk.",
+      "monster_id": "bandit",
+      "count": 4,
+      "arena": [
+        "#####........",
+        "####.........",
+        "###....=.....",
+        "##...........",
+        "#.......,,...",
+        "#......,,,,..",
+        "##.....~~~~~.",
+        "###...~~~WWWW",
+        "####.~~WWWWWW"
+      ],
+      "next": "cave-mouth"
+    },
+    "cave-mouth": {
+      "type": "choice",
+      "text": "The cave runs back into the cliff, and the sea runs in with it, filling the passage from wall to wall. Tide-marks are scored into the rock, and an iron ring is set into the wall for a boat's line. Somewhere deep inside, the water opens out; you can hear voices echoing off it.",
+      "choices": [
+        {
+          "label": "Read the tide-marks and wait for the water to drop.",
+          "next": "read-tide"
+        },
+        {
+          "label": "Swim the passage now.",
+          "next": "swim"
+        },
+        {
+          "label": "Climb back up the cliff.",
+          "next": "leave"
+        }
+      ]
+    },
+    "read-tide": {
+      "type": "check",
+      "text": "You study the scored marks and the weed-lines on the rock, and watch the water rise and fall in the passage.",
+      "skill": "perception",
+      "dc": 12,
+      "success_text": "The marks are a smuggler's tide-table. You wait out the surge, and the water draws back far enough to leave a ledge of wet rock along one wall. You walk in dry-shod.",
+      "success_next": "landing",
+      "failure_text": "You misjudge it. The water you thought was falling comes back in a rush and soaks you to the waist. Better to try again.",
+      "failure_next": "cave-mouth"
+    },
+    "swim": {
+      "type": "check",
+      "text": "You lower yourself into the cold water and strike out along the passage against the surge.",
+      "skill": "athletics",
+      "dc": 14,
+      "success_text": "The swell lifts you and carries you in, and you haul yourself out onto a ledge in the dark.",
+      "success_next": "landing",
+      "failure_text": "A wave slams you into the passage wall and drags you back out to the mouth.",
+      "failure_next": "swim-bash"
+    },
+    "swim-bash": {
+      "type": "damage",
+      "text": "You crawl out onto the shelf, coughing up seawater.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 6
+      },
+      "next": "cave-mouth"
+    },
+    "landing": {
+      "type": "narrative",
+      "text": "The passage opens into a great domed cave with a pool of sea water in the middle, black and still. A flat-bottomed barge is tied up at a stone landing, half unloaded. Bales and casks are stacked along the walls. Two figures in long grey coats stand at a rock shelf at the back, where a single black candle burns with a flame that gives no warmth at all. Neither of them is drinking. Both turn round.",
+      "next": "crew"
+    },
+    "crew": {
+      "type": "monster",
+      "text": "\"The quiet is coming,\" one of them says, in a voice with nothing in it, and they draw curved knives. Behind them, the black candle doesn't flicker.",
+      "monster_id": "cult-fanatic",
+      "count": 2,
+      "arena": [
+        "##.........##",
+        "#...=...=...#",
+        ".............",
+        "....~~~~~....",
+        "...~~WWW~~...",
+        "....~~~~~....",
+        ".............",
+        "#..=.....=..#",
+        "##.........##"
+      ],
+      "next": "pool"
+    },
+    "pool": {
+      "type": "narrative",
+      "text": "As the second of them falls, the pool in the middle of the cave starts to heave. The water rises in a column, higher than a man, and takes a shape: a wave with arms. The crew had something bound in their pool to guard the cargo, and now there is no one left to hold its leash.",
+      "next": "elemental"
+    },
+    "elemental": {
+      "type": "monster",
+      "text": "The water elemental surges across the landing, swallowing everything in its path.",
+      "monster_id": "water-elemental",
+      "count": 1,
+      "arena": [
+        "##.........##",
+        "#...........#",
+        "...~~~~~~~...",
+        "..~~WWWWW~~..",
+        "..~~WWWWW~~..",
+        "..~~WWWWW~~..",
+        "...~~~~~~~...",
+        "#...........#",
+        "##.........##"
+      ],
+      "next": "grotto"
+    },
+    "grotto": {
+      "type": "choice",
+      "text": "The pool lies flat again. The barge knocks gently against the landing. At the back of the cave the black candle still burns on its shelf, cold and perfectly still.",
+      "choices": [
+        {
+          "label": "Go through the cargo.",
+          "next": "cargo"
+        },
+        {
+          "label": "Pick the lock on the crew's strongbox.",
+          "next": "strongbox"
+        },
+        {
+          "label": "Look at the shelf with the black candle.",
+          "next": "candle"
+        },
+        {
+          "label": "Leave the grotto.",
+          "next": "out"
+        }
+      ]
+    },
+    "cargo": {
+      "type": "loot",
+      "text": "Spice bales with the tax seals cut off, oil casks, coils of good rope, and a purse or two left lying on the barge's thwarts.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              500,
+              2500
+            ]
+          },
+          {
+            "item": "spices",
+            "quantity": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "common",
+            "weight": 400,
+            "entries": [
+              {
+                "item": "oil",
+                "weight": 120,
+                "quantity": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "item": "rope",
+                "weight": 100,
+                "quantity": 1
+              },
+              {
+                "item": "lockpick",
+                "weight": 100,
+                "quantity": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "item": "salt",
+                "weight": 80,
+                "quantity": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 480,
+            "entries": []
+          },
+          {
+            "name": "rare",
+            "weight": 120,
+            "entries": [
+              {
+                "item": "greater-healing",
+                "weight": 20,
+                "quantity": 1
+              },
+              {
+                "item": "healing",
+                "weight": 100,
+                "quantity": 1
+              }
+            ]
+          }
+        ]
+      },
+      "next": "grotto"
+    },
+    "strongbox": {
+      "type": "lock",
+      "text": "Under the barge's stern seat is an iron strongbox with a sailor's padlock, small and very good.",
+      "lock": {
+        "dc": 15,
+        "jam_on_miss": 5
+      },
+      "success_next": "strongbox-open",
+      "failure_next": "grotto"
+    },
+    "strongbox-open": {
+      "type": "loot",
+      "text": "The crew's takings for the run, in neat stacks.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              300,
+              1500
+            ]
+          }
+        ]
+      },
+      "next": "grotto"
+    },
+    "candle": {
+      "type": "narrative",
+      "text": "The candle is black wax, half burned down, and its flame stands up straight and pale as if there were no air in the cave at all. You hold your hand over it and feel nothing. Scratched into the shelf beneath it is a ring. Whatever these two were smuggling for, it wasn't money. You pinch the flame out, and it leaves your fingers numb.",
+      "next": "grotto"
+    },
+    "out": {
+      "type": "exit",
+      "text": "You go back out along the passage and climb the goat-path into the wind. Coves like this never stay empty for long, the Saltwind fishers say; in a few days another crew will be landing cargo here, and lighting another candle.",
+      "is_terminal": true
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You climb back up to the clifftop and leave the smugglers to their business.",
+      "is_terminal": true
+    }
+  }
+}

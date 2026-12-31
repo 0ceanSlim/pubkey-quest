@@ -1,0 +1,54 @@
+{
+  "id": "drovers-well",
+  "name": "Drover's Well",
+  "category": "utility",
+  "parent_environment": "greywind-plains",
+  "position": 0.8,
+  "description": "A stone well and a drovers' shelter on the long grass road north to Frosthold. Waterskins can be filled here.",
+  "discovery": {
+    "chance": 0.8,
+    "message": "Beside the road a stone well-head stands in a trampled ring of grass, with a low turf-roofed shelter behind it and a stone trough for cattle: Drover's Well."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "For as long as there have been herds on Greywind there has been a well here, the drovers say. The well-head is old grey stone, rubbed smooth by ropes, with a windlass and a bucket chained to it. Behind it is a long trough for the cattle and a turf-roofed shelter, half dug into the ground against the wind.",
+      "next": "well"
+    },
+    "well": {
+      "type": "choice",
+      "water": true,
+      "text": "You wind the bucket up from far down in the cold. The water is clear and tastes of stone. Fill your waterskins here: drink and fill from the waterskin itself.",
+      "choices": [
+        {
+          "label": "Look inside the drovers' shelter.",
+          "next": "shelter"
+        },
+        {
+          "label": "Read the marks on the well-head.",
+          "next": "marks"
+        },
+        {
+          "label": "Go back to the road.",
+          "next": "leave"
+        }
+      ]
+    },
+    "shelter": {
+      "type": "narrative",
+      "text": "Inside the shelter it's dim and out of the wind, with a fire-pit, a stack of dry dung for fuel and sleeping-shelves cut into the turf walls. The drovers keep it stocked for one another. Lately the fuel stack has been growing and nobody has been using it: since the giants moved into the barrow down the road, the herds haven't been coming north.",
+      "next": "well"
+    },
+    "marks": {
+      "type": "narrative",
+      "text": "Every drover who stops here cuts a mark into the well-head: a brand, a set of initials, a crude cow. The oldest are worn almost flat. Among them, low on the north side, someone long ago cut a key, and beside it a ring.",
+      "next": "well"
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You leave the well behind and walk on into the endless grass.",
+      "is_terminal": true
+    }
+  }
+}

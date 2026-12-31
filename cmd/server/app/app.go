@@ -1,9 +1,14 @@
 package app
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"pubkey-quest/cmd/server/auth"
@@ -70,7 +75,8 @@ func Init() {
 
 // Shutdown cleans up all application services
 func Shutdown() {
-	// Snapshot active sessions so a clean restart can recover in-progress play.
+	// Snapshot active sessions so a clean restart can recover in-progress
+	// play, and the shared ground with them.
 	session.JournalAllSessions()
 	db.Close()
 	auth.ShutdownGrainClient()
@@ -94,7 +100,42 @@ func Start(mux *http.ServeMux) {
 		IdleTimeout:       120 * time.Second,
 		MaxHeaderBytes:    64 << 10,
 	}
-	if err := srv.ListenAndServe(); err != nil {
+	// A stop (systemd's SIGTERM, Ctrl+C) stops taking requests and lets the
+	// ones in flight finish, then returns for Shutdown to journal the
+	// sessions and keep the ground. A second signal ends it at once.
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	if err := serve(srv, srv.ListenAndServe, stop, drainTimeout); err != nil {
 		log.Fatalf("Server failed: %v", err)
 	}
 }
+
+// serve runs listen until a signal on stop, then drains requests in flight
+// for up to drain and returns nil. A listen error is returned.
+func serve(srv *http.Server, listen func() error, stop chan os.Signal, drain time.Duration) error {
+	failed := make(chan error, 1)
+	go func() { failed <- listen() }()
+	select {
+	case err := <-failed:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case sig := <-stop:
+		signal.Stop(stop)
+		signal.Reset(os.Interrupt, syscall.SIGTERM)
+		log.Printf("🔄 %v: finishing requests, then saving the sessions and the ground", sig)
+		ctx, cancel := context.WithTimeout(context.Background(), drain)
+		defer cancel()
+		if err := srv.Shutdown(ctx); err != nil {
+			log.Printf("⚠️ Requests still running after %s, closing them: %v", drain, err)
+			srv.Close()
+		}
+		return nil
+	}
+}
+
+// drainTimeout is how long a stop waits for requests in flight (publishing a
+// save waits on relays for up to 20 s). With the journals after it, a stop
+// stays well inside systemd's default 90 s.
+const drainTimeout = 30 * time.Second

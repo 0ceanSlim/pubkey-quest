@@ -81,3 +81,57 @@ func SaveBonus(state *types.SaveFile) int {
 func GearMax(state *types.SaveFile) (hp, mana int) {
 	return ModifierTotal(state, "max_hp"), ModifierTotal(state, "max_mana")
 }
+
+// WornStats is your ability scores with only what worn gear adds: its
+// modifiers (a Clan's Endurance, a bloodstone) and the scores it sets (an
+// Amulet of Health), capped like EffectiveStats. Max HP reads Constitution
+// from here: gear raises it while worn, but a meal, a poison, rage or a heavy
+// pack never moves your maximum (character.Hydrate).
+func WornStats(state *types.SaveFile) map[string]interface{} {
+	out := make(map[string]interface{}, len(state.Stats))
+	for k, v := range state.Stats {
+		out[strings.ToLower(k)] = v
+	}
+	floors := map[string]int{}
+	for _, ae := range state.ActiveEffects {
+		d, err := LoadEffectData(ae.EffectID)
+		if err != nil || d.Removal.Type != "equipment" || ae.EffectIndex >= len(d.Modifiers) {
+			continue
+		}
+		m := d.Modifiers[ae.EffectIndex]
+		if m.Type != "constant" && m.Type != "" {
+			continue
+		}
+		stat := strings.ToLower(m.Stat)
+		if ability, ok := strings.CutSuffix(stat, "_set"); ok && isAbility(ability) {
+			floors[ability] = max(floors[ability], m.Value)
+		} else if isAbility(stat) {
+			out[stat] = scoreOf(out[stat]) + m.Value
+		}
+	}
+	for ability, floor := range floors {
+		out[ability] = max(scoreOf(out[ability]), floor)
+	}
+	for k, v := range out {
+		if isAbility(k) {
+			out[k] = types.CapScore(scoreOf(v))
+		}
+	}
+	return out
+}
+
+// scoreOf reads an ability score held as an int or a JSON float.
+func scoreOf(v interface{}) int {
+	switch n := v.(type) {
+	case float64:
+		return int(n)
+	case int:
+		return n
+	}
+	return 0
+}
+
+// Rehydrate recomputes max HP and mana after a gear change, never healing.
+// The character package sets it (it knows levels); without it SyncWorn moves
+// the maxima by the gear's max_hp/max_mana alone.
+var Rehydrate func(state *types.SaveFile)

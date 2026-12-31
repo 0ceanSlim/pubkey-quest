@@ -1,6 +1,6 @@
 {
   "name": "Protection from Evil and Good",
-  "description": "Until the spell ends, one willing creature you touch is protected against certain types of creatures: aberrations, celestials, elementals, fey, fiends, and undead. The protection grants several benefits: the target can't be charmed, frightened, or possessed by such creatures; attack rolls against the target from such creatures have disadvantage; and the target has advantage on saves against them.",
+  "description": "Until the spell ends, one willing creature you touch is protected against aberrations, celestials, elementals, fey, fiends and undead: such creatures attack it at disadvantage, and it can't be charmed or frightened.",
   "level": 1,
   "school": "abjuration",
   "casting_time": "action",

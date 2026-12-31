@@ -1,7 +1,7 @@
 {
   "id": "stone-of-good-luck",
   "name": "Stone of Good Luck",
-  "description": "A polished agate on a leather cord, worn smooth by a thumb that rubbed it before every risk.",
+  "description": "A polished agate on a leather cord, worn smooth by an ancestor's thumb. It sat in a deed-box beside your family's entry in the Crown's Book of Houses.",
   "rarity": "uncommon",
   "value": 2000,
   "gear_slot": "neck",
@@ -19,7 +19,7 @@
   ],
   "notes": [
     "+1 to saving throws while you wear it.",
-    "Quest reward."
+    "Reward from The Gatewarden's Line."
   ],
   "image": "/res/img/items/stone-of-good-luck.png"
 }

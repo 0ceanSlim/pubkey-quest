@@ -52,7 +52,12 @@ func throwItem(cs *types.CombatSession, save *types.SaveFile, item, throw map[st
 		log = append(log, "  🌑 It's dark — disadvantage (no darkvision, no light in hand).")
 	}
 	bonus := StatMod(GetStatFromMap(effectiveStats(save), "dexterity"))
-	result := ResolveAttackRoll(bonus, monster.ArmorClass, adv)
+	// An improvised weapon attack: buffs on every attack (bless) ride it; a
+	// magic weapon's own bonus, limited to that weapon, doesn't.
+	kinds := types.WeaponKinds(item, true)
+	buffBonus, buffAdv, buffLog := buffAttackRoll(state, true, kinds)
+	log = append(log, buffLog...)
+	result := ResolveAttackRoll(bonus+buffBonus, monster.ArmorClass, adv+buffAdv)
 	log = append(log, sfx.Tag(fmt.Sprintf("  You throw the %s at %s: rolled %d%s%s", name, monster.Name, result.Roll, formatModifier(result.Modifier), AdvNote(result)), sfx.Shot), outcomeLine(result))
 
 	decrementSlotStack(slot)
@@ -85,11 +90,14 @@ func throwItem(cs *types.CombatSession, save *types.SaveFile, item, throw map[st
 	if dice, _ := throw["damage"].(string); dice != "" {
 		dtype, _ := throw["damage_type"].(string)
 		dmg := ResolveDamageToMonster(dice, 0, dtype, result.IsCrit, monster)
+		extra, hitLog := buffHitDamage(cs, me, monster, false, false, result.IsCrit, dtype, kinds)
+		dmg += extra
 		crit := ""
 		if result.IsCrit {
 			crit = " Critical hit!"
 		}
 		log = append(log, sfx.Tag(fmt.Sprintf("  You deal %d %s damage (%s).%s", dmg, dtype, DiceLabel(dice, 0, result.IsCrit), crit), damageCue(dtype, monster)))
+		log = append(log, hitLog...)
 		log = append(log, spellDamageToMonster(cs, me, save, monster, dmg)...)
 	}
 	return log, nil

@@ -12,6 +12,7 @@ import (
 	"pubkey-quest/cmd/server/game/condition"
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/magic"
+	"pubkey-quest/cmd/server/game/status"
 	"pubkey-quest/types"
 )
 
@@ -111,20 +112,63 @@ func TestSetAScore(t *testing.T) {
 func TestMaxHPFromGear(t *testing.T) {
 	combatSetup(t)
 	s := geared("Human", "Barbarian", nil)
-	s.HP, s.MaxHP = 20, 20
+	base := s.MaxHP
+	s.HP = base
 	gear := s.Inventory["gear_slots"].(map[string]interface{})
 	gear["mainhand"] = map[string]interface{}{"item": "berserker-axe", "quantity": 1}
 	gear["offhand"] = map[string]interface{}{"item": "berserker-axe", "quantity": 1}
 	effects.SyncWorn(s)
-	if s.MaxHP != 35 || s.HP != 20 {
-		t.Fatalf("axe on: HP %d/%d, want 20/35", s.HP, s.MaxHP)
+	if s.MaxHP != base+15 || s.HP != base {
+		t.Fatalf("axe on: HP %d/%d, want %d/%d", s.HP, s.MaxHP, base, base+15)
 	}
-	s.HP = 35
+	s.HP = s.MaxHP
 	gear["mainhand"] = map[string]interface{}{"item": nil, "quantity": 0}
 	gear["offhand"] = map[string]interface{}{"item": nil, "quantity": 0}
 	effects.SyncWorn(s)
-	if s.MaxHP != 20 || s.HP != 20 {
-		t.Errorf("axe off: HP %d/%d, want 20/20", s.HP, s.MaxHP)
+	if s.MaxHP != base || s.HP != base {
+		t.Errorf("axe off: HP %d/%d, want %d/%d", s.HP, s.MaxHP, base, base)
+	}
+}
+
+// Constitution from gear raises max HP like a real score: an Amulet of Health
+// on CON 12 is +3 a level. Taking it off clamps HP, never below 1; a meal's,
+// a poison's or rage's Constitution doesn't move the maximum.
+func TestConstitutionFromGearRaisesMaxHP(t *testing.T) {
+	combatSetup(t)
+	s := geared("Human", "Fighter", nil)
+	s.Experience = 1445000 // level 17
+	effects.SyncWorn(s)
+	base := s.MaxHP
+	gear := s.Inventory["gear_slots"].(map[string]interface{})
+	gear["neck"] = map[string]interface{}{"item": "amulet-of-health", "quantity": 1}
+	effects.SyncWorn(s)
+	if s.MaxHP-base != 3*17 {
+		t.Fatalf("amulet on CON 12: max HP %d → %d, want +51 (+3 a level at 17)", base, s.MaxHP)
+	}
+	if s.HP > base {
+		t.Errorf("putting it on healed: HP %d", s.HP)
+	}
+	s.HP = s.MaxHP
+	gear["neck"] = map[string]interface{}{"item": nil, "quantity": 0}
+	effects.SyncWorn(s)
+	if s.MaxHP != base || s.HP != base {
+		t.Errorf("amulet off: HP %d/%d, want %d/%d", s.HP, s.MaxHP, base, base)
+	}
+	s.HP = 1
+	gear["neck"] = map[string]interface{}{"item": "amulet-of-health", "quantity": 1}
+	effects.SyncWorn(s)
+	gear["neck"] = map[string]interface{}{"item": nil, "quantity": 0}
+	effects.SyncWorn(s)
+	if s.HP != 1 {
+		t.Errorf("on and off at 1 HP left %d", s.HP)
+	}
+	// Temporary Constitution doesn't move the maximum.
+	if err := effects.ApplyEffect(s, "meal-hearty"); err != nil {
+		t.Fatal(err)
+	}
+	effects.SyncWorn(s)
+	if s.MaxHP != base {
+		t.Errorf("a hearty meal moved max HP %d → %d", base, s.MaxHP)
 	}
 }
 
@@ -257,5 +301,27 @@ func TestBuffOnlyEffectsStick(t *testing.T) {
 	effects.TickEffects(s, 10, false)
 	if !effects.HasActiveEffect(s, "honed-edge") {
 		t.Error("honed edge gone after 10 minutes of its 240")
+	}
+}
+
+// Life drain lasts until a long rest: Hydrate (every load) keeps the maximum
+// down, 6 hours of sleep gives it back, a shorter nap doesn't.
+func TestDrainLastsUntilALongRest(t *testing.T) {
+	combatSetup(t)
+	s := geared("Human", "Fighter", nil)
+	base := s.MaxHP
+	s.Limits = &types.Limits{Drained: 5}
+	effects.SyncWorn(s) // re-derives the maxima, as a load does
+	if s.MaxHP != base-5 {
+		t.Fatalf("drained 5: max %d, want %d", s.MaxHP, base-5)
+	}
+	status.EndDrain(s, 180)
+	if s.MaxHP != base-5 {
+		t.Errorf("a 3-hour nap gave the drain back: max %d", s.MaxHP)
+	}
+	status.EndDrain(s, status.LongRestMinutes)
+	effects.SyncWorn(s)
+	if s.MaxHP != base || s.Limits.Drained != 0 {
+		t.Errorf("after a long rest: max %d (want %d), drained %d", s.MaxHP, base, s.Limits.Drained)
 	}
 }

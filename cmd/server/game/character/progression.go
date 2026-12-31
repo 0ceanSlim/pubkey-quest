@@ -100,7 +100,7 @@ func GrantXP(save *types.SaveFile, amount int, advancement []types.AdvancementEn
 	res.OldLevel = oldLevel
 	// As Hydrate: feats and worn gear (a Berserker Axe) add to the maxima.
 	gearHP, gearMana := effects.GearMax(save)
-	res.OldMaxHP = DeriveMaxHP(save.Class, oldLevel, save.Stats) + featMaxHPBonus(save, oldLevel) + gearHP
+	res.OldMaxHP = DeriveMaxHP(save.Class, oldLevel, effects.WornStats(save)) + featMaxHPBonus(save, oldLevel) + gearHP - Drained(save)
 	res.OldMaxMana = DeriveMaxMana(save.Class, oldLevel, save.Stats) + gearMana
 
 	save.Experience += amount
@@ -110,7 +110,7 @@ func GrantXP(save *types.SaveFile, amount int, advancement []types.AdvancementEn
 
 	newLevel := GetLevelFromXP(save.Experience, advancement)
 	res.NewLevel = newLevel
-	save.MaxHP = DeriveMaxHP(save.Class, newLevel, save.Stats) + featMaxHPBonus(save, newLevel) + gearHP
+	save.MaxHP = DeriveMaxHP(save.Class, newLevel, effects.WornStats(save)) + featMaxHPBonus(save, newLevel) + gearHP - Drained(save)
 	save.MaxMana = DeriveMaxMana(save.Class, newLevel, save.Stats) + gearMana
 	res.NewMaxHP = save.MaxHP
 	res.NewMaxMana = save.MaxMana

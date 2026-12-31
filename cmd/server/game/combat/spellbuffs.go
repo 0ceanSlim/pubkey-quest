@@ -493,6 +493,33 @@ func buffHitDamage(cs *types.CombatSession, holder *types.PartyCombatant, m *typ
 	return total, log
 }
 
+// weaponOwnDamage is what a magic weapon adds to its own damage when an ability
+// deals weapon damage with no attack roll (Savage Leap): the flat bonus and
+// extra dice of buffs limited to that weapon (types.WeaponKinds), never a
+// coating's or a spell's.
+func weaponOwnDamage(st *types.PlayerCombatState, m *types.MonsterInstance, kinds []string, weaponType string) int {
+	total := 0
+	for _, b := range st.SpellBuffs {
+		if len(b.WeaponKinds) == 0 || !types.KindMatches(b.WeaponKinds, kinds) {
+			continue
+		}
+		dice := b.HitDice
+		if dice != "" && len(b.HitVs) > 0 && !containsFold(b.HitVs, m.Data.Type) {
+			dice = ""
+		}
+		dtype := b.HitType
+		if dtype == "" {
+			dtype = weaponType
+		}
+		if dice != "" {
+			total += ResolveDamageToMonster(dice, b.HitBonus, dtype, false, m)
+		} else {
+			total += b.HitBonus
+		}
+	}
+	return total
+}
+
 // meleeOverride applies shillelagh-style buffs to a melee weapon attack: the
 // attack and damage use the caster's spellcasting ability, and the weapon's
 // damage die is replaced. Returns the (possibly copied) item and stats.
@@ -552,6 +579,8 @@ var conditionPhrase = map[string]string{
 	"burning":    "burning",
 	"moonlit":    "caught in the moonbeam",
 	"beset":      "beset by spirits",
+	"spectral":   "the spectral weapon strikes again",
+	"arced":      "the arc of lightning holds",
 	"laughing":   "helpless with laughter",
 	"exhausted":  "exhausted: its attacks have disadvantage",
 	"envenomed":  "envenomed",
@@ -754,7 +783,7 @@ func spellDamageToMonster(cs *types.CombatSession, caster *types.PartyCombatant,
 	adv := advancementNow()
 	level := character.GetLevelFromXP(save.Experience, adv)
 	dealt := applyDamageToMonster(m, dmg)
-	var log []string
+	log := monsterNote(m)
 	if xp := awardDamageXP(cs, m, dealt, save.TimeOfDay, level, adv); xp > 0 {
 		log = append(log, fmt.Sprintf("  +%d XP", xp))
 	}

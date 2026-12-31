@@ -26,6 +26,9 @@ func EvictIdleSessions(limit time.Duration, now time.Time) int {
 			continue
 		}
 		unlock := session.LockSlot(sess.Npub, sess.SaveID)
+		// A page that went away mid-sale: the counter goes back in the pack
+		// so the journal (and a recovery from it) still has it.
+		ReturnStagedSales(sess)
 		if err := session.WriteJournal(sess); err != nil {
 			log.Printf("⚠️ Failed to journal idle session %s:%s: %v", sess.Npub, sess.SaveID, err)
 		}

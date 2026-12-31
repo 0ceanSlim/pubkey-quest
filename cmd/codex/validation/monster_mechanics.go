@@ -28,8 +28,9 @@ var monsterRiderEffects = map[string]bool{
 var monsterMechanicsRun = map[string]bool{
 	"regeneration": true, "surprise_bonus_damage": true, "extra_damage": true, "pack_tactics": true,
 	"charge": true, "heated_body": true, "invisible": true,
+	"bonus_attack_on_kill": true, "death_save_replacement": true,
 }
-var monsterMechanicsKnown = map[string]bool{"bonus_attack_on_kill": true, "death_save_replacement": true}
+var monsterMechanicsKnown = map[string]bool{}
 
 var areaShapes = map[string]bool{"sphere": true, "self_radius": true, "cone": true, "line": true}
 
@@ -118,6 +119,12 @@ func validateMonsterMechanics(monster map[string]interface{}, filename string) [
 			if sp := a.Hit.Special; sp != nil {
 				switch strings.ToLower(sp.Type) {
 				case "save":
+					if strings.EqualFold(sp.Effect, "max_hp_reduction") {
+						if !abilityNames[strings.ToLower(sp.Ability)] || sp.DC <= 0 {
+							add("error", field+".hit.special", "a life drain needs ability and dc")
+						}
+						break
+					}
 					if !monsterRiderEffects[strings.ToLower(sp.Effect)] {
 						add("warning", field+".hit.special.effect", "effect %q isn't a condition the engine lands — the rider does nothing", sp.Effect)
 					}
@@ -129,6 +136,19 @@ func validateMonsterMechanics(monster map[string]interface{}, filename string) [
 						add("error", field+".hit.special", "dice and damage_type go together")
 					}
 				case "poison_save":
+				case "attach":
+				case "pull":
+					if sp.Distance < 5 || !abilityNames[strings.ToLower(sp.Ability)] || sp.DC <= 0 {
+						add("error", field+".hit.special", "a pull needs distance (feet, 5 or more), ability and dc")
+					}
+				case "half_hp_damage":
+					if sp.BelowHalfDice == "" {
+						add("error", field+".hit.special.below_half_dice", "half_hp_damage needs below_half_dice")
+					}
+				case "life_steal":
+					if sp.ExtraDice == "" || sp.ExtraType == "" {
+						add("error", field+".hit.special", "life_steal needs extra_dice and extra_type")
+					}
 				default:
 					add("warning", field+".hit.special.type", "rider %q isn't run by the engine yet", sp.Type)
 				}
@@ -162,6 +182,11 @@ func validateMonsterMechanics(monster map[string]interface{}, filename string) [
 		if m.Type == "charge" {
 			if _, ok := names[strings.ToLower(m.Attack)]; !ok {
 				add("error", field+".mechanic.attack", "charge names %q, which isn't one of this monster's actions", m.Attack)
+			}
+		}
+		if m.Type == "bonus_attack_on_kill" {
+			if _, ok := names[strings.ToLower(m.Attack)]; !ok {
+				add("error", field+".mechanic.attack", "rampage names %q, which isn't one of this monster's actions", m.Attack)
 			}
 		}
 		if m.Type == "regeneration" && m.HPPerTurn <= 0 {

@@ -314,6 +314,16 @@ func HandleEquipItemAction(state *types.SaveFile, params map[string]interface{})
 		return nil, fmt.Errorf("invalid source slot type")
 	}
 
+	// A container taken off in the swap (a worn bag, a quiver) keeps what's in
+	// it, and like any container it goes to a general slot, never the pack.
+	for _, unequipData := range itemsToUnequip {
+		worn, _ := unequipData["state"].(map[string]interface{})
+		if _, isContainer := worn["contents"]; isContainer && fromSlotType != "general" {
+			return &types.GameActionResponse{Success: false, Color: "yellow",
+				Message: fmt.Sprintf("Take the %s out of your pack first: your %s can't go inside it.", itemID, unequipData["item"])}, nil
+		}
+	}
+
 	// Add unequipped items back to inventory (swapped items)
 	for i, unequipData := range itemsToUnequip {
 		var targetSlot int
@@ -401,6 +411,9 @@ func HandleEquipItemAction(state *types.SaveFile, params map[string]interface{})
 				"slot":     targetSlot,
 			}
 			condition.ApplyState(targetInventory[targetSlot].(map[string]interface{}), heldState)
+			if contents, ok := unequipData["state"].(map[string]interface{})["contents"]; ok {
+				targetInventory[targetSlot].(map[string]interface{})["contents"] = contents
+			}
 		} else {
 			targetInventory[targetSlot] = map[string]interface{}{"item": nil, "quantity": 0, "slot": targetSlot}
 		}

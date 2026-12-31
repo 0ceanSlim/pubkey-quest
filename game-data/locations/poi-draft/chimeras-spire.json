@@ -1,0 +1,256 @@
+{
+  "id": "chimeras-spire",
+  "name": "Chimera's Spire",
+  "category": "landmark",
+  "parent_environment": "sunscorch-desert",
+  "position": 0.25,
+  "description": "A needle of wind-carved rock standing out of the dunes, with a chimera's roost on top and the bones of whole caravans around its foot.",
+  "discovery": {
+    "chance": 0.5,
+    "skill": "perception",
+    "dc": 13,
+    "message": "A needle of red rock stands out of the dunes north of the road, far taller than anything around it. Something big is circling its top, and the sand at its foot is white with bones."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "The spire rises out of the sand like a finger pointing at the sky, its sides scoured smooth and banded red and gold by the wind. Around its foot lie the bones of camels, horses and drivers, wagon-wheels half-buried in the drift, harness rotted to threads. Dusthaven's caravan-masters swing a day out of their way to avoid this place. Far above, at the top of the spire, something with wings shifts on its roost and settles again.",
+      "next": "foot"
+    },
+    "foot": {
+      "type": "choice",
+      "text": "Among the bones at the foot of the spire, something is moving: lean, mangy shapes with two heads apiece, cracking old bones for the marrow.",
+      "choices": [
+        {
+          "label": "Drive off the scavengers.",
+          "next": "scavengers"
+        },
+        {
+          "label": "Pick through the caravan wreckage.",
+          "next": "wreckage"
+        },
+        {
+          "label": "Leave the spire to whatever lives on it.",
+          "next": "leave"
+        }
+      ]
+    },
+    "wreckage": {
+      "type": "narrative",
+      "text": "The scavengers have dragged most of it about, but you can still read the wagons: a spice-trader's, a water-seller's, a Dusthaven pilgrim cart with its shrine-marker snapped off. Nothing here is worth carrying. Anything worth carrying went up the spire in a chimera's claws.",
+      "next": "foot"
+    },
+    "scavengers": {
+      "type": "monster",
+      "text": "The death dogs look up from the bones, both heads at once, and come at you snarling.",
+      "monster_id": "death-dog",
+      "count": 3,
+      "arena": [
+        ".............",
+        "...,,...,,...",
+        "..,,.....,,..",
+        ".....###.....",
+        ".....###.....",
+        ".....###.....",
+        "..,,.....,,..",
+        "...,,...,,...",
+        "............."
+      ],
+      "next": "base"
+    },
+    "base": {
+      "type": "choice",
+      "text": "With the scavengers gone, the only sound is the wind sanding the spire. The rock goes up sheer for a long way before the first ledge. There are old handholds cut into it, worn almost smooth, and an iron spike driven in high up, where someone once tried to fix a rope.",
+      "choices": [
+        {
+          "label": "Throw a rope over the spike and climb. (You need a rope.)",
+          "next": "rope"
+        },
+        {
+          "label": "Climb by the old handholds.",
+          "next": "free-climb"
+        },
+        {
+          "label": "Leave the spire.",
+          "next": "leave"
+        }
+      ]
+    },
+    "rope": {
+      "type": "narrative",
+      "requirements": [
+        {
+          "type": "item",
+          "id": "rope",
+          "description": "You need a rope to throw over the spike."
+        }
+      ],
+      "text": "Your third throw catches the spike. You lean back on the rope and it holds.",
+      "failure_text": "You have no rope. The handholds are all that's left.",
+      "failure_next": "base",
+      "next": "rope-climb"
+    },
+    "rope-climb": {
+      "type": "check",
+      "text": "You walk your way up the rock on the rope, hot stone burning through your gloves.",
+      "skill": "athletics",
+      "dc": 12,
+      "success_text": "You haul yourself onto the first ledge, then climb the easy chimney above it, and come out onto the roost.",
+      "success_next": "roost",
+      "failure_text": "Your feet skid off the polished rock and you swing into the spire, hard.",
+      "failure_next": "rope-slip"
+    },
+    "rope-slip": {
+      "type": "damage",
+      "text": "You slide back down the rope, skinning your hands.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 6
+      },
+      "next": "base"
+    },
+    "free-climb": {
+      "type": "check",
+      "text": "You fit your fingers into the first worn handhold and start up, with nothing below you but bones.",
+      "skill": "athletics",
+      "dc": 16,
+      "success_text": "Hold by hold, you work your way up the face, onto the first ledge, up the chimney above it, and out onto the roost.",
+      "success_next": "roost",
+      "failure_text": "A handhold crumbles under your fingers, and the spire lets you go.",
+      "failure_next": "fall"
+    },
+    "fall": {
+      "type": "damage",
+      "text": "You hit the sand among the bones and lie there a while.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 12
+      },
+      "next": "base"
+    },
+    "roost": {
+      "type": "narrative",
+      "text": "The top of the spire is a ragged platform of rock no bigger than a threshing floor, piled with sticks, sun-bleached bones and the glint of metal. The chimera rises out of the nest to meet you: a lion's body, a goat's head on its back, a dragon's head on a long neck, and leathery wings spread wide as a caravan awning.",
+      "next": "chimera"
+    },
+    "chimera": {
+      "type": "monster",
+      "text": "The lion roars, the goat bleats, and the dragon's head opens its jaws, and the air in front of it starts to shimmer with heat.",
+      "monster_id": "chimera",
+      "count": 1,
+      "arena": [
+        "###.......###",
+        "#...........#",
+        "....,,,,,....",
+        "...,,,,,,,...",
+        "...,,,,,,,...",
+        "...,,,,,,,...",
+        "....,,,,,....",
+        "#...........#",
+        "###.......###"
+      ],
+      "next": "roost-won"
+    },
+    "roost-won": {
+      "type": "choice",
+      "text": "The chimera goes over the edge of the roost and falls a long way. The wind blows its smell away. All around you lies the nest, and in it everything the chimera ever carried off the road.",
+      "choices": [
+        {
+          "label": "Search the nest.",
+          "next": "nest"
+        },
+        {
+          "label": "Look out over the desert.",
+          "next": "view"
+        },
+        {
+          "label": "Climb back down.",
+          "next": "down"
+        }
+      ]
+    },
+    "nest": {
+      "type": "loot",
+      "text": "Under the sticks and bones: purses still on their belts, a caravan-master's coin box, a pilgrim's offering-bowl, and a few things that kept.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              2000,
+              8000
+            ]
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "common",
+            "weight": 300,
+            "entries": [
+              {
+                "item": "spices",
+                "weight": 120,
+                "quantity": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "item": "rope",
+                "weight": 80,
+                "quantity": 1
+              },
+              {
+                "item": "oil",
+                "weight": 100,
+                "quantity": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 560,
+            "entries": []
+          },
+          {
+            "name": "rare",
+            "weight": 140,
+            "entries": [
+              {
+                "item": "greater-healing",
+                "weight": 30,
+                "quantity": 1
+              },
+              {
+                "item": "healing",
+                "weight": 110,
+                "quantity": 1
+              }
+            ]
+          }
+        ]
+      },
+      "next": "roost-won"
+    },
+    "view": {
+      "type": "narrative",
+      "text": "From the top of the spire the whole Sunscorch lies open: dune after dune to the edge of sight, the caravan road a thin line through them, and far to the east a glitter that might be Dusthaven's walls or might be the heat. No wonder the chimera chose it. Nothing crossing the sand could hide from it up here.",
+      "next": "roost-won"
+    },
+    "down": {
+      "type": "exit",
+      "text": "You climb back down to the bones and the wind. Chimeras are drawn to a good roost, the caravan-masters say; in a few days another will have found this one.",
+      "is_terminal": true
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You trudge back to the road. When you look back, the shape on top of the spire is still circling.",
+      "is_terminal": true
+    }
+  }
+}

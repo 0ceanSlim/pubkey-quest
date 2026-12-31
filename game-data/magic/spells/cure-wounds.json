@@ -11,7 +11,7 @@
   "damage": null,
   "damage_type": null,
   "heal": "1d8+3",
-  "effect": null,
+  "effect": "Touch: you or an ally regain 1d8+3 HP.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": null,

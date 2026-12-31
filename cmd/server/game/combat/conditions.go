@@ -53,6 +53,9 @@ var conditionRegistry = map[string]ConditionSpec{
 	// restrained and blind, and it hurts each turn (on the condition).
 	"invisible": {OwnAttacksAdvantage: true, AttacksAgainstDisadvantage: true},
 	"engulfed":  {AttacksAgainstAdvantage: true, OwnAttacksDisadvantage: true, Speed0: true},
+	// attached: a stirge drinking from you — it hurts each turn (on the
+	// condition), but you can still move and fight.
+	"attached": {},
 	// Spell conditions whose effect lives elsewhere: baned (−1d4 to its attacks
 	// and saves), dueled (held to its caster), and the ones that hurt at the
 	// start of each turn (burning, moonlit, beset — their damage is on the
@@ -62,6 +65,8 @@ var conditionRegistry = map[string]ConditionSpec{
 	"burning": {},
 	"moonlit": {},
 	"beset":   {},
+	"spectral": {}, // spiritual weapon: the spectral weapon strikes it each turn
+	"arced":    {}, // witch bolt: the arc of lightning burns it each turn
 	"charmed":     {}, // no roll modifier; the "won't attack the charmer" rule is enforced in ApplyMonsterAction
 	// Class-ability conditions. dazed: a top-tier stunning strike's lost turn
 	// after the stun. disarmed/slowed cut the creature's damage (DealtPct on

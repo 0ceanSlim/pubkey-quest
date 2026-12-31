@@ -106,9 +106,17 @@ type Deps struct {
 	Spend func(nodeID string)
 }
 
-// spendable are the node types a POI gives out once until it's fresh again.
-func spendable(t types.POIStepType) bool {
-	return t == types.POIStepReward || t == types.POIStepLoot || t == types.POIStepMonster
+// spendable are the nodes a POI gives out once until it's fresh again: rewards,
+// loot, fights, and a transaction that pays experience (an offering), which
+// would otherwise sell XP for gold on every walk. A spent one takes no payment.
+func spendable(node types.POIStep) bool {
+	switch node.Type {
+	case types.POIStepReward, types.POIStepLoot, types.POIStepMonster:
+		return true
+	case types.POIStepTransaction:
+		return node.Reward != nil && node.Reward.XP > 0
+	}
+	return false
 }
 
 // FatigueEffect is the effect id that means the fatigue survival stat rather
@@ -193,7 +201,7 @@ func Resolve(node types.POIStep, nodeID string, save *types.SaveFile, deps Deps)
 		return res
 	}
 
-	if spendable(node.Type) && deps.Spent != nil {
+	if spendable(node) && deps.Spent != nil {
 		if deps.Spent(nodeID) {
 			res.Outcome = append(res.Outcome, spentLine(node.Type))
 			res.Next = node.Next
@@ -202,7 +210,8 @@ func Resolve(node types.POIStep, nodeID string, save *types.SaveFile, deps Deps)
 		}
 		// A fight is spent when it's won (the caller marks it then): losing
 		// a quest's boss mustn't lock it away for days.
-		if deps.Spend != nil && node.Type != types.POIStepMonster {
+		// An offering is spent once it's paid for (below).
+		if deps.Spend != nil && node.Type != types.POIStepMonster && node.Type != types.POIStepTransaction {
 			defer deps.Spend(nodeID)
 		}
 	}
@@ -298,6 +307,9 @@ func Resolve(node types.POIStep, nodeID string, save *types.SaveFile, deps Deps)
 			deps.GrantReward(save, node.Reward)
 			res.Outcome = append(res.Outcome, rewardSummary(node.Reward))
 		}
+		if spendable(node) && deps.Spend != nil {
+			deps.Spend(nodeID)
+		}
 		res.TravelAhead = node.TravelAhead
 		res.Next = node.Next
 
@@ -337,6 +349,9 @@ func Resolve(node types.POIStep, nodeID string, save *types.SaveFile, deps Deps)
 func spentLine(t types.POIStepType) string {
 	if t == types.POIStepMonster {
 		return "All is quiet. Whatever was here, you dealt with it not long ago."
+	}
+	if t == types.POIStepTransaction {
+		return "You made your offering here not long ago. Come back another day."
 	}
 	return "There's nothing more to find here. You took it not long ago."
 }

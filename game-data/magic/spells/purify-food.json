@@ -1,6 +1,6 @@
 {
   "name": "Purify Food and Drink",
-  "description": "All nonmagical food and drink within a 5-foot-radius sphere centered on a point of your choice within range is purified and rendered free of poison and disease.",
+  "description": "Poison and rot burn out of all nonmagical food and drink around you, and out of the one you touch: it ends being poisoned and food poisoning.",
   "level": 1,
   "school": "transmutation",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": null,
   "damage_type": null,
   "heal": null,
-  "effect": "Poison and rot burn out of what you eat and drink, and out of you: ends being poisoned.",
+  "effect": "Poison and rot burn out of what you eat and drink, and out of you: ends being poisoned and food poisoning.",
   "spell_attack": null,
   "save_type": null,
   "type": "Spell",
@@ -36,6 +36,7 @@
     "focus_provided": ""
   },
   "cures": [
-    "poisoned"
+    "poisoned",
+    "food-poisoning"
   ]
 }

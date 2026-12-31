@@ -112,13 +112,14 @@ func landingCell(cs *types.CombatSession, me *types.PartyCombatant, m *types.Mon
 }
 
 // mainHandDamage rolls the member's main-hand weapon damage against m (unarmed
-// with nothing in hand), with its resistances.
+// with nothing in hand), with its resistances and a magic weapon's own bonus.
 func mainHandDamage(c *abilityCtx, m *types.MonsterInstance) int {
 	item, unarmed, err := loadWeaponItem(c.db, c.save.Inventory, "mainhand")
 	if err != nil {
 		item, unarmed = nil, true
 	}
-	return resolvePlayerDamage(item, effectiveStats(c.save), m, unarmed, isOffhandEmpty(c.save.Inventory), false, false)
+	dmg := resolvePlayerDamage(item, effectiveStats(c.save), m, unarmed, isOffhandEmpty(c.save.Inventory), false, false)
+	return dmg + weaponOwnDamage(c.state, m, types.WeaponKinds(item, false), sideWeaponType(item, unarmed))
 }
 
 // strikeMonster deals an ability's damage to m: HP, damage XP to the member,
@@ -126,7 +127,7 @@ func mainHandDamage(c *abilityCtx, m *types.MonsterInstance) int {
 // kill (killRewards) and checks for victory.
 func strikeMonster(c *abilityCtx, m *types.MonsterInstance, dmg int) ([]string, bool) {
 	dealt := applyDamageToMonster(m, dmg)
-	var log []string
+	log := monsterNote(m)
 	if xp := awardDamageXP(c.cs, m, dealt, c.save.TimeOfDay, c.level, c.advancement); xp > 0 {
 		log = append(log, fmt.Sprintf("  +%d XP", xp))
 	}

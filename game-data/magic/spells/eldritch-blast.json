@@ -11,7 +11,7 @@
   "damage": "1d10",
   "damage_type": "force",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 1d10 force.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,

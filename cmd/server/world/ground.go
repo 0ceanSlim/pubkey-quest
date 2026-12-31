@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
+	"pubkey-quest/cmd/server/durable"
 	"pubkey-quest/types"
 )
 
@@ -325,32 +325,48 @@ func (g *GroundStore) restore(piles []Pile) {
 // GroundFile is where the world's ground is kept across restarts.
 var GroundFile = "data/ground.json"
 
-// SaveWorldGround writes the world's ground to GroundFile if it changed.
-// It's written after the sessions' journals (session.JournalAllSessions): a
-// crash between the two can lose a pile, never make two of one.
-func SaveWorldGround() {
+// writeGround writes the ground file (a var so tests can make it fail).
+var writeGround = func(path string, data []byte) error { return durable.WriteFile(path, data, 0o644) }
+
+// groundWrites keeps one write of the ground file at a time, each from a
+// snapshot taken after the last one was written: a slower writer can never
+// put back a pile a newer write had already taken away.
+var groundWrites sync.Mutex
+
+// SaveWorldGround writes the world's ground to GroundFile, if it changed,
+// and returns once it's on disk.
+//
+// The file and the saves are kept in step so that, whenever the server stops,
+// an item is in one place or neither, never both:
+//   - a pile taken off the ground is written gone (here) before the request
+//     that took it returns, so no save or journal can hold the item while the
+//     file still shows the pile. If the write fails, the taking is undone.
+//   - a pile laid on the ground by a kept save is written only after that
+//     save is on disk without it.
+//
+// A failed write leaves the ground marked changed, for the next one to retry.
+func SaveWorldGround() error {
+	groundWrites.Lock()
+	defer groundWrites.Unlock()
 	World.mu.Lock()
 	if !World.dirty {
 		World.mu.Unlock()
-		return
+		return nil
 	}
 	World.sweep(time.Now())
 	data, err := json.Marshal(World.piles)
 	World.dirty = false
 	World.mu.Unlock()
+	if err == nil {
+		err = writeGround(GroundFile, data)
+	}
 	if err != nil {
-		log.Printf("⚠️ Failed to encode the ground: %v", err)
-		return
+		World.mu.Lock()
+		World.dirty = true
+		World.mu.Unlock()
+		return fmt.Errorf("keeping the ground: %w", err)
 	}
-	if err := os.MkdirAll(filepath.Dir(GroundFile), 0o755); err == nil {
-		tmp := GroundFile + ".tmp"
-		if err = os.WriteFile(tmp, data, 0o644); err == nil {
-			err = os.Rename(tmp, GroundFile)
-		}
-		if err != nil {
-			log.Printf("⚠️ Failed to keep the ground: %v", err)
-		}
-	}
+	return nil
 }
 
 // LoadWorldGround reads the world's ground back from GroundFile, if there is one.

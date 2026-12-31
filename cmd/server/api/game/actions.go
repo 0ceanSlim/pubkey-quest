@@ -34,6 +34,7 @@ import (
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/social"
 	"pubkey-quest/cmd/server/utils"
+	"pubkey-quest/cmd/server/world"
 	"pubkey-quest/cmd/server/game/sfx"
 	"pubkey-quest/types"
 )
@@ -1228,6 +1229,11 @@ func handlePickupItemAction(session *GameSession, state *SaveFile, params map[st
 		want = int(q)
 	}
 
+	// The pack as it was, to put back if the shared ground can't be kept.
+	packBefore, err := copyPack(state.Inventory)
+	if err != nil {
+		return nil, err
+	}
 	pile, taken, from := takeFromGround(session, pileID, itemID, want)
 	if taken <= 0 {
 		return &GameActionResponse{Success: false, Color: "yellow", Message: "That's not on the ground here any more."}, nil
@@ -1242,6 +1248,12 @@ func handlePickupItemAction(session *GameSession, state *SaveFile, params map[st
 	}
 	if added < taken {
 		from.Return(pile, taken-added) // inventory full — leave the rest
+	}
+	// Off the shared ground: on disk as gone before this returns.
+	if from == world.World && added > 0 {
+		if err := keepGroundTaken(session, packBefore, pile, added); err != nil {
+			return &GameActionResponse{Success: false, Color: "yellow", Message: "Something went wrong picking that up. Try again in a moment."}, nil
+		}
 	}
 	if added > 0 {
 		noteAcquired(state, itemID)

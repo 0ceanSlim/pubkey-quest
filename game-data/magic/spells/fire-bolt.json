@@ -11,7 +11,7 @@
   "damage": "1d10",
   "damage_type": "fire",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 1d10 fire.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,

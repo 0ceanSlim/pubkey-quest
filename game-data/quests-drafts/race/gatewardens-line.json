@@ -1,0 +1,258 @@
+{
+  "id": "gatewardens-line",
+  "name": "The Gatewarden's Line",
+  "category": "race",
+  "difficulty": "Moderate",
+  "step_count": 4,
+  "total_qp": 1,
+  "description": "The Crown's Book of Houses lists every human family in the realm. Marcus Goldvault has found yours, entered under a town that isn't on any map.",
+  "start_condition": {
+    "type": "talk",
+    "target": "royal-custodian",
+    "location": "kingdom",
+    "start_hint": "Speak with Marcus Goldvault, the Royal Custodian, at the Vault of Crowns in the Kingdom's town square."
+  },
+  "requirements": [
+    {
+      "type": "race",
+      "values": [
+        "Human"
+      ],
+      "description": "The Book of Houses lists only human families."
+    },
+    {
+      "type": "level",
+      "min": 6,
+      "description": "Requires level 6."
+    }
+  ],
+  "prerequisites": [],
+  "recommended": {
+    "recommended_stats": [
+      "Level 6+",
+      "Intelligence 13",
+      "Resolve 13"
+    ],
+    "combat_danger": "Moderate"
+  },
+  "stages": [
+    {
+      "id": "the-book-of-houses",
+      "description": "Search the Book of Houses in the Vault of Crowns' archive for your family's entry.",
+      "site": "crown-archive",
+      "objectives": [
+        {
+          "type": "check",
+          "skill": "intelligence",
+          "value": 13,
+          "description": "Find your family's entry in the Book of Houses."
+        }
+      ]
+    },
+    {
+      "id": "the-gate",
+      "description": "The crest beside your family's name is cut above a gate on Greywind Plains, the road north from the Kingdom to Frosthold. Find the Unremembered Gate and take a rubbing of the crest on a sheet of parchment.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "unremembered-gate-rubbing",
+          "description": "Take a rubbing of the crest at the Unremembered Gate (bring parchment)."
+        }
+      ]
+    },
+    {
+      "id": "what-the-gate-keeps",
+      "description": "The gate isn't finished with you. Walk through it again with the rubbing in your hand, and face whatever comes through.",
+      "objectives": [
+        {
+          "type": "explore",
+          "target": "unremembered-gate-warden",
+          "description": "Walk through the gate with the rubbing and face what it keeps."
+        }
+      ]
+    },
+    {
+      "id": "back-to-marcus",
+      "description": "Take the rubbing back to Marcus Goldvault at the Vault of Crowns.",
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "royal-custodian",
+          "description": "Return to Marcus at the Vault of Crowns."
+        },
+        {
+          "type": "fetch",
+          "target": "parchment",
+          "count": 1,
+          "consume": true,
+          "description": "Give Marcus the rubbing."
+        }
+      ],
+      "rewards": {
+        "xp": 1300,
+        "quest_points": 1,
+        "items": [
+          {
+            "id": "stone-of-good-luck",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "sites": {
+    "crown-archive": {
+      "name": "The Crown's Archive",
+      "description": "The archive behind the Vault of Crowns, where the Crown's oldest ledgers are kept.",
+      "location": "kingdom",
+      "district": "center",
+      "building": "vault_of_crowns",
+      "label": "Search the Book of Houses",
+      "start_node": "start",
+      "nodes": {
+        "start": {
+          "type": "narrative",
+          "text": "Marcus unlocks an iron door behind his counter and leads you down a stair into a long, cold room of shelves. He sets a lamp on a lectern beside a book as big as a cart-wheel, bound in boards and chain. \"The Book of Houses,\" he says. \"Every human family the Crown has ever counted. Yours is in there somewhere. I found it once, by accident, and I have never found it again. Mind the pages; some are older than the Kingdom.\"",
+          "next": "lectern"
+        },
+        "lectern": {
+          "type": "choice",
+          "text": "The Book of Houses lies open under the lamp. Its pages are written in a dozen hands and a dozen kinds of ink, and none of it is in any order you can see.",
+          "choices": [
+            {
+              "label": "Search the Book for your family.",
+              "next": "search"
+            },
+            {
+              "label": "Go back up to the vault.",
+              "next": "leave"
+            }
+          ]
+        },
+        "search": {
+          "type": "check",
+          "text": "You turn the great pages one by one, following the houses back through the cross-references and the marginal notes.",
+          "skill": "intelligence",
+          "dc": 13,
+          "success_text": "A note in a margin sends you back three hundred pages, and there it is: your family's name, in faded brown ink. Beside it, where every other entry names a town, someone has scraped the vellum bare. Only a little drawing is left in the margin: a ring, with something across it that might be a stroke of the pen or a slip of it. Under the ring, in a different hand: \"Gate-wardens. Greywind.\"",
+          "success_next": "found",
+          "failure_text": "The houses run into each other: marriages, debts, a family that changed its name twice. The lamp gutters, and you've lost your place again.",
+          "failure_next": "lectern"
+        },
+        "found": {
+          "type": "narrative",
+          "text": "Marcus leans over your shoulder and goes very still. \"Greywind is nothing but grass,\" he says. \"There has never been a town on Greywind.\" He frowns. \"There is an old gate out there, the drovers say, standing by itself. I have never met anyone who could tell me where.\" He taps the little ring. \"Find it. Bring me a rubbing of whatever is carved on it, so I can set it against this. Take parchment; Yusuf at the Western Trading Post sells it.\"",
+          "next": "out"
+        },
+        "out": {
+          "type": "exit",
+          "text": "You climb back up into the light of the vault. Greywind Plains is the road north out of the Kingdom, toward Frosthold.",
+          "is_terminal": true
+        },
+        "leave": {
+          "type": "exit",
+          "text": "You leave the Book of Houses to its silence. Marcus locks the iron door behind you.",
+          "is_terminal": true
+        }
+      }
+    }
+  },
+  "dialogue": {
+    "giver": "royal-custodian",
+    "offer": {
+      "option": "About my family...",
+      "start": "offer",
+      "nodes": {
+        "offer": {
+          "text": "Ah. I have been meaning to speak with you. The Crown keeps a Book of Houses, every human family in the realm, back further than the Kingdom itself. I was looking for something else in it last spring and came across your name. Your family is entered under a town. I do not know the town. Nobody knows the town. It is on no map in this vault, and I have every map there is.",
+          "options": [
+            "why-care",
+            "accept",
+            "decline"
+          ]
+        },
+        "why-care": {
+          "label": "Why does it matter where my family came from?",
+          "text": "Because the Crown is supposed to know, and because I am the Crown's memory, more or less. It is what we humans do, I think. Elves remember for themselves, and dwarves remember for their clans. We write down what everyone else forgets. When one of our own entries goes blank, I take it rather personally.",
+          "options": [
+            "accept",
+            "decline"
+          ]
+        },
+        "accept": {
+          "label": "Let me look at the entry.",
+          "text": "Come through to the archive whenever you like; I'll open the door for you. The Book of Houses is not kind to the impatient.",
+          "action": "accept"
+        },
+        "decline": {
+          "label": "Another time.",
+          "text": "The Book has kept it this long. It will keep."
+        }
+      }
+    },
+    "active": {
+      "option": "About my family's entry...",
+      "start": "status",
+      "nodes": {
+        "status": {
+          "text": "Any news of your house?",
+          "options": [
+            "s-book",
+            "s-gate",
+            "s-keeps",
+            "s-bye"
+          ]
+        },
+        "s-book": {
+          "label": "I haven't found the entry yet.",
+          "text": "Follow the marginal notes, not the names. The clerks who kept the Book never once put anything where you would look for it.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "gatewardens-line",
+              "min": 0,
+              "max": 0
+            }
+          ]
+        },
+        "s-gate": {
+          "label": "Where is this gate?",
+          "text": "Somewhere on Greywind Plains, the road north to Frosthold. The drovers say your eyes slide off it, so keep looking. And take parchment for the rubbing; Yusuf at the Western Trading Post sells it.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "gatewardens-line",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "s-keeps": {
+          "label": "I have the rubbing, but something at the gate...",
+          "text": "Something at the gate wants to see you again? Then, gently, go and see it. Whatever it is, it has waited longer than I have.",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "gatewardens-line",
+              "min": 2,
+              "max": 2
+            }
+          ]
+        },
+        "s-bye": {
+          "label": "I'll keep looking.",
+          "text": "Mind the pages."
+        }
+      }
+    },
+    "completed": {
+      "option": "About the gate...",
+      "start": "after",
+      "nodes": {
+        "after": {
+          "text": "Your rubbing and the ring in the Book match line for line. I have written your family's office in, in my best hand: Gate-wardens of Greywind. The town's name is still blank, and I don't like it. Somebody scraped it out on purpose, and in the Book of Houses, of all places. Keep that agate close. It sat in a deed-box beside your family's entry for longer than anyone can remember, waiting for someone who could prove the house. That's you."
+        }
+      }
+    }
+  }
+}

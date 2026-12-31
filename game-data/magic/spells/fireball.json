@@ -11,7 +11,7 @@
   "damage": "8d6",
   "damage_type": "fire",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy within 20 feet of a point you choose makes a Dexterity save: 8d6 fire, half on a success.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "dexterity",

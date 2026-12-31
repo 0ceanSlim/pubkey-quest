@@ -232,6 +232,7 @@ func loadItemProps(db *sql.DB, itemID string) (map[string]interface{}, error) {
 func ResolveDamageToMonster(diceExpr string, modifier int, damageType string, isCrit bool, monster *types.MonsterInstance) int {
 	dmg := rollDamageToMonster(diceExpr, modifier, damageType, isCrit, monster)
 	noteDamageType(monster, damageType, dmg) // fire on a troll stops it regenerating
+	noteHit(monster, damageType, isCrit)
 	return dmg
 }
 
@@ -268,6 +269,7 @@ func rollDamageToMonster(diceExpr string, modifier int, damageType string, isCri
 func resolveElementalAdeptDamage(diceExpr string, modifier int, damageType string, isCrit bool, monster *types.MonsterInstance) int {
 	dmg := rollElementalAdeptDamage(diceExpr, modifier, damageType, isCrit, monster)
 	noteDamageType(monster, damageType, dmg)
+	noteHit(monster, damageType, isCrit)
 	return dmg
 }
 

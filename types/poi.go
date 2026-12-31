@@ -126,6 +126,8 @@ type POICost struct {
 //	              FailureNext (or ends), so a door can stay shut without a check
 //	Waypoint      a named spot inside the POI ("sewer-junction-a"); reaching the
 //	              node counts as exploring it, for quest explore objectives
+//	Water         fresh water here (a spring, a well): while you stand at the
+//	              node you can fill your waterskins
 type POIStep struct {
 	ID           string           `json:"id,omitempty"` // Optional; map key is canonical
 	Type         POIStepType      `json:"type"`
@@ -150,6 +152,7 @@ type POIStep struct {
 	Requirements []POIRequirement `json:"requirements,omitempty"`
 	NPCIDs       []string         `json:"npc_ids,omitempty"`
 	Waypoint     string           `json:"waypoint,omitempty"`
+	Water        bool             `json:"water,omitempty"`
 	// TravelAhead moves a traveller this far along the road they're on (a
 	// fraction of the route, 0–1) when a transaction node succeeds: the
 	// ferryman's shortcut. Ignored off the road.

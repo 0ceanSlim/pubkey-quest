@@ -11,7 +11,7 @@
   "damage": "3d4+3",
   "damage_type": "force",
   "heal": null,
-  "effect": null,
+  "effect": "Three darts that never miss: 3d4+3 force.",
   "type": "Spell",
   "spell_attack": "automatic",
   "save_type": null,

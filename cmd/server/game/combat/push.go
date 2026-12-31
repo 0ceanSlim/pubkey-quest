@@ -51,3 +51,29 @@ func pushMonster(cs *types.CombatSession, origin types.Position, m *types.Monste
 	}
 	return fmt.Sprintf("  💨 %s is pushed back %d ft.", m.Name, moved*5)
 }
+
+// pullOf is a spell's pull in squares (thorn whip's "pull": 2), or 0.
+func pullOf(spell map[string]interface{}) int {
+	if n, ok := spell["pull"].(float64); ok && n > 0 {
+		return int(n)
+	}
+	return 0
+}
+
+// pullMonster drags m up to squares toward the origin (the caster), stopping
+// beside it, and returns the log line.
+func pullMonster(cs *types.CombatSession, origin types.Position, m *types.MonsterInstance, squares int) string {
+	moved := 0
+	for moved < squares && chebyshev(m.Pos, origin) > 1 {
+		next := types.Position{X: m.Pos.X + sign(origin.X-m.Pos.X), Y: m.Pos.Y + sign(origin.Y-m.Pos.Y)}
+		if !endable(cs, next, m.InstanceID) {
+			break
+		}
+		m.Pos = next
+		moved++
+	}
+	if moved == 0 {
+		return ""
+	}
+	return fmt.Sprintf("  🪢 %s is dragged %d ft toward you.", m.Name, moved*5)
+}

@@ -104,9 +104,12 @@ export function openSpellModal(spellId, context = null) {
             const roll = spell.damage || spell.heal;
             const typeLabel = isHealing ? 'Healing' : capitalize(spell.damage_type || 'damage');
             const color = isHealing ? '#4ade80' : '#f87171';
+            // The effect line is what the spell does in this game (the
+            // description is its lore), so it shows under the roll too.
             dmgSection.innerHTML = `
                 <div class="font-bold mb-1" style="color: ${color};">${emoji} ${typeLabel}</div>
                 <div class="text-white">${roll}</div>
+                ${spell.effect ? `<div class="text-gray-200 mt-1">${spell.effect}</div>` : ''}
             `;
             dmgSection.classList.remove('hidden');
         } else if (spell.effect) {

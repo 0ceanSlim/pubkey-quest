@@ -11,8 +11,10 @@ import (
 	"pubkey-quest/cmd/server/game/effects"
 	"pubkey-quest/cmd/server/game/gameutil"
 	"pubkey-quest/cmd/server/game/inventory"
+	"pubkey-quest/cmd/server/game/poi"
 	"pubkey-quest/cmd/server/game/travel"
 	"pubkey-quest/cmd/server/game/sfx"
+	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/types"
 )
 
@@ -29,8 +31,13 @@ var (
 	}
 )
 
-// waterHere reports whether there's water to fill a waterskin where you are.
+// waterHere reports whether there's water to fill a waterskin where you are:
+// in a town, in a wild place with water, or at a POI node that has it (an
+// oasis, a well: the node's "water": true).
 func waterHere(state *types.SaveFile) bool {
+	if sess, err := session.GetSessionManager().GetSession(state.InternalNpub, state.InternalID); err == nil && atWaterNode(sess.ActivePOI) {
+		return true
+	}
 	waterOnce.Do(func() {
 		database := serverdb.GetDB()
 		if database == nil {
@@ -51,6 +58,15 @@ func waterHere(state *types.SaveFile) bool {
 		return waterAt.Towns
 	}
 	return slices.Contains(waterAt.Environments, state.Location)
+}
+
+// atWaterNode reports whether a POI walk stands at a node with water.
+func atWaterNode(walk *poi.Session) bool {
+	if walk == nil {
+		return false
+	}
+	n, ok := walk.Nodes[poi.BaseNode(walk.CurrentNode)]
+	return ok && n.Water
 }
 
 // handleDrink drinks from a waterskin. params: slot_type, slot, gear.

@@ -10,11 +10,12 @@ import (
 	"slices"
 	"strings"
 
+	"pubkey-quest/cmd/server/durable"
 	"pubkey-quest/types"
 )
 
-// SavesDirectory is the path to save files
-const SavesDirectory = "data/saves"
+// SavesDirectory is the path to save files (a var so tests can redirect it).
+var SavesDirectory = "data/saves"
 
 // init ensures the saves directory exists
 func init() {
@@ -69,7 +70,9 @@ func WriteSaveFile(path string, save *types.SaveFile) error {
 		return err
 	}
 
-	return ioutil.WriteFile(path, data, 0644)
+	// On disk, whole, before anything that relies on it (the shared ground
+	// laying out what this save no longer holds).
+	return durable.WriteFile(path, data, 0644)
 }
 
 // GetSavePath returns the full path for a save file

@@ -589,7 +589,7 @@ export async function doUseCombatItem(itemId) {
         const it = window.getItemById?.(itemId);
         const spellRef = it?.spell_id ?? it?.casts ?? it?.properties?.casts;
         const sp = spellRef ? window.getSpellById?.(spellRef) : null;
-        const offensive = !!(it?.throw || it?.scatter || (sp && (sp.spell_attack || sp.save_type || sp.damage)));
+        const offensive = !!(it?.throw || it?.scatter || (sp && (sp.spell_attack || sp.save_type || sp.damage || sp.applies_condition || sp.combat_buff?.target === 'enemy')));
         const target = offensive ? (_targetID ?? '') : (_allyTargetID ?? '');
         const resp = await combatPost('/api/combat/use-item', { npub, save_id: saveID, item_id: itemId, target_id: target });
         const cs = await resp.json();
@@ -742,7 +742,7 @@ export function openCombatSpellMenu() {
             if (compParts.length) meta += ` 🜂${compParts.join(' ')}`;
 
             const tip = [
-                spell.description ?? '',
+                spell.effect || spell.description || '',
                 `Mana: ${mana}/${cost}${manaOK ? '' : ' — short'}`,
                 ...compTips,
                 reaction ? '⚡ A reaction: it casts itself when its moment comes, if you have the mana.' :
@@ -836,20 +836,20 @@ export function openCombatItemMenu() {
     }
 
     // A wand or staff in hand casts its spell from its charges: no mana, any
-    // class. The charges come back at dawn; the server says how many are left.
-    for (const hand of ['mainhand', 'offhand']) {
-        const id = inv.gear_slots?.[hand]?.item;
-        const item = id ? window.getItemById?.(id) : null;
+    // class, charges back at dawn. The server counts what's left today.
+    for (const c of (_lastState?.player?.charged ?? [])) {
+        const item = window.getItemById?.(c.item_id);
         const spellId = item?.casts ?? item?.properties?.casts;
-        if (!spellId || (hand === 'offhand' && inv.gear_slots?.mainhand?.item === id)) continue;
-        const spell = window.getSpellById?.(spellId);
-        const perDay = item?.charges?.max ?? item?.properties?.charges?.max;
+        const spell = spellId ? window.getSpellById?.(spellId) : null;
+        const empty = c.left <= 0;
         entries.push({
-            label: `${item.name ?? id}: ${spell?.name ?? spellId}`,
-            meta: perDay ? `${perDay}/day · no mana` : 'no mana',
-            disabled: actionUsed,
-            tip: actionUsed ? 'Your action is used this turn.' : (spell?.description ?? item.description ?? ''),
-            onClick: () => window.doUseCombatItem(id),
+            label: `${item?.name ?? c.item_id}: ${spell?.name ?? spellId ?? 'spell'}`,
+            meta: `${c.left}/${c.max} charges · no mana`,
+            disabled: actionUsed || empty,
+            tip: empty ? 'No charges left today: they come back at dawn.'
+                : actionUsed ? 'Your action is used this turn.'
+                : (spell?.effect || spell?.description || item?.description || ''),
+            onClick: () => window.doUseCombatItem(c.item_id),
         });
     }
 

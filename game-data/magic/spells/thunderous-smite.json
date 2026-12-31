@@ -1,6 +1,6 @@
 {
   "name": "Thunderous Smite",
-  "description": "The next time you hit a creature with a melee weapon attack during this spell's duration, your weapon rings with thunder that is audible within 300 feet, and the attack deals an extra 2d6 thunder damage to the target. If the target is a creature or object, it is pushed 10 feet away from you and knocked prone if it fails a Strength saving throw.",
+  "description": "The next time you hit a creature with a melee weapon attack during this spell's duration, your weapon rings with thunder, and the attack deals an extra 2d6 thunder damage to the target. The target must succeed on a Strength saving throw or be knocked prone.",
   "level": 1,
   "school": "evocation",
   "casting_time": "bonus action",

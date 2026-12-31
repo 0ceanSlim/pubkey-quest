@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"pubkey-quest/cmd/server/durable"
 	"pubkey-quest/cmd/server/stats"
 	"pubkey-quest/cmd/server/world"
 	"pubkey-quest/types"
@@ -61,18 +62,20 @@ func WriteJournal(sess *GameSession) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(JournalDir, 0755); err != nil {
-		return err
-	}
-	return os.WriteFile(journalPath(sess.Npub, sess.SaveID), data, 0644)
+	// Whole or not at all: a stop part-way leaves the last journal as it was.
+	return durable.WriteFile(journalPath(sess.Npub, sess.SaveID), data, 0644)
 }
 
 // RemoveJournal deletes a session's journal. Called on every clean transition
 // (deliberate save, reload, clean quit) so a remaining journal implies a crash.
-func RemoveJournal(npub, saveID string) {
+// A kept save lays the player's drops on the shared ground only once this has
+// worked: a journal left behind would bring them back as the player's own.
+func RemoveJournal(npub, saveID string) error {
 	if err := os.Remove(journalPath(npub, saveID)); err != nil && !os.IsNotExist(err) {
 		log.Printf("⚠️ Failed to remove session journal %s:%s: %v", npub, saveID, err)
+		return err
 	}
+	return nil
 }
 
 // RecoverJournaledSave returns the journaled SaveData for a session when a journal
@@ -143,9 +146,12 @@ func JournalAllSessions() {
 		}
 		unlock()
 	}
-	// The shared ground after the journals: a crash between them can lose a
-	// pile, never make two of one (world.SaveWorldGround).
-	world.SaveWorldGround()
+	// Whatever changed on the shared ground and isn't on disk yet (piles
+	// taken and laid are written as they happen; this catches despawns and
+	// retries a write that failed).
+	if err := world.SaveWorldGround(); err != nil {
+		log.Printf("⚠️ %v", err)
+	}
 }
 
 // StartJournalLoop launches a goroutine that snapshots active sessions on the

@@ -13,6 +13,20 @@ import (
 // fraction, so a night still restores most/all without healing "too fast".
 const FullRestMinutes = 480
 
+// LongRestMinutes is the sleep that counts as a long rest for what lasts "until
+// a long rest" (life drain): 6 hours, as 5e's long rest needs 6 of sleep.
+const LongRestMinutes = 360
+
+// EndDrain gives back hit point maximum lost to life drain (Limits.Drained)
+// after a long rest's worth of sleep.
+func EndDrain(save *types.SaveFile, minutesSlept int) {
+	if save == nil || save.Limits == nil || save.Limits.Drained <= 0 || minutesSlept < LongRestMinutes {
+		return
+	}
+	save.MaxHP += save.Limits.Drained
+	save.Limits.Drained = 0
+}
+
 // RestoreVitalsForRest adds HP and mana in proportion to the minutes spent
 // resting (capped at one full rest), never overhealing past Max. Returns the HP
 // and mana actually restored. This is the shared engine behind waiting, resting,

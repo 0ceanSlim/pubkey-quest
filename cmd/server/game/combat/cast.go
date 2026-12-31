@@ -226,6 +226,7 @@ func castConsequences(cs *types.CombatSession, me *types.PartyCombatant, save *t
 		}
 		if h.Damage > 0 {
 			dealt := applyDamageToMonster(h.Monster, h.Damage)
+			log = append(log, monsterNote(h.Monster)...)
 			xp += awardDamageXP(cs, h.Monster, dealt, save.TimeOfDay, level, advancement)
 		}
 	}
@@ -281,6 +282,18 @@ func castConsequences(cs *types.CombatSession, me *types.PartyCombatant, save *t
 			failed := (res.Shape == "save" && !h.SaveMade) || (res.Shape == "attack" && res.Hit)
 			if h.Monster.IsAlive && failed {
 				if line := pushMonster(cs, me.Pos, h.Monster, squares); line != "" {
+					log = append(log, line)
+				}
+			}
+		}
+	}
+
+	// Spells that drag (thorn whip's "pull"): a hit pulls the target toward you.
+	if squares := pullOf(res.Spell); squares > 0 {
+		for _, h := range hits {
+			failed := (res.Shape == "save" && !h.SaveMade) || (res.Shape == "attack" && res.Hit)
+			if h.Monster.IsAlive && failed {
+				if line := pullMonster(cs, me.Pos, h.Monster, squares); line != "" {
 					log = append(log, line)
 				}
 			}
@@ -697,20 +710,11 @@ func processScrollUse(db *sql.DB, cs *types.CombatSession, save *types.SaveFile,
 	if err != nil {
 		return nil, err
 	}
-	monster, err := ResolveTarget(cs, targetID)
-	if err != nil {
-		return nil, err
-	}
 	spell, err := gamedata.LoadSpellByID(db, spellID)
 	if err != nil {
 		return nil, err
 	}
-	if hostileSpell(db, spellID, spell) {
-		if err := checkSpellReach(spell, itemName, actor(cs).Pos, monster.Pos, monster.Name); err != nil {
-			return nil, err
-		}
-	}
-	monster, caught, err := aimArea(cs, actor(cs), spell, itemName, monster)
+	ally, monster, caught, err := itemSpellAim(db, cs, spell, spellID, itemName, targetID)
 	if err != nil {
 		return nil, err
 	}
@@ -718,7 +722,7 @@ func processScrollUse(db *sql.DB, cs *types.CombatSession, save *types.SaveFile,
 	level := character.GetLevelFromXP(save.Experience, adv)
 
 	var coverLog []string
-	if spells.TargetsEnemy(db, spellID) && !selfCentred(spell) {
+	if monster != nil && spells.TargetsEnemy(db, spellID) && !selfCentred(spell) {
 		restore, lines, err := applySpellCover(cs, monster)
 		if err != nil {
 			return nil, err
@@ -740,7 +744,44 @@ func processScrollUse(db *sql.DB, cs *types.CombatSession, save *types.SaveFile,
 		state.BonusActionUsed = true
 		log = append([]string{fmt.Sprintf("  You dig the %s out of your pack (bonus action).", itemName)}, log...)
 	}
-	return append(log, castConsequences(cs, actor(cs), save, res, nil, monster, level, adv)...), nil
+	return append(log, castConsequences(cs, actor(cs), save, res, ally, monster, level, adv)...), nil
+}
+
+// itemSpellAim is who a scroll's or a wand's spell goes to, as for a cast: an
+// ally (or yourself) for a heal, a cure or a buff, else an enemy (the nearest
+// when none is named), and everyone its area catches.
+func itemSpellAim(db *sql.DB, cs *types.CombatSession, spell map[string]interface{}, spellID, itemName, targetID string) (*types.PartyCombatant, *types.MonsterInstance, []*types.MonsterInstance, error) {
+	me := actor(cs)
+	hostile := hostileSpell(db, spellID, spell)
+	var ally *types.PartyCombatant
+	var monster *types.MonsterInstance
+	if p := FindMember(cs, targetID); p != nil {
+		if hostile {
+			return nil, nil, nil, fmt.Errorf("aim that spell at an enemy")
+		}
+		if p.Fled {
+			return nil, nil, nil, fmt.Errorf("%s has left the fight", p.Name)
+		}
+		if p != me && aimsAtAlly(spell, combatBuffOf(spell)) {
+			if err := checkSpellReach(spell, itemName, me.Pos, p.Pos, p.Name); err != nil {
+				return nil, nil, nil, err
+			}
+		}
+		ally = p
+	} else if hostile || targetID != "" {
+		m, err := ResolveTarget(cs, targetID)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		if hostile {
+			if err := checkSpellReach(spell, itemName, me.Pos, m.Pos, m.Name); err != nil {
+				return nil, nil, nil, err
+			}
+		}
+		monster = m
+	}
+	monster, caught, err := aimArea(cs, me, spell, itemName, monster)
+	return ally, monster, caught, err
 }
 
 // processChargedCast casts the spell a held wand or staff carries ("casts":
@@ -764,27 +805,18 @@ func processChargedCast(db *sql.DB, cs *types.CombatSession, save *types.SaveFil
 	if condition.ChargesLeftOn(slot, save.CurrentDay) <= 0 {
 		return nil, fmt.Errorf("the %s has no charges left today; they come back at dawn", itemName)
 	}
-	monster, err := ResolveTarget(cs, targetID)
-	if err != nil {
-		return nil, err
-	}
 	spell, err := gamedata.LoadSpellByID(db, spellID)
 	if err != nil {
 		return nil, err
 	}
-	if hostileSpell(db, spellID, spell) {
-		if err := checkSpellReach(spell, itemName, actor(cs).Pos, monster.Pos, monster.Name); err != nil {
-			return nil, err
-		}
-	}
-	monster, caught, err := aimArea(cs, actor(cs), spell, itemName, monster)
+	ally, monster, caught, err := itemSpellAim(db, cs, spell, spellID, itemName, targetID)
 	if err != nil {
 		return nil, err
 	}
 	adv, _ := character.LoadAdvancement(db)
 	level := character.GetLevelFromXP(save.Experience, adv)
 	var coverLog []string
-	if spells.TargetsEnemy(db, spellID) && !selfCentred(spell) {
+	if monster != nil && spells.TargetsEnemy(db, spellID) && !selfCentred(spell) {
 		restore, lines, err := applySpellCover(cs, monster)
 		if err != nil {
 			return nil, err
@@ -801,7 +833,7 @@ func processChargedCast(db *sql.DB, cs *types.CombatSession, save *types.SaveFil
 	log := append([]string{fmt.Sprintf("  You level the %s (%d %s left today).", itemName, max(left, 0), chargeNoun(itemID, left))}, coverLog...)
 	log = append(log, tagCast(res.Log, res, monster)...)
 	state.ActionUsed = true
-	return append(log, castConsequences(cs, actor(cs), save, res, nil, monster, level, adv)...), nil
+	return append(log, castConsequences(cs, actor(cs), save, res, ally, monster, level, adv)...), nil
 }
 
 // chargeNoun is an item's word for its charges ("charges"), singular for one.

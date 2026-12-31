@@ -11,7 +11,7 @@
   "damage": "2d8",
   "damage_type": "poison",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 2d8 poison, and on a hit the target is poisoned until the end of your next turn.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,

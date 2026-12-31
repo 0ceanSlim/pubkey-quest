@@ -49,9 +49,13 @@ func SyncWorn(state *types.SaveFile) {
 	}
 	hp, mana := GearMax(state)
 	syncWorn(state, wornWanted(state), LoadEffectData)
-	// Gear that raises max HP or mana (a Berserker Axe) moves the maximum,
-	// never the current value: taking it off clamps you down, putting it back
-	// on doesn't heal (character.Hydrate counts it too).
+	// Gear that raises max HP or mana (a Berserker Axe, an Amulet of Health's
+	// Constitution) moves the maximum, never the current value: taking it off
+	// clamps you down, putting it back on doesn't heal.
+	if Rehydrate != nil {
+		Rehydrate(state)
+		return
+	}
 	hp2, mana2 := GearMax(state)
 	if hp2 != hp || mana2 != mana {
 		state.MaxHP += hp2 - hp

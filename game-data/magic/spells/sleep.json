@@ -1,6 +1,6 @@
 {
   "name": "Exhausting Hex",
-  "description": "You place a curse that causes overwhelming fatigue. Target must make a Wisdom saving throw or gain one level of exhaustion and have their movement speed reduced by 10 feet for the duration.",
+  "description": "You place a curse that causes overwhelming fatigue. The target must make a Wisdom saving throw or be overcome with exhaustion: its attacks have disadvantage for the rest of the fight.",
   "level": 1,
   "school": "enchantment",
   "casting_time": "action",

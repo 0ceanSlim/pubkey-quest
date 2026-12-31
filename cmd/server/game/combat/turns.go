@@ -135,6 +135,7 @@ func monsterHazard(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m 
 	}
 	applyDamageToMonster(m, dmg)
 	log := []string{fmt.Sprintf("  🔥 %s is burned by the %s: %d %s damage.", m.Name, strings.ToLower(name), dmg, dtype)}
+	log = append(log, monsterNote(m)...)
 	if !m.IsAlive {
 		advancement, _ := character.LoadAdvancement(db)
 		log = append(log, handleMonsterKill(cs, m, save, advancement)...)
@@ -255,7 +256,9 @@ func runMonsterTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m
 		log = append(log, ApplyMonsterMove(cs, m, decision, 0, nil)...)
 		m.MovedThisTurn = chebyshev(before, m.Pos)
 		decision = RefreshAttackDecision(cs, m, decision)
-		log = append(log, monsterAct(&monsterTurn{db: db, save: save, reflex: !cs.IsSurprised}, cs, m, decision)...)
+		mt := &monsterTurn{db: db, save: save, reflex: !cs.IsSurprised}
+		log = append(log, monsterAct(mt, cs, m, decision)...)
+		log = append(log, rampage(mt, cs, m)...)
 		if !m.IsAlive {
 			return log
 		}
@@ -312,7 +315,9 @@ func runMonsterTurn(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, m
 	// closed enough to make a reach check succeed, or moved out of its original band).
 	decision = RefreshAttackDecision(cs, m, decision)
 
-	log = append(log, monsterAct(&monsterTurn{db: db, save: save}, cs, m, decision)...)
+	mt := &monsterTurn{db: db, save: save}
+	log = append(log, monsterAct(mt, cs, m, decision)...)
+	log = append(log, rampage(mt, cs, m)...)
 	if !m.IsAlive {
 		return log
 	}

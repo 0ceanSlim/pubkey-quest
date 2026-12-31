@@ -1,6 +1,6 @@
 {
   "name": "Arms of Hadar",
-  "description": "You invoke the power of Hadar, the Dark Hunger. Tendrils of dark energy erupt from you and batter all creatures within 10 feet of you. Each creature in range must make a Strength saving throw. On a failed save, a target takes 2d6 necrotic damage and can't take reactions until its next turn. On a successful save, the creature takes half the damage and doesn't lose its reactions.",
+  "description": "You invoke the power of Hadar, the Dark Hunger. Tendrils of dark energy erupt from you and batter every enemy within 10 feet of you. Each must make a Strength saving throw, taking 2d6 necrotic damage on a failed save, or half as much on a success.",
   "level": 1,
   "school": "conjuration",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "2d6",
   "damage_type": "necrotic",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy within 10 feet of you makes a Strength save: 2d6 necrotic, half on a success.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "strength",

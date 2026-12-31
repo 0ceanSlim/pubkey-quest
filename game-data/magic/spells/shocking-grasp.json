@@ -1,6 +1,6 @@
 {
   "name": "Shocking Grasp",
-  "description": "Lightning springs from your hand to deliver a shock to a creature you try to touch. Make a melee spell attack against the target. You have advantage on the attack roll if the target is wearing armor made of metal. On a hit, the target takes 1d8 lightning damage, and it can't take reactions until the start of its next turn.",
+  "description": "Lightning springs from your hand to deliver a shock to a creature you touch. Make a melee spell attack against the target. On a hit, the target takes 1d8 lightning damage.",
   "level": 0,
   "school": "evocation",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "1d8",
   "damage_type": "lightning",
   "heal": null,
-  "effect": null,
+  "effect": "Melee spell attack (touch): 1d8 lightning.",
   "type": "Spell",
   "spell_attack": "melee",
   "save_type": null,

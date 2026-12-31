@@ -1,6 +1,6 @@
 {
   "name": "Fear",
-  "description": "You project a phantasmal image of a creature's worst fears. Each creature in a 30-foot cone must succeed on a Wisdom saving throw or drop whatever it is holding and become frightened for the duration. A frightened creature can repeat the save at the end of each of its turns.",
+  "description": "You project a phantasmal image of a creature's worst fears. Each enemy in a 30-foot cone must succeed on a Wisdom saving throw or become frightened, attacking at disadvantage. A frightened creature can repeat the save at the end of each of its turns.",
   "level": 3,
   "school": "illusion",
   "casting_time": "action",

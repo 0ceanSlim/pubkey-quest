@@ -1,0 +1,260 @@
+{
+  "id": "weeping-light",
+  "name": "The Weeping Light",
+  "category": "landmark",
+  "parent_environment": "suncrest-coastlands",
+  "position": 0.8,
+  "description": "A dead lighthouse on a headland above the reef. Its keeper still climbs the stair to a lamp that won't light.",
+  "discovery": {
+    "chance": 0.5,
+    "skill": "perception",
+    "dc": 12,
+    "message": "Out on a headland above the reef stands a lighthouse, its lamp-room dark, its white paint streaked grey with salt like old tears: the Weeping Light."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "The path up the headland is overgrown with sea-pinks. At the top stands the lighthouse, a tall white tower stained grey by salt, with a keeper's cottage huddled at its foot. The lamp-room at the top is dark and its glass is cracked. Below the cliff the reef shows white through the swell. The coast folk say the keeper still climbs his stair whenever the sea runs grey, to a lamp that won't light.",
+      "next": "foot"
+    },
+    "foot": {
+      "type": "choice",
+      "text": "The tower door hangs open on a spiral stair. The cottage door is shut. High above you the wind keens round the gallery rail, and now and then it sounds almost like singing.",
+      "choices": [
+        {
+          "label": "Climb the stair.",
+          "next": "stair"
+        },
+        {
+          "label": "Search the keeper's cottage.",
+          "next": "cottage"
+        },
+        {
+          "label": "Go back down to the road.",
+          "next": "leave"
+        }
+      ]
+    },
+    "cottage": {
+      "type": "check",
+      "text": "The cottage is one room, a cold hearth, a narrow bed, a sea-chest. Everything is wet with sea mist and furred with salt.",
+      "skill": "perception",
+      "dc": 12,
+      "success_text": "Under a loose hearthstone the keeper kept a tin box: his wages, never spent, and his lamp supplies.",
+      "success_next": "wage-box",
+      "failure_text": "Salt, damp and a smell of old fish. If the keeper kept anything, he kept it well hidden.",
+      "failure_next": "foot"
+    },
+    "wage-box": {
+      "type": "loot",
+      "text": "You prise the tin open.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              40,
+              160
+            ]
+          },
+          {
+            "item": "oil",
+            "quantity": 1
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "keeper",
+            "weight": 40,
+            "entries": [
+              {
+                "item": "candle",
+                "weight": 60,
+                "quantity": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "item": "healing",
+                "weight": 40,
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 60,
+            "entries": []
+          }
+        ]
+      },
+      "next": "foot"
+    },
+    "stair": {
+      "type": "check",
+      "text": "The stair winds up and up inside the tower. Some of the iron treads have rusted through.",
+      "skill": "athletics",
+      "dc": 11,
+      "success_text": "You step over the gaps and come out onto the gallery that runs round the lamp-room.",
+      "success_next": "gallery",
+      "failure_text": "A tread gives way under your boot and you slide down a whole turn of the stair.",
+      "failure_next": "stair-fall"
+    },
+    "stair-fall": {
+      "type": "damage",
+      "text": "You catch the rail, bruised and scraped.",
+      "damage": {
+        "type": "bludgeoning",
+        "amount": 4
+      },
+      "next": "foot"
+    },
+    "gallery": {
+      "type": "monster",
+      "text": "Two harpies are perched on the gallery rail, singing out to sea. They are why the ships still come in onto the reef. They turn to you, and the song turns into a shriek.",
+      "monster_id": "harpy",
+      "count": 2,
+      "arena": [
+        ".............",
+        "..=..===..=..",
+        ".............",
+        "..=..###..=..",
+        ".....###.....",
+        "..=..###..=..",
+        ".............",
+        "..=..===..=..",
+        "............."
+      ],
+      "next": "lamp-room"
+    },
+    "lamp-room": {
+      "type": "choice",
+      "text": "Inside the lamp-room the great lamp stands in its ring of lenses, its reservoir nearly dry, its wick black. On the floor beside it, someone has laid out a polishing rag and an empty oil flask very neatly, as if he means to come back for them.",
+      "choices": [
+        {
+          "label": "Prime and light the lamp. (You need a flask of oil and a tinderbox.)",
+          "next": "wick"
+        },
+        {
+          "label": "Look out over the reef.",
+          "next": "reef"
+        },
+        {
+          "label": "Go back down.",
+          "next": "foot"
+        }
+      ]
+    },
+    "reef": {
+      "type": "narrative",
+      "text": "From up here you can see the whole reef, a long white scar in the sea. The ribs of a ship stick up out of the surf at the far end of it, black and broken. There are older wrecks under it, the coast folk say. Nobody has kept the light since the night that one went down.",
+      "next": "lamp-room"
+    },
+    "wick": {
+      "type": "narrative",
+      "requirements": [
+        {
+          "type": "item",
+          "id": "tinderbox",
+          "description": "You need a tinderbox to light the lamp."
+        }
+      ],
+      "text": "You trim the black wick and set your tinderbox ready on the sill.",
+      "failure_text": "You have nothing to light the lamp with. Get a tinderbox before you waste good oil on it.",
+      "failure_next": "lamp-room",
+      "next": "fill"
+    },
+    "fill": {
+      "type": "narrative",
+      "requirements": [
+        {
+          "type": "item",
+          "id": "oil",
+          "description": "You need a flask of oil to prime the lamp."
+        }
+      ],
+      "text": "You prime the wick with a few drops from your flask, and what's left in the reservoir creeps up to meet it.",
+      "failure_text": "You have no oil. The keeper's own flask is empty, and there's too little left in the lamp to wet the wick.",
+      "failure_next": "lamp-room",
+      "next": "light"
+    },
+    "light": {
+      "type": "narrative",
+      "text": "You strike the tinderbox. The wick catches, and the lamp blooms, and the lenses take the flame and throw it out across the sea in a long white beam. Behind you on the stair, slow footsteps are coming up.",
+      "next": "keeper"
+    },
+    "keeper": {
+      "type": "choice",
+      "text": "An old man in a salt-stiff coat comes up through the hatch, grey and thin as sea mist. He doesn't look at you. He looks at the light, and his face crumples. \"Too late,\" he whispers. \"I was too late. I heard the singing and I went to the rail to listen, and the lamp went out, and the ship came in.\"",
+      "choices": [
+        {
+          "label": "Tell him the singers are gone, and the light is lit.",
+          "next": "comfort"
+        },
+        {
+          "label": "Stand your ground and tell him his watch is over.",
+          "next": "steady"
+        }
+      ]
+    },
+    "comfort": {
+      "type": "check",
+      "text": "You speak to him gently, the way you would to anyone who hasn't slept in a very long time.",
+      "skill": "influence",
+      "dc": 12,
+      "success_text": "The keeper listens. For the first time he looks at you, then out at the beam sweeping across the reef. \"Lit,\" he says. \"It's lit.\" He sits down beside the lamp, the way a man sits down at the end of a long shift.",
+      "success_next": "rest",
+      "failure_text": "He doesn't hear you. He reaches past you for the lamp, and his hand passes through your arm like a cold wave.",
+      "failure_next": "chill"
+    },
+    "steady": {
+      "type": "check",
+      "text": "The cold coming off him makes your teeth ache. You make yourself stand still and say it plainly.",
+      "skill": "resolve",
+      "dc": 13,
+      "success_text": "\"Over,\" the keeper repeats, as if it's a word in a language he used to speak. He looks out at the beam on the water for a long time. Then he nods, and sits down beside the lamp, the way a man sits down at the end of a long shift.",
+      "success_next": "rest",
+      "failure_text": "His grief rolls over you, cold as the sea, and you have to grab the rail.",
+      "failure_next": "chill"
+    },
+    "chill": {
+      "type": "damage",
+      "text": "The cold sinks into your bones.",
+      "damage": {
+        "type": "cold",
+        "amount": 4
+      },
+      "next": "keeper"
+    },
+    "rest": {
+      "type": "reward",
+      "text": "The keeper fades as you watch, and the lamp keeps burning without him. Far out on the water, a fishing boat that was feeling its way along the reef turns toward open sea.",
+      "reward": {
+        "xp": 150
+      },
+      "next": "after"
+    },
+    "after": {
+      "type": "choice",
+      "text": "The lamp-room is warm now, and full of light.",
+      "choices": [
+        {
+          "label": "Look out over the reef.",
+          "next": "reef"
+        },
+        {
+          "label": "Go back down.",
+          "next": "foot"
+        }
+      ]
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You go back down the headland path. In a few days the oil will burn out, the coast folk say, and the keeper will start climbing his stair again. He always does.",
+      "is_terminal": true
+    }
+  }
+}

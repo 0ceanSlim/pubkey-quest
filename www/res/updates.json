@@ -2,6 +2,58 @@
   "_comment": "Player-facing update notes, newest first. The homepage Updates tab and the in-game \"what's new\" popup both render from this file. Add an entry with anything players will notice. size: \"major\" shows highlights in the popup even when it isn't the newest missed; \"minor\" shows one line.",
   "updates": [
     {
+      "id": "2026-12-31-spells-and-monsters",
+      "when": "December 31, 2026",
+      "icon": "🔮",
+      "size": "major",
+      "title": "Spells that do what they say",
+      "summary": "Every spell now has a line that says exactly what it does in this game, and descriptions that promised more have been rewritten. Several spells got better: Spiritual Weapon keeps striking each turn, Witch Bolt's arc holds while you concentrate, Spirit Guardians guards all around you, Scorching Ray fires all three rays, and Thorn Whip drags its target toward you. Healing and buff scrolls work again when you choose yourself or an ally. Magic weapons keep their bonuses on opportunity attacks and readied attacks, Constitution from gear you wear raises your maximum HP, and wands show the charges they have left today. Some monsters have learned their old tricks: wights and wraiths drain your maximum HP until you sleep it off, zombies can shrug off a killing blow unless it's radiant or a critical hit, gnolls rampage after dropping someone, merrow drag you in with harpoons, and stirges latch on and drink.",
+      "highlights": [
+        "Every spell says what it does",
+        "Better Spiritual Weapon, Witch Bolt and Spirit Guardians",
+        "Healing and buff scrolls fixed",
+        "Worn Constitution raises your maximum HP",
+        "Wights, zombies, gnolls, merrow and stirges fight in full"
+      ]
+    },
+    {
+      "id": "2026-12-31-coast-and-desert",
+      "when": "December 31, 2026",
+      "icon": "🗺️",
+      "size": "major",
+      "title": "New places on the coast, the desert and the plains",
+      "summary": "The Suncrest coast has three new places. The Weeping Light stands dark above the reef, and something has been singing ships onto the rocks. A smuggling crew lands its cargo in a sea cave, praying to a black candle that gives no warmth. At the end of the reef, a wreck has become the Drowned Maw, home to a hydra and a black dragon. In the Sunscorch, Chimera's Spire stands over the bones of lost caravans, and a storm has uncovered the Tomb of the Sand King. There's water on the long roads now too: fill your waterskins at the Oasis of the Last Palm in the desert or at Drover's Well on Greywind Plains.",
+      "highlights": [
+        "The Weeping Light, levels 3 to 7",
+        "Smugglers' Grotto, levels 5 to 9",
+        "Chimera's Spire, levels 9 to 13",
+        "Tomb of the Sand King, levels 10 to 15",
+        "The Drowned Maw, levels 12 to 16",
+        "Two places to fill your waterskins"
+      ]
+    },
+    {
+      "id": "2026-12-31-selling",
+      "when": "December 31, 2026",
+      "icon": "⚖️",
+      "size": "minor",
+      "title": "Selling and bags fixed",
+      "summary": "\"Sell items\" opens the Sell tab, and the hermit of the Shadowmere trades with you now. Worn and stale goods show the price they'll really fetch. You can sell from inside an open pouch, a pouch with things in it has to be emptied before you sell or drop it, and nothing left on the counter is lost. Swapping to a new bag keeps everything that was in the old one, and stacking a stack onto itself no longer loses part of it. The offering at the Shrine of the Four Winds can be made once every few days."
+    },
+    {
+      "id": "2026-12-30-greywind-plains",
+      "when": "December 30, 2026",
+      "icon": "🌾",
+      "size": "major",
+      "title": "Greywind Plains",
+      "summary": "Greywind Plains is no longer empty. Somewhere off the north road a city gate stands alone in the grass, and travellers' eyes slide off it. Further on, a hill giant clan has dug into Giantsfall Barrow and stopped the drovers from crossing. It's a hard fight, best from level 11, and the one whispering to its chieftain is back every few days. Humans: Marcus Goldvault has found your family in the Crown's Book of Houses, entered under a town nobody remembers. \"The Gatewarden's Line\" starts at level 6.",
+      "highlights": [
+        "Two new places on the road north to Frosthold",
+        "Giantsfall Barrow, for levels 11 to 16",
+        "A quest for Humans from level 6, with its own badge"
+      ]
+    },
+    {
       "id": "2026-12-30-magic-items",
       "when": "December 30, 2026",
       "icon": "✨",

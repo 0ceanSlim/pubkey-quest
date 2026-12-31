@@ -67,6 +67,16 @@ type MonsterHitSpecial struct {
 	Dice       string `json:"dice,omitempty"`
 	DamageType string `json:"damage_type,omitempty"`
 	AfterHits  int    `json:"after_hits,omitempty"`
+	// Distance is how far a "pull" drags the target toward the monster, in feet.
+	Distance int `json:"distance,omitempty"`
+	// BelowHalfDice replace the attack's dice once the monster is at half its
+	// hit points or fewer ("half_hp_damage": a swarm with fewer mouths).
+	BelowHalfDice string `json:"below_half_dice,omitempty"`
+	// ExtraDice/ExtraType: a "life_steal" bite's extra damage, which the
+	// monster drinks and takes off the target's hit point maximum.
+	ExtraDice string `json:"extra_dice,omitempty"`
+	ExtraType string `json:"extra_type,omitempty"`
+	HealOnHit bool   `json:"heal_on_hit,omitempty"`
 }
 
 // MonsterSave is a saving throw a monster forces: Ability vs DC. Half: the
@@ -174,8 +184,8 @@ type MonsterMechanic struct {
 	Attack              string       `json:"attack,omitempty"`
 	MinMove             int          `json:"min_move,omitempty"`
 	Save                *MonsterSave `json:"save,omitempty"`
-	// Loosely-typed leftovers some live traits carry (gnoll rampage, zombie
-	// fortitude); the engine doesn't run those yet.
+	// Rampage (gnoll: movement_allowed) and Undead Fortitude (zombie: the
+	// DC is dc_base, plus the damage with dc_adds_damage; bypass_* skip it).
 	MovementAllowed   bool     `json:"movement_allowed,omitempty"`
 	DCBase            int      `json:"dc_base,omitempty"`
 	DCAddsDamage      bool     `json:"dc_adds_damage,omitempty"`
@@ -330,6 +340,8 @@ type CombatCondition struct {
 	// Hold: a monster's grip or engulfing (Source is its instance id): it ends
 	// when that monster dies, flees or is no longer beside the creature.
 	Hold bool `json:"hold,omitempty"`
+	// Drained is the blood an attached stirge has drawn (it lets go at 10).
+	Drained int `json:"drained,omitempty"`
 }
 
 // PalmMark is a monk's Quivering Palm set in a foe: after Turns more of the
@@ -620,6 +632,12 @@ type MonsterInstance struct {
 	// Threat is damage taken from each party member (by member id): monsters
 	// favour whoever hurt them most, so a tank can hold their attention.
 	Threat map[string]int `json:"-"`
+	// HitTypes and HitCrit are what the damage being dealt to it right now
+	// was (its types, a critical hit), for Undead Fortitude; Note is that
+	// save's log line, picked up by whoever logs the hit.
+	HitTypes []string `json:"-"`
+	HitCrit  bool     `json:"-"`
+	Note     string   `json:"-"`
 }
 
 // Active reports whether the monster is still a participant (alive and on the grid).

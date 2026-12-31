@@ -371,17 +371,23 @@ func validateItemFile(filePath string, validItemIDs map[string]bool) []Issue {
 		}
 	}
 
-	// Consumable tag requires effects property (food's "food" block counts:
-	// it's what eating does).
+	// A consumable needs something the engine does with it: effects, a food
+	// block (eating), or a use (thrown, scattered, a healer's kit, a scroll's
+	// spell, a wand's charges, a "use_on").
 	if contains(tags, "consumable") {
-		_, hasFood := item["food"]
-		if _, exists := item["effects"]; !exists && !hasFood {
+		used := false
+		for _, k := range []string{"effects", "food", "throw", "scatter", "heal", "spell_id", "casts", "use_on"} {
+			if _, ok := item[k]; ok {
+				used = true
+			}
+		}
+		if !used {
 			issues = append(issues, Issue{
 				Type:     "warning",
 				Category: "items",
 				File:     filename,
 				Field:    "effects",
-				Message:  "Items with 'consumable' tag should have 'effects' property (not yet enforced)",
+				Message:  "a consumable with nothing to use it: give it effects, food, throw, scatter, heal, spell_id, casts or use_on",
 			})
 		}
 	}
@@ -892,8 +898,10 @@ func validateMonsterFile(filePath string, validItemIDs map[string]bool) []Issue 
 		issues = append(issues, Issue{Type: "error", Category: "monsters", File: filename, Field: "environment", Message: "Missing required field: environment (array)"})
 	} else if envArr, ok := env.([]interface{}); !ok {
 		issues = append(issues, Issue{Type: "error", Category: "monsters", File: filename, Field: "environment", Message: "environment must be an array"})
-	} else if len(envArr) == 0 {
-		issues = append(issues, Issue{Type: "warning", Category: "monsters", File: filename, Field: "environment", Message: "environment array is empty — monster won't appear in any zone"})
+	} else if id, _ := monster["id"].(string); len(envArr) == 0 && !placedMonsters()[id] {
+		// Quest and place monsters (a boss, a POI's guardian) leave it empty
+		// on purpose: only one that nothing places is worth a warning.
+		issues = append(issues, Issue{Type: "warning", Category: "monsters", File: filename, Field: "environment", Message: "environment array is empty and no POI, encounter or quest names it — nothing ever fights it"})
 	}
 
 	// --- speed object ---
@@ -2802,11 +2810,11 @@ func validateSpellFile(filePath string) []Issue {
 	// --- spell_attack: if present must be "ranged", "melee", or null ---
 	if rawSA, exists := spell["spell_attack"]; exists && rawSA != nil {
 		if sa, ok := rawSA.(string); ok {
-			validSA := map[string]bool{"ranged": true, "melee": true}
+			validSA := map[string]bool{"ranged": true, "melee": true, "automatic": true} // automatic: magic missile, never misses (spells/cast.go)
 			if !validSA[strings.ToLower(sa)] {
 				issues = append(issues, Issue{
 					Type: "warning", Category: "spells", File: filename, Field: "spell_attack",
-					Message: fmt.Sprintf("Non-standard spell_attack value '%s' (expected 'ranged', 'melee', or null)", sa),
+					Message: fmt.Sprintf("Non-standard spell_attack value '%s' (expected 'ranged', 'melee', 'automatic' or null)", sa),
 				})
 			}
 		}

@@ -1,6 +1,6 @@
 {
   "name": "Web",
-  "description": "You conjure a mass of thick, sticky webbing at a point of your choice within range. A creature caught in the webs must make a Dexterity saving throw. On a failed save, the creature is restrained as long as it remains in the webs or until it breaks free with a Strength check.",
+  "description": "You conjure a mass of thick, sticky webbing on a creature within range. It must make a Dexterity saving throw. On a failed save, it is restrained until it breaks free with a Strength saving throw at the end of one of its turns.",
   "level": 2,
   "school": "conjuration",
   "casting_time": "action",

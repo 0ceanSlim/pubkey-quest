@@ -17,6 +17,7 @@ import (
 	"pubkey-quest/cmd/server/ledger"
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/utils"
+	"pubkey-quest/cmd/server/world"
 	"pubkey-quest/types"
 )
 
@@ -400,6 +401,14 @@ func SaveSessionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The shared ground must be kept as it is now before a save can hold
+	// anything taken from it.
+	if err := world.SaveWorldGround(); err != nil {
+		log.Printf("❌ Save refused: %v", err)
+		http.Error(w, "The game couldn't be saved just now. Try again in a moment.", http.StatusServiceUnavailable)
+		return
+	}
+
 	// Write to disk using existing save logic
 	groundMark, statsMark := sess.Ground.Mark(), sess.Stats.Mark()
 	savePath := session.GetSavePath(request.Npub, request.SaveID)
@@ -409,10 +418,12 @@ func SaveSessionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// The deliberate save is now the authoritative state — drop the crash journal.
-	session.RemoveJournal(request.Npub, request.SaveID)
-	// What you dropped isn't in it, so it's anyone's now.
-	publishGround(sess, groundMark)
+	// The deliberate save is now the authoritative state — drop the crash
+	// journal. What you dropped isn't in the save, so once no journal can
+	// bring it back as yours, it's anyone's.
+	if err := session.RemoveJournal(request.Npub, request.SaveID); err == nil {
+		publishGround(sess, groundMark)
+	}
 	// The play it covers counts now, and what it earned.
 	earned := commitStats(sess, statsMark, &sess.SaveData)
 

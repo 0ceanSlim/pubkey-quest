@@ -20,7 +20,7 @@ var spellConditions = map[string]bool{
 	"charmed": true, "distracted": true, "exhausted": true, "laughing": true, "baned": true,
 	"dueled": true, "burning": true, "moonlit": true, "beset": true,
 	"dazed": true, "disarmed": true, "slowed": true, "envenomed": true, "quivering": true,
-	"invisible": true, "engulfed": true,
+	"invisible": true, "engulfed": true, "attached": true, "spectral": true, "arced": true,
 }
 
 var abilityNames = map[string]bool{
@@ -89,6 +89,16 @@ func validateSpellMechanics(spell map[string]interface{}, filename string) []Iss
 			bad("push", "push must be a whole number of squares (5 ft each), at least 1")
 		case spell["save_type"] == nil && spell["spell_attack"] == nil:
 			bad("push", "a push needs a save_type or spell_attack: it lands on a failed save or a hit")
+		}
+	}
+	// pull: squares a hit (or a failed save) drags the target toward the caster.
+	if raw, ok := spell["pull"]; ok && raw != nil {
+		n, isNum := raw.(float64)
+		switch {
+		case !isNum || n < 1 || n != float64(int(n)):
+			bad("pull", "pull must be a whole number of squares (5 ft each), at least 1")
+		case spell["save_type"] == nil && spell["spell_attack"] == nil:
+			bad("pull", "a pull needs a save_type or spell_attack: it lands on a failed save or a hit")
 		}
 	}
 	if id, ok := spell["applies_effect"].(string); ok && id != "" {

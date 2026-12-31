@@ -36,6 +36,11 @@ type Limits struct {
 	// the same cut and a public save can't predict it. It holds no outcome
 	// (no gem's quality) and is never pruned: at most one entry per id.
 	Rolled map[string]int `json:"rolled,omitempty"`
+
+	// Drained is hit point maximum lost to life drain (a wight, a wraith, a
+	// vampire spawn), back after a long rest: a night's sleep of 6 hours or
+	// more. character.Hydrate takes it off max HP.
+	Drained int `json:"drained,omitempty"`
 }
 
 // AbilityDay is a once-per-day class ability's uses on a day.

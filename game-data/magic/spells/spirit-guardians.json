@@ -1,6 +1,6 @@
 {
   "name": "Spirit Guardians",
-  "description": "You call forth spirits to protect you. They flit around you to a distance of 15 feet for the duration. When a creature enters the area for the first time on a turn or starts its turn there, it must make a Wisdom saving throw. On a failed save, the creature takes 3d8 radiant damage. On a successful save, it takes half as much damage.",
+  "description": "You call forth spirits to protect you. They flit around you to a distance of 15 feet. Each enemy in the area must make a Wisdom saving throw, taking 3d8 radiant damage on a failed save, or half as much on a success. A creature that fails is beset by the spirits, taking 3d8 radiant damage at the start of each of its turns until it succeeds on a Wisdom saving throw at the end of one of its turns, or you stop concentrating.",
   "level": 3,
   "school": "conjuration",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "3d8",
   "damage_type": "radiant",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy within 15 feet makes a Wisdom save: 3d8 radiant, half on a success. Those who fail are beset: 3d8 radiant at the start of each of their turns until they pass a Wisdom save (concentration).",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "wisdom",
@@ -45,7 +45,11 @@
     "condition": "beset",
     "rounds": 10,
     "save_each_turn": "wisdom",
-    "damage_dice": "2d8",
+    "damage_dice": "3d8",
     "damage_type": "radiant"
+  },
+  "aoe": {
+    "shape": "self_radius",
+    "radius": 3
   }
 }

@@ -222,8 +222,13 @@ func carriedItems(inv map[string]interface{}) []ItemWithQty {
 		}
 	}
 	if gear, ok := inv["gear_slots"].(map[string]interface{}); ok {
-		for _, s := range gear {
+		// A two-handed weapon held shows in both hands but is one item.
+		mainID, _ := gear["mainhand"].(map[string]interface{})["item"].(string)
+		for slot, s := range gear {
 			if m, ok := s.(map[string]interface{}); ok {
+				if slot == "offhand" && mainID != "" && m["item"] == mainID && gameinventory.IsTwoHandedWeapon(mainID) {
+					continue
+				}
 				walk(m)
 			}
 		}

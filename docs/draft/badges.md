@@ -66,6 +66,9 @@ quest already means all six: no separate "every waystone" badge.
 | **The Rogue's Shadow Trial** | *The Rogue's Shadow Trial* |
 | **Elven Heritage** | *Elven Heritage* |
 | **The Axe of the Ancestors** | *The Axe of the Ancestors* |
+| **The Northern Way: Bare-Hand** | *The Northern Way: Bare-Hand* (Barbarian, level 4) |
+| **The Northern Way: The Jarl's Horn** | *The Northern Way: The Jarl's Horn* (Barbarian, level 14) |
+| **The Gatewarden's Line** | *The Gatewarden's Line* (Human, level 6) |
 
 Most classes and races have no quest yet. Each one written later gets its badge.
 

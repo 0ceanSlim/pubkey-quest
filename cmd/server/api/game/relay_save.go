@@ -3,6 +3,7 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"pubkey-quest/cmd/server/ledger"
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/utils"
+	"pubkey-quest/cmd/server/world"
 )
 
 // ─── Relay saves: preparing the event (docs/draft/relay-saves-plan.md §2) ────
@@ -58,6 +60,12 @@ type UnsignedSave struct {
 func prepareRelaySave(sess *session.GameSession, saveID string) (*UnsignedSave, error) {
 	if why := saveBlocked(sess); why != "" {
 		return nil, fmt.Errorf("%s", why)
+	}
+	// The shared ground must be kept as it is now before a save can hold
+	// anything taken from it.
+	if err := world.SaveWorldGround(); err != nil {
+		log.Printf("❌ Save refused: %v", err)
+		return nil, fmt.Errorf("the game couldn't be saved just now, try again in a moment")
 	}
 	// Only what still limits anything goes into the event.
 	sess.SaveData.Limits.Prune(sess.SaveData.CurrentDay, sess.SaveData.CurrentDay*1440+sess.SaveData.TimeOfDay)

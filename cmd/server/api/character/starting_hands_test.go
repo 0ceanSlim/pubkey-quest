@@ -63,3 +63,36 @@ func carries(inv map[string]interface{}, id string) bool {
 	}
 	return false
 }
+
+// What a character carries counts a two-handed weapon once (it shows in both
+// hands), and two of the same one-handed weapon twice.
+func TestCarriedItemsCountsHeldWeapons(t *testing.T) {
+	helpers.SetupTestEnvironment(t)
+	if err := serverdb.InitDatabase(); err != nil {
+		t.Fatal(err)
+	}
+	held := func(main, off string) map[string]interface{} {
+		return map[string]interface{}{
+			"general_slots": []interface{}{},
+			"gear_slots": map[string]interface{}{
+				"mainhand": map[string]interface{}{"item": main, "quantity": 1.0},
+				"offhand":  map[string]interface{}{"item": off, "quantity": 1.0},
+			},
+		}
+	}
+	count := func(inv map[string]interface{}, id string) int {
+		n := 0
+		for _, it := range carriedItems(inv) {
+			if it.Item == id {
+				n += it.Quantity
+			}
+		}
+		return n
+	}
+	if n := count(held("greataxe", "greataxe"), "greataxe"); n != 1 {
+		t.Errorf("a held greataxe counts %d", n)
+	}
+	if n := count(held("dagger", "dagger"), "dagger"); n != 2 {
+		t.Errorf("a dagger in each hand counts %d", n)
+	}
+}

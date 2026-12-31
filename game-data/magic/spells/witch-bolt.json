@@ -1,6 +1,6 @@
 {
   "name": "Witch Bolt",
-  "description": "A beam of crackling, blue energy lances out toward a creature within range, forming a sustained arc of lightning between you and the target. On a hit, the target takes 1d12 lightning damage, and on each of your turns for the duration you can use your action to deal 1d12 lightning damage to the target automatically.",
+  "description": "A beam of crackling, blue energy lances out toward a creature within range, forming a sustained arc of lightning between you and the target. On a hit, the target takes 1d12 lightning damage, and for as long as you concentrate it takes 1d12 lightning damage again at the start of each of its turns.",
   "level": 1,
   "school": "evocation",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "1d12",
   "damage_type": "lightning",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 1d12 lightning. On a hit the arc holds: 1d12 lightning at the start of each of the target's turns for 10 rounds, while you concentrate.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,
@@ -42,5 +42,11 @@
       }
     ],
     "focus_provided": ""
+  },
+  "applies_condition": {
+    "condition": "arced",
+    "rounds": 10,
+    "damage_dice": "1d12",
+    "damage_type": "lightning"
   }
 }

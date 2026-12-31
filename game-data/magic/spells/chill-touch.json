@@ -1,6 +1,6 @@
 {
   "name": "Chill Touch",
-  "description": "You create a ghostly, skeletal hand in the space of a creature within range. Make a ranged spell attack against the creature to assail it with the chill of the grave. On a hit, the target takes 1d8 necrotic damage and cannot regain hit points until the start of your next turn.",
+  "description": "You create a ghostly, skeletal hand in the space of a creature within range. Make a ranged spell attack against the creature to assail it with the chill of the grave. On a hit, the target takes 1d8 necrotic damage.",
   "level": 0,
   "school": "necromancy",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "1d8",
   "damage_type": "necrotic",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 1d8 necrotic.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,

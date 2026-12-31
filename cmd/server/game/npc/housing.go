@@ -278,6 +278,10 @@ func applySleep(state *types.SaveFile, comfort float64, restoreHunger, fire bool
 	spoiled = append(spoiled, vaultSpoiled...)
 	spoiled = append(spoiled, condition.BurnHeld(state, minutesSlept)...) // a light left burning
 
+	// A long rest (6 hours or more) gives back hit point maximum lost to life
+	// drain, before the night's healing.
+	status.EndDrain(state, minutesSlept)
+
 	// HP/mana — proportional to time slept, scaled to Max (so it scales with level).
 	hpGain, manaGain := status.RestoreVitalsForRest(state, minutesSlept)
 

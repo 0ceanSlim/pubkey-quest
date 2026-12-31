@@ -1,6 +1,6 @@
 {
   "name": "Spare the Dying",
-  "description": "You touch a living creature that has 0 hit points. The creature becomes stable. This spell has no effect on undead or constructs.",
+  "description": "You touch a fallen ally and they get back up at 1 HP. Cast on someone still standing, the next blow that would drop them leaves them at 1 HP instead. This spell has no effect on undead or constructs.",
   "level": 0,
   "school": "necromancy",
   "casting_time": "action",

@@ -1031,6 +1031,7 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	}
 
 	dealt := applyDamageToMonster(monster, dmg)
+	log = append(log, monsterNote(monster)...)
 
 	xp := awardDamageXP(cs, monster, dealt, save.TimeOfDay, level, advancement)
 	if xp > 0 {
@@ -1066,7 +1067,9 @@ func playerAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveFile, tar
 	if strike != nil && strike.cleave {
 		if other := cleaveTarget(cs, actor(cs), monster); other != nil {
 			log = append(log, fmt.Sprintf("  💪 The blow cleaves on into %s for %d damage.", other.Name, dmg))
-			if xp := awardDamageXP(cs, other, applyDamageToMonster(other, dmg), save.TimeOfDay, level, advancement); xp > 0 {
+			dealt := applyDamageToMonster(other, dmg)
+			log = append(log, monsterNote(other)...)
+			if xp := awardDamageXP(cs, other, dealt, save.TimeOfDay, level, advancement); xp > 0 {
 				log = append(log, fmt.Sprintf("  +%d XP", xp))
 			}
 			if !other.IsAlive {
@@ -1502,13 +1505,69 @@ func isOffhandEmpty(inventory map[string]interface{}) bool {
 // applyDamageToMonster takes damage off a monster and returns how much it
 // actually lost: XP is paid on that, not on a blow's overkill.
 func applyDamageToMonster(monster *types.MonsterInstance, dmg int) int {
+	monster.Note = ""
+	defer func() { monster.HitTypes, monster.HitCrit = nil, false }()
 	dealt := min(max(dmg, 0), monster.CurrentHP)
+	if dmg >= monster.CurrentHP && dmg > 0 && undeadFortitude(monster, dmg) {
+		dealt = monster.CurrentHP - 1
+		monster.CurrentHP = 1
+		return dealt
+	}
 	monster.CurrentHP -= dmg
 	if monster.CurrentHP <= 0 {
 		monster.CurrentHP = 0
 		monster.IsAlive = false
 	}
 	return dealt
+}
+
+// noteHit records what the damage being rolled against a monster is, for
+// Undead Fortitude (applyDamageToMonster clears it once dealt).
+func noteHit(m *types.MonsterInstance, dtype string, crit bool) {
+	if m == nil {
+		return
+	}
+	m.HitTypes = append(m.HitTypes, strings.ToLower(dtype))
+	m.HitCrit = m.HitCrit || crit
+}
+
+// undeadFortitude: damage that would drop a zombie leaves it on 1 HP if it
+// makes a Constitution save, DC 5 + the damage, unless the damage is radiant
+// or from a critical hit (5e). The save's line goes in m.Note (monsterNote).
+func undeadFortitude(m *types.MonsterInstance, dmg int) bool {
+	mech := m.Data.Mechanic("death_save_replacement")
+	if mech == nil {
+		return false
+	}
+	if mech.BypassOnCrit && m.HitCrit {
+		return false
+	}
+	for _, t := range m.HitTypes {
+		if containsFold(mech.BypassDamageTypes, t) {
+			return false
+		}
+	}
+	dc := mech.DCBase
+	if mech.DCAddsDamage {
+		dc += dmg
+	}
+	roll := monsterSaveTotal(m, "constitution")
+	if roll < dc {
+		return false
+	}
+	m.Note = fmt.Sprintf("  🧟 %s refuses to fall (Constitution save %d vs DC %d) and stands on 1 HP.", m.Name, roll, dc)
+	return true
+}
+
+// monsterNote returns and clears the line a hit left on a monster (Undead
+// Fortitude's save).
+func monsterNote(m *types.MonsterInstance) []string {
+	if m == nil || m.Note == "" {
+		return nil
+	}
+	line := m.Note
+	m.Note = ""
+	return []string{line}
 }
 
 // awardDamageXP computes XP for the hit and adds it to the session total. The
@@ -1761,7 +1820,9 @@ func executePlayerOA(cs *types.CombatSession, save *types.SaveFile, db *sql.DB, 
 
 	level := character.GetLevelFromXP(save.Experience, advancement)
 	attackBonus := resolveAttackBonus(item, effectiveStats(save), save.Class, level, isUnarmed, false)
-	result := ResolveAttackRoll(attackBonus, monster.ArmorClass, 0)
+	kinds := types.WeaponKinds(item, false)
+	buffBonus, buffAdv, buffLog := buffAttackRoll(state, true, kinds)
+	result := ResolveAttackRoll(attackBonus+buffBonus, monster.ArmorClass, buffAdv)
 
 	weaponName := "Unarmed Strike"
 	if !isUnarmed && item != nil {
@@ -1776,13 +1837,18 @@ func executePlayerOA(cs *types.CombatSession, save *types.SaveFile, db *sql.DB, 
 		),
 		outcomeLine(result),
 	}
+	log = append(buffLog, log...)
 	if !result.IsHit {
 		return log
 	}
 	offhandEmpty := isOffhandEmpty(save.Inventory)
 	dmg := resolvePlayerDamage(item, effectiveStats(save), monster, isUnarmed, offhandEmpty, result.IsCrit, false)
 	log = append(log, sfx.Tag(formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty), weaponCue(item, isUnarmed, monster)))
+	extra, hitLog := buffHitDamage(cs, actor(cs), monster, true, false, result.IsCrit, sideWeaponType(item, isUnarmed), kinds)
+	dmg += extra
+	log = append(log, hitLog...)
 	dealt := applyDamageToMonster(monster, dmg)
+	log = append(log, monsterNote(monster)...)
 
 	xp := awardDamageXP(cs, monster, dealt, save.TimeOfDay, level, advancement)
 	if xp > 0 {
@@ -1829,9 +1895,12 @@ func executeReadiedAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 
 	level := character.GetLevelFromXP(save.Experience, advancement)
 	attackBonus := resolveAttackBonus(item, effectiveStats(save), save.Class, level, isUnarmed, false)
-	result := ResolveAttackRoll(attackBonus, monster.ArmorClass, 1) // Advantage: player was ready
+	state := &actor(cs).CombatState
+	kinds := types.WeaponKinds(item, false)
+	buffBonus, buffAdv, log := buffAttackRoll(state, true, kinds)
+	result := ResolveAttackRoll(attackBonus+buffBonus, monster.ArmorClass, 1+buffAdv) // Advantage: player was ready
 
-	log := []string{formatAttackRoll(save.D, item, isUnarmed, result), outcomeLine(result)}
+	log = append(log, formatAttackRoll(save.D, item, isUnarmed, result), outcomeLine(result))
 	if !result.IsHit {
 		return log, false
 	}
@@ -1839,7 +1908,11 @@ func executeReadiedAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 	offhandEmpty := isOffhandEmpty(save.Inventory)
 	dmg := resolvePlayerDamage(item, effectiveStats(save), monster, isUnarmed, offhandEmpty, result.IsCrit, false)
 	log = append(log, sfx.Tag(formatDamage(item, isUnarmed, dmg, result.IsCrit, offhandEmpty), weaponCue(item, isUnarmed, monster)))
+	extra, hitLog := buffHitDamage(cs, actor(cs), monster, true, false, result.IsCrit, sideWeaponType(item, isUnarmed), kinds)
+	dmg += extra
+	log = append(log, hitLog...)
 	dealt := applyDamageToMonster(monster, dmg)
+	log = append(log, monsterNote(monster)...)
 
 	xp := awardDamageXP(cs, monster, dealt, save.TimeOfDay, level, advancement)
 	if xp > 0 {
@@ -1851,6 +1924,15 @@ func executeReadiedAttack(db *sql.DB, cs *types.CombatSession, save *types.SaveF
 		return log, true
 	}
 	return log, false
+}
+
+// sideWeaponType is a weapon's damage type for its buffs on the side paths
+// (opportunity and readied attacks), as the main attack works it out.
+func sideWeaponType(item map[string]interface{}, isUnarmed bool) string {
+	if isUnarmed || item == nil {
+		return "bludgeoning"
+	}
+	return WeaponDamageType(item)
 }
 
 // computePlayerAC is the AC a monster rolls against: gear and lasting spells

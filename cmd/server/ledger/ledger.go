@@ -15,6 +15,8 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"pubkey-quest/cmd/server/durable"
 )
 
 // Dir is where ledger files live.
@@ -105,11 +107,7 @@ func Record(npub, d string, e Entry) error {
 	if err != nil {
 		return err
 	}
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, p)
+	return durable.WriteFile(p, data, 0o644)
 }
 
 // Remove forgets a slot (the player deleted that character).

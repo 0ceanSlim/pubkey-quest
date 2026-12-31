@@ -221,6 +221,21 @@
       "thumb_256": "https://blossom.oslim.dev/854451ef8e3bbaec2506034ab4d35e61e55c8f249ee84a575004f83a8cf7e461.png",
       "thumb_64": "https://blossom.oslim.dev/a24effd82a175f9ed0f7332ab023b50b32d51739a5231d7d20d87e06462d65d3.png",
       "image": "https://blossom.oslim.dev/fe7f559446a0f2172f3badab3296e32868cf4899c994e82a280b7954cd371d60.png"
+    },
+    "quest-gatewardens-line": {
+      "thumb_256": "https://blossom.oslim.dev/5905a803a3562aeb54f4c36dd12ce85cb76bf61a165f84e26c241b9c18b97edc.png",
+      "thumb_64": "https://blossom.oslim.dev/5480dcb9b65713ebd51826171d617361393eae7e9cde96ea1378c0fc25ac20c5.png",
+      "image": "https://blossom.oslim.dev/40e6d8306bfa15cae1a15d52cb1f230619888d539c62412452d44bacdcea8dd6.png"
+    },
+    "quest-northern-way-bare-hand": {
+      "thumb_256": "https://blossom.oslim.dev/ce3e2b9b23abde988078eaceef8095ce8ff487ef67562449e32d148480588fd5.png",
+      "thumb_64": "https://blossom.oslim.dev/0cc3f5d23eae5bfcc1274efdd724431f70cdc55c910c751a529424b6ac91ec2a.png",
+      "image": "https://blossom.oslim.dev/9345cc9207f4a02a255eacd1263d44b9c2c7da0829d2505a76b709d3c41c80df.png"
+    },
+    "quest-northern-way-jarls-horn": {
+      "thumb_256": "https://blossom.oslim.dev/f7bcd26a8fd930059cd8adbb76c8e8c39f87a1b16c747a8f237f099ea1159e0f.png",
+      "thumb_64": "https://blossom.oslim.dev/e6242808998210fbc20f5cdf3bea1f4445d9c0dfa43ae69c7dfb294537cc0608.png",
+      "image": "https://blossom.oslim.dev/b9a12d802245cdc13916a4fb40aa30a2db9d83d305799d5d5d664f9865579939.png"
     }
   }
 }

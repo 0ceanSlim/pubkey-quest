@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 
 	"pubkey-quest/types"
 )
@@ -286,4 +287,49 @@ func validateMagicDrops(items map[string]map[string]any) ([]Issue, error) {
 		}
 	}
 	return issues, nil
+}
+
+var (
+	placedOnce sync.Once
+	placed     map[string]bool
+)
+
+// placedMonsters are the ids POIs, authored encounters and quests name (every
+// string value in their files, so any field that names a monster counts).
+func placedMonsters() map[string]bool {
+	placedOnce.Do(func() {
+		placed = map[string]bool{}
+		var files []string
+		for _, pat := range []string{
+			filepath.Join("game-data", "locations", "poi-draft", "*.json"),
+			filepath.Join("game-data", "systems", "encounters-draft", "*.json"),
+			filepath.Join("game-data", "quests-drafts", "*", "*.json"),
+			filepath.Join("game-data", "quests-drafts", "*.json"),
+		} {
+			m, _ := filepath.Glob(pat)
+			files = append(files, m...)
+		}
+		var walk func(v interface{})
+		walk = func(v interface{}) {
+			switch t := v.(type) {
+			case string:
+				placed[t] = true
+			case []interface{}:
+				for _, x := range t {
+					walk(x)
+				}
+			case map[string]interface{}:
+				for _, x := range t {
+					walk(x)
+				}
+			}
+		}
+		for _, f := range files {
+			var v interface{}
+			if b, err := os.ReadFile(f); err == nil && json.Unmarshal(b, &v) == nil {
+				walk(v)
+			}
+		}
+	})
+	return placed
 }

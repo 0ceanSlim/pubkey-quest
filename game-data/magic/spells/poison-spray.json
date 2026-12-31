@@ -11,7 +11,7 @@
   "damage": "1d12",
   "damage_type": "poison",
   "heal": null,
-  "effect": null,
+  "effect": "Constitution save or 1d12 poison.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "constitution",

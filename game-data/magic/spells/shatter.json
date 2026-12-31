@@ -11,7 +11,7 @@
   "damage": "3d8",
   "damage_type": "thunder",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy within 10 feet of a point you choose makes a Constitution save: 3d8 thunder, half on a success.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "constitution",

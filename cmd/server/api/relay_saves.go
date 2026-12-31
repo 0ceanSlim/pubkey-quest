@@ -18,6 +18,7 @@ import (
 	nostr "github.com/0ceanslim/grain/server/types"
 
 	"pubkey-quest/cmd/server/api/game"
+	"pubkey-quest/cmd/server/durable"
 	"pubkey-quest/cmd/server/game/savecodec"
 	"pubkey-quest/cmd/server/ledger"
 	"pubkey-quest/cmd/server/session"
@@ -65,6 +66,26 @@ func tagValue(ev *nostr.Event, name string) string {
 	return ""
 }
 
+// signedInUser is the signed-in player's public key ("" when nobody is), and
+// publishToRelays broadcasts an event to that player's write relays (false:
+// no relay client for them yet). The publish handler's only links to Grain;
+// vars so a test can stand in for them.
+var signedInUser = func(r *http.Request) string {
+	if u := grainsession.SessionMgr.GetCurrentUser(r); u != nil {
+		return u.PublicKey
+	}
+	return ""
+}
+
+var publishToRelays = func(ctx context.Context, pubkey string, ev *nostr.Event) ([]core.BroadcastResult, bool) {
+	uc := connection.UserFor(pubkey)
+	if uc == nil {
+		return nil, false
+	}
+	results, _ := uc.PublishEvent(ctx, ev, utils.PublicRelays(routeWrites(uc, ev)))
+	return results, true
+}
+
 // PublishSaveHandler godoc
 // @Summary      Publish a signed save
 // @Description  The browser signs the event prepared by POST /api/session/save and sends it here. It must
@@ -79,8 +100,8 @@ func PublishSaveHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	user := grainsession.SessionMgr.GetCurrentUser(r)
-	if user == nil {
+	userKey := signedInUser(r)
+	if userKey == "" {
 		http.Error(w, "Not signed in", http.StatusUnauthorized)
 		return
 	}
@@ -97,7 +118,7 @@ func PublishSaveHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSONStatus(w, status, map[string]any{"success": false, "error": msg})
 	}
 	// The save is filed under req.Npub, so it must be the signer's own.
-	if owner, err := tools.EncodePubkey(user.PublicKey); err != nil || req.Npub != owner {
+	if owner, err := tools.EncodePubkey(userKey); err != nil || req.Npub != owner {
 		fail(http.StatusForbidden, "That character belongs to another player")
 		return
 	}
@@ -112,7 +133,7 @@ func PublishSaveHandler(w http.ResponseWriter, r *http.Request) {
 	case pending == nil:
 		fail(http.StatusConflict, "Nothing is waiting to be saved — press Save again")
 		return
-	case ev.PubKey != user.PublicKey:
+	case ev.PubKey != userKey:
 		fail(http.StatusForbidden, "That save was signed by a different key")
 		return
 	case ev.Kind != game.SaveKind || tagValue(ev, "d") != pending.D:
@@ -131,15 +152,13 @@ func PublishSaveHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	uc := connection.UserFor(user.PublicKey)
-	if uc == nil {
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+	results, ready := publishToRelays(ctx, userKey, ev)
+	if !ready {
 		fail(http.StatusServiceUnavailable, "Relay client not ready — try again in a moment")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
-	defer cancel()
-	relays := routeWrites(uc, ev)
-	results, _ := uc.PublishEvent(ctx, ev, utils.PublicRelays(relays))
 	var accepted, refused []string
 	for _, res := range results {
 		if res.Accepted {
@@ -158,23 +177,31 @@ func PublishSaveHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Kept: the disk cache, the signed event beside it, and the ledger.
-	dir := filepath.Join(session.SavesDirectory, req.Npub)
-	if err := os.MkdirAll(dir, 0o755); err == nil {
-		os.WriteFile(session.GetSavePath(req.Npub, req.SaveID), pending.DiskJSON, 0o644)
+	// Kept: the disk cache, the signed event beside it, and the ledger, each
+	// on disk before the next.
+	cached := durable.WriteFile(session.GetSavePath(req.Npub, req.SaveID), pending.DiskJSON, 0o644)
+	if cached == nil {
 		if raw, err := json.MarshalIndent(ev, "", "  "); err == nil {
-			os.WriteFile(eventPath(req.Npub, req.SaveID), raw, 0o644)
+			cached = durable.WriteFile(eventPath(req.Npub, req.SaveID), raw, 0o644)
 		}
 	}
-	if err := ledger.Record(req.Npub, pending.D, ledger.Entry{
+	if cached != nil {
+		log.Printf("⚠️ Save cache write failed for %s: %v", req.Npub, cached)
+	}
+	recorded := ledger.Record(req.Npub, pending.D, ledger.Entry{
 		EventID: ev.ID, Relays: accepted, CreatedAt: ev.CreatedAt, Version: savecodec.Version,
-	}); err != nil {
-		log.Printf("❌ Ledger write failed for %s: %v", req.Npub, err)
+	})
+	if recorded != nil {
+		log.Printf("❌ Ledger write failed for %s: %v", req.Npub, recorded)
 	}
 	sess.PendingSave = nil
-	session.RemoveJournal(req.Npub, req.SaveID)
-	// What you dropped isn't in the save, so it's anyone's now.
-	game.PublishSavedGround(sess, pending.GroundMark)
+	journalGone := session.RemoveJournal(req.Npub, req.SaveID)
+	// What you dropped isn't in the save, so it's anyone's now: once this
+	// server will load this save (not the one before it) and no journal can
+	// bring the drops back as yours. Until then they stay yours.
+	if recorded == nil && cached == nil && journalGone == nil {
+		game.PublishSavedGround(sess, pending.GroundMark)
+	}
 	// The play it covers counts now, and what the save as it was signed earned.
 	var kept types.SaveFile
 	if err := json.Unmarshal(pending.DiskJSON, &kept); err != nil {

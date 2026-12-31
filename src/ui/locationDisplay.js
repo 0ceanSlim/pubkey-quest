@@ -1472,11 +1472,7 @@ export async function selectDialogueOption(npcId, choice) {
                     showMessage(result.message, 'warning');
                 }
                 // Open shop with optional tab selection
-                const shopTab = result.delta.shop_tab || 'buy';
-                window.openShop(result.delta.open_shop);
-                if (shopTab === 'sell') {
-                    window.switchShopTab('sell');
-                }
+                window.openShop(result.delta.open_shop, result.delta.shop_tab || 'buy');
             }
             // Check if show booking UI should open
             else if (result.delta?.show_booking) {

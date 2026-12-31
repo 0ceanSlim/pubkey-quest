@@ -11,7 +11,7 @@
   "damage": "3d6",
   "damage_type": "fire",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy in a 15-foot cone makes a Dexterity save: 3d6 fire, half on a success.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "dexterity",

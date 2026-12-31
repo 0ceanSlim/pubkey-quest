@@ -1,6 +1,6 @@
 {
   "name": "Haste",
-  "description": "Choose a willing creature that you can see within range. Until the spell ends, the target's speed is doubled, it gains a +2 bonus to AC, and it has advantage on Dexterity saving throws.",
+  "description": "Choose a willing creature that you can see within range. Until the spell ends, the target gains a +2 bonus to AC and 6 more squares of movement each turn.",
   "level": 3,
   "school": "transmutation",
   "casting_time": "action",

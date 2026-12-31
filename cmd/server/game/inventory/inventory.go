@@ -435,6 +435,11 @@ func HandleDropItemAction(state *types.SaveFile, params map[string]interface{}) 
 
 		if slotMap["item"] == itemID && (slot < 0 || i == int(slot)) {
 			itemFound = true
+			// A pouch lies on the ground as a bare item: what's in it would be
+			// left behind in the empty slot, out of sight.
+			if holdsItems(slotMap) {
+				return &types.GameActionResponse{Success: false, Message: "Empty it first.", Color: "yellow"}, 0, nil, nil
+			}
 
 			// Get current quantity (tolerates int from a prior split)
 			currentQty := slotQuantity(slotMap)
@@ -447,6 +452,7 @@ func HandleDropItemAction(state *types.SaveFile, params map[string]interface{}) 
 				slotMap["item"] = nil
 				slotMap["quantity"] = 0
 				condition.ClearState(slotMap)
+				delete(slotMap, "contents")
 				log.Printf("✅ Dropped entire stack of %s (%d items)", itemID, currentQty)
 			} else {
 				// Drop partial stack (store as int)
@@ -468,7 +474,11 @@ func HandleDropItemAction(state *types.SaveFile, params map[string]interface{}) 
 	}, droppedQty, droppedState, nil
 }
 
-// HandleRemoveFromInventoryAction removes an item from inventory (for sell staging)
+// HandleRemoveFromInventoryAction removes an item from inventory (sell staging
+// and destroy_item): from a general slot, the backpack ("inventory") or a pouch
+// in a general slot ("container": container_slot names the pouch, from_slot the
+// place inside it). A container with anything in it is refused: its contents
+// would stay behind in the emptied slot, out of sight.
 func HandleRemoveFromInventoryAction(state *types.SaveFile, params map[string]interface{}) (*types.GameActionResponse, error) {
 	itemID, ok := params["item_id"].(string)
 	if !ok {
@@ -512,6 +522,18 @@ func HandleRemoveFromInventoryAction(state *types.SaveFile, params map[string]in
 			return nil, fmt.Errorf("invalid backpack structure")
 		}
 		inventory = backpackContents
+	case "container":
+		generalSlots, _ := state.Inventory["general_slots"].([]interface{})
+		at := paramInt(params["container_slot"])
+		if at < 0 || at >= len(generalSlots) {
+			return nil, fmt.Errorf("container not found")
+		}
+		pouch, _ := generalSlots[at].(map[string]interface{})
+		contents, ok := pouch["contents"].([]interface{})
+		if !ok {
+			return nil, fmt.Errorf("container not found")
+		}
+		inventory = contents
 	default:
 		return nil, fmt.Errorf("invalid slot_type: %s", fromSlotType)
 	}
@@ -528,6 +550,9 @@ func HandleRemoveFromInventoryAction(state *types.SaveFile, params map[string]in
 
 	if slotMap["item"] != itemID {
 		return nil, fmt.Errorf("item mismatch: expected %s, found %v", itemID, slotMap["item"])
+	}
+	if holdsItems(slotMap) {
+		return &types.GameActionResponse{Success: false, Message: "Empty it first.", Color: "yellow"}, nil
 	}
 
 	itemFound = true
@@ -554,6 +579,7 @@ func HandleRemoveFromInventoryAction(state *types.SaveFile, params map[string]in
 		slotMap["item"] = nil
 		slotMap["quantity"] = 0
 		condition.ClearState(slotMap)
+		delete(slotMap, "contents")
 		log.Printf("✅ Removed entire stack of %s (%d items)", itemID, currentQty)
 	} else {
 		// Remove partial stack - store as int
@@ -824,6 +850,14 @@ func HandleStackItemAction(state *types.SaveFile, params map[string]interface{})
 		toSlots = contents
 	default:
 		return nil, fmt.Errorf("invalid destination slot type: %s", toSlotType)
+	}
+
+	if fromSlot < 0 || fromSlot >= len(fromSlots) || toSlot < 0 || toSlot >= len(toSlots) {
+		return nil, fmt.Errorf("invalid slot")
+	}
+	// A stack dropped onto itself stays as it is.
+	if fromSlotType == toSlotType && fromSlot == toSlot {
+		return &types.GameActionResponse{Success: false, Message: "That's the same stack.", Color: "yellow"}, nil
 	}
 
 	// Get source and destination items
@@ -1144,4 +1178,17 @@ func CureEffects(state *types.SaveFile, conditions []string) []string {
 		}
 	}
 	return cured
+}
+
+// holdsItems reports whether a slot's container has anything in it.
+func holdsItems(slot map[string]interface{}) bool {
+	contents, _ := slot["contents"].([]interface{})
+	for _, c := range contents {
+		if m, ok := c.(map[string]interface{}); ok {
+			if id, _ := m["item"].(string); id != "" {
+				return true
+			}
+		}
+	}
+	return false
 }

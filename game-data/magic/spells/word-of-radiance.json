@@ -11,7 +11,7 @@
   "damage": "1d6",
   "damage_type": "radiant",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy within 5 feet of you makes a Constitution save or takes 1d6 radiant.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "constitution",

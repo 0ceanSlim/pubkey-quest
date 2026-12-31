@@ -243,6 +243,33 @@
       }
     },
     {
+      "id": "quest-northern-way-bare-hand",
+      "name": "The Northern Way: Bare-Hand",
+      "description": "Killed the dire-wolf alpha and stood under Cragspire Falls until the falls gave up.",
+      "rim": "bronze",
+      "rule": {
+        "quest": "northern-way-bare-hand"
+      }
+    },
+    {
+      "id": "quest-northern-way-jarls-horn",
+      "name": "The Northern Way: The Jarl's Horn",
+      "description": "Took the Salmon-Leap war-horn back from Jarl Hrimgar's hall and brought it home.",
+      "rim": "bronze",
+      "rule": {
+        "quest": "northern-way-jarls-horn"
+      }
+    },
+    {
+      "id": "quest-gatewardens-line",
+      "name": "The Gatewarden's Line",
+      "description": "Found the Unremembered Gate on Greywind Plains and brought your family's crest home to the Book of Houses.",
+      "rim": "bronze",
+      "rule": {
+        "quest": "gatewardens-line"
+      }
+    },
+    {
       "id": "every-fish",
       "name": "Angler of the Realm",
       "description": "Caught one of every fish.",

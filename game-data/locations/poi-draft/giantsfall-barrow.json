@@ -1,0 +1,349 @@
+{
+  "id": "giantsfall-barrow",
+  "name": "Giantsfall Barrow",
+  "category": "dungeon",
+  "parent_environment": "greywind-plains",
+  "position": 0.6,
+  "description": "An old burial mound on the plains, dug open by a hill-giant clan. Its chieftain holds the Kingdom's north road to ransom.",
+  "discovery": {
+    "chance": 0.4,
+    "skill": "perception",
+    "dc": 14,
+    "message": "The drovers' track bends away from the road toward a long green hill with smoke rising from a raw brown wound in its side. Cattle bones lie scattered in the grass for a mile around it: Giantsfall Barrow."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "The plainsfolk say a giant fell here in the old days and the grass grew over him, and that's why the hill is the shape of a man lying on his back. Now his descendants have come to dig him up. A hill-giant clan has cut a great trench into the mound's flank and built a camp of hides and stolen wagon-wheels around it. The drovers who used to cross Greywind with their herds have stopped coming. The giants ate the last few herds, and some of the drovers.",
+      "next": "camp"
+    },
+    "camp": {
+      "type": "choice",
+      "text": "Between you and the trench is a pen of stolen cattle, watched over by the clan's ogre herders. Beyond the pen, firelight shows in the mouth of the dig.",
+      "choices": [
+        {
+          "label": "Wade in through the cattle pen.",
+          "next": "pen"
+        },
+        {
+          "label": "Stampede the cattle through the herders.",
+          "next": "stampede"
+        },
+        {
+          "label": "Creep round the pen in the long grass.",
+          "next": "creep"
+        },
+        {
+          "label": "Leave the giants to their digging.",
+          "next": "leave"
+        }
+      ]
+    },
+    "stampede": {
+      "type": "check",
+      "text": "You wrench the gate-pole out of the pen and roar, and wave it at the cattle.",
+      "skill": "athletics",
+      "dc": 15,
+      "success_text": "The whole herd bolts at once, straight through the ogres' fire. Two herders go under the hooves; the rest come at you dazed and limping.",
+      "success_next": "pen-routed",
+      "failure_text": "The cattle only shuffle and low. The herders look round, see you holding their gate-pole, and pick up their clubs.",
+      "failure_next": "pen"
+    },
+    "pen": {
+      "type": "monster",
+      "text": "The ogre herders come over the fence at you, swinging clubs made from wagon axles.",
+      "monster_id": "ogre",
+      "count": 4,
+      "arena": [
+        ".............",
+        "..=========..",
+        "..=,,,,,,,=..",
+        "..=,,,,,,,=..",
+        "......!......",
+        ".............",
+        "..,,.....,,..",
+        ".............",
+        "............."
+      ],
+      "next": "trench"
+    },
+    "pen-routed": {
+      "type": "monster",
+      "text": "Two ogre herders pick themselves up out of the trampled mud and come at you, bellowing.",
+      "monster_id": "ogre",
+      "count": 2,
+      "arena": [
+        ".............",
+        "..=.......=..",
+        "..,,,,,,,,,..",
+        "..,,,,,,,,,..",
+        "......!......",
+        ".............",
+        "..,,.....,,..",
+        ".............",
+        "............."
+      ],
+      "next": "trench"
+    },
+    "creep": {
+      "type": "check",
+      "text": "You go down on your belly in the long grass and work your way round the pen, downwind of the herders.",
+      "skill": "thieving",
+      "dc": 15,
+      "success_text": "A cow lifts its head and stares at you, chewing. The ogres don't. You slip past the pen and into the shadow of the trench.",
+      "success_next": "trench",
+      "failure_text": "The grass hisses as you move, and the wind turns. An ogre sniffs, frowns, and stands up.",
+      "failure_next": "pen"
+    },
+    "trench": {
+      "type": "narrative",
+      "text": "The trench runs straight into the heart of the mound, shored up with whole tree-trunks and wagon-beds. Halfway along, a hide curtain hangs across it, and behind the curtain you hear the clan: boasting, gnawing, two voices arguing out of one throat.",
+      "next": "hall-door"
+    },
+    "hall-door": {
+      "type": "monster",
+      "text": "The curtain is torn aside. The chieftain's bodyguards, a pair of two-headed ettins, fill the trench from wall to wall, and all four heads grin at once.",
+      "monster_id": "ettin",
+      "count": 2,
+      "arena": [
+        "##.........##",
+        "##.........##",
+        "##..=...=..##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##..=...=..##",
+        "##.........##",
+        "##.........##"
+      ],
+      "next": "chieftain-hall"
+    },
+    "chieftain-hall": {
+      "type": "choice",
+      "text": "The trench opens into a hall dug out of the mound, roofed with turf and old ribs of stone. A fire burns in the middle, and on a pile of hides beside it sits the chieftain, Old Gorrum, gnawing a whole leg of beef, with his son beside him. Behind them a dark doorway leads down into the oldest part of the barrow. Gorrum looks you over. \"Little road-thing,\" he says, \"you are a long way from the road.\"",
+      "choices": [
+        {
+          "label": "Fight the chieftain.",
+          "next": "chieftain"
+        },
+        {
+          "label": "Ask him why the clan is digging.",
+          "next": "why-dig"
+        },
+        {
+          "label": "Back out of the hall.",
+          "next": "leave"
+        }
+      ]
+    },
+    "why-dig": {
+      "type": "narrative",
+      "text": "Gorrum swells with pride. \"Great-grandfather is under the hill. Biggest giant that ever was. Lots of gold in his grave, and a crown. My advisor says so.\" He jerks his head at the dark doorway. \"Very clever, my advisor. Blue skin. Never eats with us.\" His son says, \"Dad, it eats the drovers,\" and gets a beef bone over the head.",
+      "next": "chieftain-hall"
+    },
+    "chieftain": {
+      "type": "monster",
+      "text": "Old Gorrum throws the beef bone at your head and heaves himself up off the hides. His son grabs a club the size of a tree.",
+      "monster_id": "hill-giant",
+      "count": 2,
+      "arena": [
+        "..^^^...^^^..",
+        ".............",
+        "...=.....=...",
+        ".............",
+        "......!......",
+        ".............",
+        "...=.....=...",
+        ".............",
+        "............."
+      ],
+      "next": "chieftain-fallen"
+    },
+    "chieftain-fallen": {
+      "type": "narrative",
+      "text": "The chieftain goes down across his own fire and puts it out. In the quiet, from the dark doorway behind the hides, someone claps, slowly.",
+      "next": "below"
+    },
+    "below": {
+      "type": "choice",
+      "text": "Behind the chieftain's hides a stair of old flat stones leads down into the cold heart of the barrow. A blue light moves down there.",
+      "choices": [
+        {
+          "label": "Go down into the burial chamber.",
+          "next": "burial-chamber"
+        },
+        {
+          "label": "Search the chieftain's hides.",
+          "next": "hides"
+        },
+        {
+          "label": "Pick the lock on the strongbox under the hides.",
+          "next": "strongbox"
+        },
+        {
+          "label": "Leave the barrow.",
+          "next": "leave-barrow"
+        }
+      ]
+    },
+    "hides": {
+      "type": "loot",
+      "text": "Under the hides is everything the clan has taken off the road: drovers' purses, a merchant's coin-chest split open, a few things worth keeping.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              1000,
+              5000
+            ]
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "common",
+            "weight": 300,
+            "entries": [
+              {
+                "item": "raw-meat",
+                "weight": 120,
+                "quantity": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "item": "greatclub",
+                "weight": 80,
+                "quantity": 1
+              },
+              {
+                "item": "rope",
+                "weight": 100,
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 540,
+            "entries": []
+          },
+          {
+            "name": "rare",
+            "weight": 160,
+            "entries": [
+              {
+                "item": "superior-healing",
+                "weight": 10,
+                "quantity": 1
+              },
+              {
+                "item": "greater-healing",
+                "weight": 30,
+                "quantity": 1
+              },
+              {
+                "item": "healing",
+                "weight": 80,
+                "quantity": 1
+              }
+            ]
+          }
+        ]
+      },
+      "next": "below"
+    },
+    "strongbox": {
+      "type": "lock",
+      "text": "Wedged under the chieftain's hides is a Kingdom merchant's iron strongbox, too small for giant fingers to have opened. The lock is good work.",
+      "lock": {
+        "dc": 16,
+        "jam_on_miss": 5
+      },
+      "success_next": "strongbox-open",
+      "failure_next": "below"
+    },
+    "strongbox-open": {
+      "type": "loot",
+      "text": "The lid comes up on a merchant's travelling stock, packed tight against the jolting of the road.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              800,
+              3000
+            ]
+          },
+          {
+            "item": "rope",
+            "quantity": 1
+          },
+          {
+            "item": "oil",
+            "quantity": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      "next": "below"
+    },
+    "burial-chamber": {
+      "type": "narrative",
+      "text": "The burial chamber is older than anything else in the mound. Great flat stones lean together to make its roof, and in the middle lies a stone bier, half dug out. There are bones on it, and they are huge, but there is no gold and no crown. Leaning on the bier, waiting for you, is a tall figure with blue skin, long white hair and a glaive. It smiles with too many teeth.",
+      "next": "advisor"
+    },
+    "advisor": {
+      "type": "monster",
+      "text": "\"The chieftain was a fool, but he dug where I told him,\" says the oni. \"I'm sure a clever thing like you will dig even better, once I have your wits.\" Frost smokes up from its open hand, and it lifts the glaive.",
+      "monster_id": "oni",
+      "count": 1,
+      "arena": [
+        "##.........##",
+        "#...........#",
+        "...#.....#...",
+        "......=......",
+        ".....===.....",
+        "......=......",
+        "...#.....#...",
+        "#...........#",
+        "##.........##"
+      ],
+      "next": "oni-fallen"
+    },
+    "oni-fallen": {
+      "type": "narrative",
+      "text": "The oni falls across the bier and dissolves into blue smoke that smells of cold iron. Whatever it was looking for down here, it never found it. The bones on the bier are only bones, a giant's bones, very old. The plains will be safe for drovers for a while, though the clans say there is always another oni whispering to some chieftain, and the trench is still open.",
+      "next": "after-oni"
+    },
+    "after-oni": {
+      "type": "choice",
+      "text": "The burial chamber is quiet. The stair leads back up into the chieftain's hall.",
+      "choices": [
+        {
+          "label": "Climb back up to the chieftain's hall.",
+          "next": "below"
+        },
+        {
+          "label": "Leave the barrow.",
+          "next": "leave-barrow"
+        }
+      ]
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You back away through the long grass. Behind you a giant laughs, and a cow lows.",
+      "is_terminal": true
+    },
+    "leave-barrow": {
+      "type": "exit",
+      "text": "You climb out of the trench into the wind. The cattle that are left are already wandering off across the plain toward home. In a few days, the drovers say, another clan will move into the dig. There is always another clan.",
+      "is_terminal": true
+    }
+  }
+}

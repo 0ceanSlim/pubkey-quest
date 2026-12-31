@@ -88,9 +88,27 @@ func advanceObjectives(save *types.SaveFile, ev events.Event, lookup QuestLookup
 func completeStage(save *types.SaveFile, qp *types.QuestProgress, quest *types.QuestData, advancement []types.AdvancementEntry) {
 	stage := quest.Stages[qp.Stage]
 	// Hand-ins: the items a "consume" fetch asked for go to whoever wanted them.
+	// Every one must really be carried, or the stage isn't done: its count
+	// falls back to what's held and nothing is taken.
+	short := false
+	for j, obj := range stage.Objectives {
+		if obj.Type == types.ObjectiveFetch && obj.Consume {
+			if held := gameutil.CountItem(save, obj.Target); held < objectiveTarget(obj) {
+				if j < len(qp.ObjectiveCounts) {
+					qp.ObjectiveCounts[j] = held
+				}
+				short = true
+			}
+		}
+	}
+	if short {
+		return
+	}
 	for _, obj := range stage.Objectives {
 		if obj.Type == types.ObjectiveFetch && obj.Consume {
-			gameutil.ConsumeItem(save, obj.Target, objectiveTarget(obj))
+			if !gameutil.ConsumeItem(save, obj.Target, objectiveTarget(obj)) {
+				return // can't happen after the count above; never pay for it
+			}
 		}
 	}
 	if stage.Rewards != nil {

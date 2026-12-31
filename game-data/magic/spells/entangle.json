@@ -1,6 +1,6 @@
 {
   "name": "Entangle",
-  "description": "Grasping weeds and vines sprout from the ground in a 20-foot square starting from a point within range. For the duration, these plants turn the ground in the area into difficult terrain. A creature in the area when you cast the spell must succeed on a Strength saving throw or be restrained by the entangling plants until the spell ends. On each of its turns, the creature can use its action to make another Strength check against your spell save DC, freeing itself on a success.",
+  "description": "Grasping weeds and vines sprout from the ground in a 15-foot square starting from a point within range. Each enemy in the area must succeed on a Strength saving throw or be restrained by the entangling plants. At the end of each of its turns, a restrained creature makes another Strength saving throw, freeing itself on a success.",
   "level": 1,
   "school": "conjuration",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": null,
   "damage_type": null,
   "heal": null,
-  "effect": "Creates a zone of difficult terrain; creatures in area save STR or be restrained. Restrained creatures can attempt to break free each turn.",
+  "effect": "Every enemy in a 15-foot square makes a Strength save or is restrained; it makes another Strength save at the end of each of its turns to break free (concentration).",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "strength",

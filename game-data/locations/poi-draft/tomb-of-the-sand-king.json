@@ -1,0 +1,309 @@
+{
+  "id": "tomb-of-the-sand-king",
+  "name": "Tomb of the Sand King",
+  "category": "dungeon",
+  "parent_environment": "sunscorch-desert",
+  "position": 0.8,
+  "description": "A buried king's tomb the wind has dug up out of the dunes. Others got there first: a lamia keeps court in its halls, and the devil the king bound still guards his grave.",
+  "discovery": {
+    "chance": 0.4,
+    "skill": "perception",
+    "dc": 15,
+    "message": "South of the road the wind has stripped a dune back to its bones, and the bones are stone: a stepped roof, the heads of carved jackals, a doorway half full of sand. Someone has dug the doorway clear."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "The tomb lay under the dunes so long that nobody remembers whose it was; the Dusthaven caravaners call him the Sand King and leave it at that. Now a storm has uncovered his door. Carved jackals sit either side of it, their faces scoured smooth. Fresh footprints lead in, some of them human, and one long trail that looks as if something dragged a great tail through the sand.",
+      "next": "entry"
+    },
+    "entry": {
+      "type": "choice",
+      "text": "Beyond the door a long hall slopes down into the dark, its floor tiled in sandstone squares, its walls painted with a king receiving tribute from kneeling cities. The air is hot and smells of old spice.",
+      "choices": [
+        {
+          "label": "Go carefully, testing every tile.",
+          "next": "tiles"
+        },
+        {
+          "label": "Walk straight down the middle.",
+          "next": "trap"
+        },
+        {
+          "label": "Leave the king to his sleep.",
+          "next": "leave"
+        }
+      ]
+    },
+    "tiles": {
+      "type": "check",
+      "text": "You go tile by tile, watching for a crack in the dust or a square that sits a hair too low.",
+      "skill": "perception",
+      "dc": 14,
+      "success_text": "Every third tile down the middle of the hall is a pressure plate, and the paintings either side have holes in their eyes. You keep to the edges and walk past them all.",
+      "success_next": "court",
+      "failure_text": "The tile under your foot sinks with a soft click.",
+      "failure_next": "trap"
+    },
+    "trap": {
+      "type": "check",
+      "text": "A plate clicks under your boot. In the painted wall, a hundred painted eyes go dark as darts spit out of them.",
+      "skill": "dexterity",
+      "dc": 14,
+      "success_text": "You throw yourself flat and the darts hiss over you and rattle off the far wall.",
+      "success_next": "court",
+      "failure_text": "The darts find you.",
+      "failure_next": "darts"
+    },
+    "darts": {
+      "type": "damage",
+      "text": "You pull out the darts, bleeding from a dozen small wounds.",
+      "damage": {
+        "type": "piercing",
+        "amount": 10
+      },
+      "next": "court"
+    },
+    "court": {
+      "type": "choice",
+      "text": "The hall opens into the king's audience chamber, and somebody is holding court in it. On the king's own dais, coiled on a heap of stolen silks, lie two lamias, women to the waist and great tawny lions below, laughing together over a tomb-robber's gold. They haven't seen you yet.",
+      "choices": [
+        {
+          "label": "Walk out and face the lamias.",
+          "next": "lamias"
+        },
+        {
+          "label": "Creep round the edge of the court behind the pillars.",
+          "next": "creep"
+        },
+        {
+          "label": "Back out of the tomb.",
+          "next": "leave"
+        }
+      ]
+    },
+    "creep": {
+      "type": "check",
+      "text": "You keep to the pillars' shadows, moving only when the lamias laugh.",
+      "skill": "thieving",
+      "dc": 15,
+      "success_text": "You reach the far doorway without a single head turning, and slip through into the passage beyond.",
+      "success_next": "robbers",
+      "failure_text": "A lamia's head turns, slowly, and she smiles at you with too many teeth. \"Oh, look,\" she says. \"Another one.\"",
+      "failure_next": "lamias"
+    },
+    "lamias": {
+      "type": "monster",
+      "text": "The lamias uncoil from the dais, one drawing a curved dagger, the other already murmuring something that tugs at your will.",
+      "monster_id": "lamia",
+      "count": 2,
+      "arena": [
+        "...^^^^^^^...",
+        "..#.......#..",
+        ".............",
+        "..#.......#..",
+        ".............",
+        "..#.......#..",
+        ".............",
+        "..#.......#..",
+        "............."
+      ],
+      "next": "robbers"
+    },
+    "robbers": {
+      "type": "narrative",
+      "text": "The passage beyond the court ends at a great stone door carved with the king's face. Someone is already at work on it. A lean figure in desert-grey wrappings straightens up from the lock and turns, a short sword appearing in one hand and a crossbow in the other. A professional, and not one who leaves witnesses.",
+      "next": "assassin"
+    },
+    "assassin": {
+      "type": "monster",
+      "text": "\"Wrong tomb, friend,\" the assassin says, and moves.",
+      "monster_id": "assassin",
+      "count": 1,
+      "arena": [
+        "#############",
+        "##.........##",
+        ".............",
+        "....=...=....",
+        ".............",
+        "....=...=....",
+        ".............",
+        "##.........##",
+        "#############"
+      ],
+      "next": "door"
+    },
+    "door": {
+      "type": "choice",
+      "text": "The great door is carved with the king's face and a ring of words around it. The assassin got a pry-bar into the seam before you stopped him.",
+      "choices": [
+        {
+          "label": "Read the words around the king's face.",
+          "next": "riddle"
+        },
+        {
+          "label": "Heave on the pry-bar.",
+          "next": "heave"
+        },
+        {
+          "label": "Leave the tomb.",
+          "next": "leave"
+        }
+      ]
+    },
+    "riddle": {
+      "type": "check",
+      "text": "The script is old, but its letters are close cousins of Dusthaven's. You trace them round the face with a finger.",
+      "skill": "intelligence",
+      "dc": 15,
+      "success_text": "\"Kneel, and the king receives you.\" You kneel. Somewhere inside the wall, a counterweight drops, and the door grinds open.",
+      "success_next": "chamber",
+      "failure_text": "The words run together into nonsense. Whatever they say, you can't make it out.",
+      "failure_next": "door"
+    },
+    "heave": {
+      "type": "check",
+      "text": "You set your shoulder under the pry-bar and throw your weight on it.",
+      "skill": "athletics",
+      "dc": 17,
+      "success_text": "Stone grates on stone and the door shudders open far enough to slip through.",
+      "success_next": "chamber",
+      "failure_text": "The bar bends, and the door doesn't move.",
+      "failure_next": "door"
+    },
+    "chamber": {
+      "type": "narrative",
+      "text": "The burial chamber is gold from floor to ceiling, or was; the paint is flaking now. The Sand King's coffin stands on a bier in the middle, and around it, sunk into the floor, a ring of iron staples holds the ends of a great many chains. The chains go up into the dark of the ceiling. Something up there moves, and the chains rattle, and it comes down: a lean grey shape wrapped in hooked chain from head to foot, eyes like coals.",
+      "next": "devil"
+    },
+    "devil": {
+      "type": "monster",
+      "text": "\"He bargained his soul for a kingdom,\" the chain devil says, \"and me to guard his rest. The kingdom is sand now. I am still here.\" Its chains lift off the floor like snakes.",
+      "monster_id": "chain-devil",
+      "count": 1,
+      "arena": [
+        "##.........##",
+        "#...........#",
+        "....#...#....",
+        ".............",
+        "......=......",
+        ".............",
+        "....#...#....",
+        "#...........#",
+        "##.........##"
+      ],
+      "next": "chamber-won"
+    },
+    "chamber-won": {
+      "type": "choice",
+      "text": "The devil comes apart in a shower of rust and sulfur, and its chains fall slack. The Sand King's coffin stands open on its bier. Inside, among the wrappings, is everything the king took with him.",
+      "choices": [
+        {
+          "label": "Take the king's grave goods.",
+          "next": "grave-goods"
+        },
+        {
+          "label": "Look at the paintings.",
+          "next": "paintings"
+        },
+        {
+          "label": "Leave the tomb.",
+          "next": "out"
+        }
+      ]
+    },
+    "grave-goods": {
+      "type": "loot",
+      "text": "Gold coins with a face nobody remembers stamped on them, cups and bowls of beaten gold, and a few things a king might have wanted in the next world.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              1500,
+              6500
+            ]
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "common",
+            "weight": 300,
+            "entries": [
+              {
+                "item": "spices",
+                "weight": 140,
+                "quantity": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "item": "oil",
+                "weight": 100,
+                "quantity": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "item": "rod",
+                "weight": 40,
+                "quantity": 1
+              },
+              {
+                "item": "orb",
+                "weight": 20,
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 540,
+            "entries": []
+          },
+          {
+            "name": "rare",
+            "weight": 160,
+            "entries": [
+              {
+                "item": "superior-healing",
+                "weight": 10,
+                "quantity": 1
+              },
+              {
+                "item": "greater-healing",
+                "weight": 30,
+                "quantity": 1
+              },
+              {
+                "item": "healing",
+                "weight": 80,
+                "quantity": 1
+              }
+            ]
+          }
+        ]
+      },
+      "next": "chamber-won"
+    },
+    "paintings": {
+      "type": "narrative",
+      "text": "The walls show the king's life: a boy with a crown too big for him, a young man at the head of an army, an old man on a throne with a grey shape standing at his shoulder, wrapped in chains. In the last painting the cities that knelt to him are covered by a tide of sand, and the king sits alone on his throne in the middle of it, still smiling.",
+      "next": "chamber-won"
+    },
+    "out": {
+      "type": "exit",
+      "text": "You climb back up the long hall and out onto the open sand. Behind you the wind is already filling the doorway with sand. In a few days, the caravaners say, the dunes will have shifted again, and something else will have moved into the Sand King's halls.",
+      "is_terminal": true
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You climb back out into the wind and leave the tomb to whatever has moved into it.",
+      "is_terminal": true
+    }
+  }
+}

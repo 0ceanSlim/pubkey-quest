@@ -1,0 +1,271 @@
+{
+  "id": "drowned-maw",
+  "name": "The Drowned Maw",
+  "category": "dungeon",
+  "parent_environment": "suncrest-coastlands",
+  "position": 0.65,
+  "description": "A tidal lagoon inside the broken hull of a great ship at the end of the reef. A hydra nests in its ribs, and a young black dragon claims the deep water.",
+  "discovery": {
+    "chance": 0.4,
+    "skill": "perception",
+    "dc": 15,
+    "message": "At the far end of the reef the ribs of a huge wreck stand up out of the surf like the jaws of something drowned. Inside them the sea lies flat and black, and something long-necked moves across it: the Drowned Maw."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "She was a great merchant ship once, three masts and a hold the size of a barn. The reef tore her open and the sea filled her, and the waves have worn her hull down to a ring of black ribs around a lagoon. The fishers of Saltwind call it the Maw and keep well clear: the lagoon has teeth.",
+      "next": "reef-walk"
+    },
+    "reef-walk": {
+      "type": "choice",
+      "text": "A spine of reef runs out to the wreck, awash in the swell. In the shallows along it, grey shapes with webbed hands are hauling fish out of the water and eating them raw.",
+      "choices": [
+        {
+          "label": "Wade out along the reef and fight your way through.",
+          "next": "merrow"
+        },
+        {
+          "label": "Swim wide of the shallows, out past the breakers.",
+          "next": "swim-wide"
+        },
+        {
+          "label": "Leave the Maw to its teeth.",
+          "next": "leave"
+        }
+      ]
+    },
+    "swim-wide": {
+      "type": "check",
+      "text": "You go into the sea well away from the reef and swim out through the breakers, keeping your head low.",
+      "skill": "athletics",
+      "dc": 16,
+      "success_text": "The swell carries you round behind the merrow, and you pull yourself up into the wreck's ribs without a single grey head turning.",
+      "success_next": "ribs",
+      "failure_text": "A breaker rolls you under and dumps you on the reef, right in front of the merrow.",
+      "failure_next": "merrow"
+    },
+    "merrow": {
+      "type": "monster",
+      "text": "The merrow drop their fish and come splashing along the reef with harpoons, hissing.",
+      "monster_id": "merrow",
+      "count": 4,
+      "arena": [
+        "WWWWW~~~~~WWW",
+        "WWW~~~...~~WW",
+        "WW~~.....~~WW",
+        "W~~...,,..~~W",
+        "W~~..,,,,.~~W",
+        "W~~...,,..~~W",
+        "WW~~.....~~WW",
+        "WWW~~~...~~WW",
+        "WWWWW~~~~~WWW"
+      ],
+      "next": "ribs"
+    },
+    "ribs": {
+      "type": "narrative",
+      "text": "You climb into the wreck's ribs, each one as thick as a tree. Below you the lagoon lies black and still. Then it boils. Five heads come up out of the water on five long necks, and every one of them is looking at you.",
+      "next": "hydra"
+    },
+    "hydra": {
+      "type": "monster",
+      "text": "The hydra heaves itself up onto the wreck's broken deck and all five heads strike at once.",
+      "monster_id": "hydra",
+      "count": 1,
+      "arena": [
+        "#...........#",
+        "..#.......#..",
+        ".....~~~.....",
+        "..#.~~W~~.#..",
+        "....~WWW~....",
+        "..#.~~W~~.#..",
+        ".....~~~.....",
+        "..#.......#..",
+        "#...........#"
+      ],
+      "next": "deck"
+    },
+    "deck": {
+      "type": "choice",
+      "text": "What's left of the deck runs round the inside of the ribs like a gallery. Through a hole in it you can see down into the flooded hold, where something with claws is moving in the water among the cargo. On the far side of the lagoon, the stern still stands above the water, and its strongroom door hangs open. Between you and the stern the water is deep, and black, and very still.",
+      "choices": [
+        {
+          "label": "Climb down into the flooded hold.",
+          "next": "hold"
+        },
+        {
+          "label": "Cross to the stern.",
+          "next": "deep-water"
+        },
+        {
+          "label": "Leave the wreck.",
+          "next": "out"
+        }
+      ]
+    },
+    "hold": {
+      "type": "monster",
+      "text": "Two chuuls rise out of the flooded hold, pincers snapping, their tentacled mouths reaching for you.",
+      "monster_id": "chuul",
+      "count": 2,
+      "arena": [
+        "##.........##",
+        "#..=.....=..#",
+        "...~~~~~~~...",
+        "..~~WWWWW~~..",
+        "..~~WWWWW~~..",
+        "..~~WWWWW~~..",
+        "...~~~~~~~...",
+        "#..=.....=..#",
+        "##.........##"
+      ],
+      "next": "oyster-bed"
+    },
+    "oyster-bed": {
+      "type": "loot",
+      "text": "The ship's cargo of wine casks is long gone, but oysters have grown over everything in the hold, crusting the barrel-staves and the ribs in thick grey shells. You prise off as many as you can carry. A dagger will open them.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "oyster",
+            "quantity": [
+              4,
+              8
+            ]
+          }
+        ]
+      },
+      "next": "deck"
+    },
+    "deep-water": {
+      "type": "narrative",
+      "text": "You start round the gallery toward the stern. Halfway there, the black water in the middle of the lagoon swells up into a dome, and breaks, and a dragon comes out of it, black as the water, acid dripping from its jaws, its horns curling forward like a ram's. This is its lagoon. The hydra was only its watchdog.",
+      "next": "dragon"
+    },
+    "dragon": {
+      "type": "monster",
+      "text": "The black dragon draws in a long breath, and the air around its jaws starts to smoke.",
+      "monster_id": "young-black-dragon",
+      "count": 1,
+      "arena": [
+        "..==.....==..",
+        ".............",
+        "....~~~~~....",
+        "...~~WWW~~...",
+        "...~WWWWW~...",
+        "...~~WWW~~...",
+        "....~~~~~....",
+        ".............",
+        "..==.....==.."
+      ],
+      "next": "stern"
+    },
+    "stern": {
+      "type": "choice",
+      "text": "The dragon sinks into its lagoon and doesn't come up. The water goes still again. The stern stands above you, its strongroom door hanging off one hinge, and inside, piled on the floor where the dragon dragged it, is everything the Maw has swallowed.",
+      "choices": [
+        {
+          "label": "Search the strongroom.",
+          "next": "strongroom"
+        },
+        {
+          "label": "Read the name on the stern.",
+          "next": "name"
+        },
+        {
+          "label": "Leave the wreck.",
+          "next": "out"
+        }
+      ]
+    },
+    "strongroom": {
+      "type": "loot",
+      "text": "The ship's own pay-chests, burst open, and gold from a dozen other wrecks the dragon picked clean, all heaped together under a film of green slime.",
+      "loot_table": {
+        "guaranteed": [
+          {
+            "item": "gold-piece",
+            "quantity": [
+              4000,
+              20000
+            ]
+          }
+        ],
+        "rolls": 1,
+        "tiers": [
+          {
+            "name": "common",
+            "weight": 300,
+            "entries": [
+              {
+                "item": "oyster",
+                "weight": 120,
+                "quantity": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "item": "rope",
+                "weight": 80,
+                "quantity": 1
+              },
+              {
+                "item": "spices",
+                "weight": 100,
+                "quantity": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "name": "nothing",
+            "weight": 540,
+            "entries": []
+          },
+          {
+            "name": "rare",
+            "weight": 160,
+            "entries": [
+              {
+                "item": "superior-healing",
+                "weight": 10,
+                "quantity": 1
+              },
+              {
+                "item": "greater-healing",
+                "weight": 30,
+                "quantity": 1
+              },
+              {
+                "item": "healing",
+                "weight": 80,
+                "quantity": 1
+              }
+            ]
+          }
+        ]
+      },
+      "next": "stern"
+    },
+    "name": {
+      "type": "narrative",
+      "text": "Carved across the stern, under the weed and the barnacles, is a name: the Morning Gull, out of Saltwind. She ran onto the reef the night the light up on the headland went out. Her crew are still remembered in Saltwind; her cargo, it turns out, was not lost after all.",
+      "next": "stern"
+    },
+    "out": {
+      "type": "exit",
+      "text": "You swim back along the reef to the shore. Behind you the lagoon lies flat and black. Dragons like a good lair, the Saltwind fishers say, and in a few days something will have moved back into the Maw.",
+      "is_terminal": true
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You walk back along the shore. Behind you, out in the wreck, a long neck rises out of the lagoon and goes down again.",
+      "is_terminal": true
+    }
+  }
+}

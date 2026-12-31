@@ -11,7 +11,7 @@
   "damage": "8d6",
   "damage_type": "lightning",
   "heal": null,
-  "effect": null,
+  "effect": "Every enemy in a 100-foot line from you makes a Dexterity save: 8d6 lightning, half on a success.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "dexterity",

@@ -1,6 +1,6 @@
 {
   "name": "Thorn Whip",
-  "description": "You create a long, vine-like whip covered in thorns that lashes out at your command toward a creature in range. Make a melee spell attack against the target. If the attack hits, the creature takes 1d6 piercing damage and, if the creature is Large or smaller, you pull the creature up to 10 feet closer to you.",
+  "description": "You create a long, vine-like whip covered in thorns that lashes out at a creature in range. Make a melee spell attack against the target. If the attack hits, the creature takes 1d6 piercing damage and is pulled up to 10 feet closer to you.",
   "level": 0,
   "school": "transmutation",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "1d6",
   "damage_type": "piercing",
   "heal": null,
-  "effect": null,
+  "effect": "Melee spell attack (reach 10 feet): 1d6 piercing, and on a hit the target is dragged up to 10 feet toward you.",
   "type": "Spell",
   "spell_attack": "melee",
   "save_type": null,
@@ -35,5 +35,6 @@
   "material_component": {
     "required": [],
     "focus_provided": ""
-  }
+  },
+  "pull": 2
 }

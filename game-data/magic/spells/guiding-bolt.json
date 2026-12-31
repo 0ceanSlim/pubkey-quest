@@ -11,7 +11,7 @@
   "damage": "4d6",
   "damage_type": "radiant",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 4d6 radiant, and on a hit attacks against the target have advantage until the end of your next turn.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,

@@ -1,6 +1,9 @@
 package game
 
 import (
+	"encoding/json"
+	"log"
+
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/world"
 )
@@ -49,17 +52,50 @@ func takeFromGround(sess *session.GameSession, pileID, itemID string, quantity i
 }
 
 // publishGround lays the player's drops up to mark on the shared ground: the
-// save that was just kept no longer holds them. A quest item stays the
-// player's own (it shows to no one else), so no one gets a quest's item
-// without doing the quest.
+// save that was just kept (and is on disk) no longer holds them. A quest item
+// stays the player's own (it shows to no one else), so no one gets a quest's
+// item without doing the quest. The ground file is written now; if that
+// fails, the piles are still on the ground, only not yet kept (a stop before
+// the next write loses them, which never makes two of anything).
 func publishGround(sess *session.GameSession, mark int) {
 	piles := sess.Ground.Drain(mark)
+	if len(piles) == 0 {
+		return
+	}
 	for i := range piles {
 		if isQuestItem(piles[i].Item) {
 			piles[i].Owner = sess.Npub
 		}
 	}
 	world.World.Publish(piles)
+	if err := world.SaveWorldGround(); err != nil {
+		log.Printf("⚠️ %v", err)
+	}
+}
+
+// keepGroundTaken writes the shared ground after a pile was taken off it, and
+// undoes the taking if it can't: the pack goes back to how it was and the
+// items back where they lay. Until the file shows the pile gone, nothing that
+// could be saved may hold the item.
+func keepGroundTaken(sess *session.GameSession, packBefore map[string]interface{}, pile world.Pile, taken int) error {
+	err := world.SaveWorldGround()
+	if err == nil {
+		return nil
+	}
+	log.Printf("❌ %v: pickup undone", err)
+	sess.SaveData.Inventory = packBefore
+	world.World.Return(pile, taken)
+	return err
+}
+
+// copyPack is a deep copy of a pack, to put back if a pickup is undone.
+func copyPack(inv map[string]interface{}) (map[string]interface{}, error) {
+	raw, err := json.Marshal(inv)
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]interface{}
+	return out, json.Unmarshal(raw, &out)
 }
 
 // PublishSavedGround is publishGround for a relay save, once a relay has kept

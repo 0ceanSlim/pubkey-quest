@@ -11,7 +11,7 @@
   "damage": "4d4",
   "damage_type": "acid",
   "heal": null,
-  "effect": null,
+  "effect": "Ranged spell attack: 4d4 acid, and 2d4 acid more at the start of the target's next turn.",
   "type": "Spell",
   "spell_attack": "ranged",
   "save_type": null,

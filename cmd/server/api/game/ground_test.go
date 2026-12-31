@@ -1,6 +1,7 @@
 package game
 
 import (
+	"path/filepath"
 	"testing"
 
 	"pubkey-quest/cmd/server/game/gameutil"
@@ -19,9 +20,10 @@ func groundOf(sess *session.GameSession) map[string]int {
 
 func sharedGround(t *testing.T) {
 	t.Helper()
-	old := world.World
+	old, oldFile := world.World, world.GroundFile
 	world.World = world.NewSharedGround()
-	t.Cleanup(func() { world.World = old })
+	world.GroundFile = filepath.Join(t.TempDir(), "ground.json")
+	t.Cleanup(func() { world.World, world.GroundFile = old, oldFile })
 }
 
 // A drop is the dropper's alone until they save; then anyone at that spot can

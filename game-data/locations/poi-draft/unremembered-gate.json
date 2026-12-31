@@ -1,0 +1,160 @@
+{
+  "id": "unremembered-gate",
+  "name": "The Unremembered Gate",
+  "category": "landmark",
+  "parent_environment": "greywind-plains",
+  "position": 0.35,
+  "description": "A city gate standing alone in the grass, with no wall, no road and no town behind it. It isn't on anyone's map.",
+  "discovery": {
+    "chance": 0.5,
+    "skill": "perception",
+    "dc": 13,
+    "message": "For the third time you notice the shape off to the west of the road and lose it again, as though your eyes keep sliding off it. This time you keep looking: a gate, standing alone in the grass."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "Two square towers of grey stone, and between them an arch tall enough for a laden wagon. Iron hinge-pins as thick as your arm still jut from the stone, but the gates that hung on them are long gone. There is no wall on either side of it and no road through it. The grass grows right up to the threshold and carries on beyond it, the same as everywhere else on the plain.",
+      "next": "gate"
+    },
+    "gate": {
+      "type": "choice",
+      "text": "The wind runs through the arch with a low note, like breath over the mouth of a jug. Above the keystone a crest has been cut into the stone, worn almost smooth.",
+      "choices": [
+        {
+          "label": "Read the crest above the arch.",
+          "next": "crest"
+        },
+        {
+          "label": "Walk through the gate.",
+          "next": "walk"
+        },
+        {
+          "label": "Look around the towers.",
+          "next": "towers"
+        },
+        {
+          "label": "Take a rubbing of the crest for Marcus. (You need parchment.)",
+          "next": "rubbing-parchment",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "gatewardens-line",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "label": "Walk through the gate with the rubbing in your hand.",
+          "next": "keep-walk",
+          "requirements": [
+            {
+              "type": "quest_stage",
+              "id": "gatewardens-line",
+              "min": 2,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "label": "Go back to the road.",
+          "next": "leave"
+        }
+      ]
+    },
+    "crest": {
+      "type": "check",
+      "text": "You stand back where the light rakes across the stone and try to make out what was carved there.",
+      "skill": "intelligence",
+      "dc": 12,
+      "success_text": "A ring, cut deep and plain. Through it, perhaps, a single stroke, but the weather has been at the stone so long that you can't tell a chisel-cut from a crack. Below the ring there were once letters, a name. Every one of them has been worn away.",
+      "success_next": "gate",
+      "failure_text": "Wind and rain have had the crest for longer than anyone can say. You can't make out anything but a curve.",
+      "failure_next": "gate"
+    },
+    "walk": {
+      "type": "check",
+      "text": "You step up to the threshold. Something in you doesn't want to go through, the way you don't want to step off a ledge in the dark.",
+      "skill": "resolve",
+      "dc": 13,
+      "success_text": "You walk through. For a single heartbeat you hear it: cart wheels on cobbles, a bell, a crowd of voices, somebody laughing close by. Then you're standing in the grass on the far side, and there is only the wind.",
+      "success_next": "walked",
+      "failure_text": "You find you have walked round the tower instead and come back to where you started, and you can't remember deciding to.",
+      "failure_next": "gate"
+    },
+    "walked": {
+      "type": "reward",
+      "text": "You look back through the arch at the plain you just crossed. It looks exactly the same as before. You don't feel the same.",
+      "reward": {
+        "xp": 60
+      },
+      "next": "gate"
+    },
+    "towers": {
+      "type": "narrative",
+      "text": "The towers are solid stone, no doors, no stairs, as if they were built only to stand there. Old campfire rings blacken the grass at their feet, and travellers have cut their marks into the stone at head height: initials, a fish, a crown. Nobody has cut a mark on the far side.",
+      "next": "gate"
+    },
+    "rubbing-parchment": {
+      "type": "narrative",
+      "requirements": [
+        {
+          "type": "item",
+          "id": "parchment",
+          "description": "You need a sheet of parchment for the rubbing."
+        }
+      ],
+      "text": "You climb the inside of the arch, using the hinge-pins as steps, until you can reach the keystone.",
+      "failure_text": "You have nothing to take a rubbing on. Parchment would do; Yusuf sells it at the Kingdom's Western Trading Post.",
+      "failure_next": "gate",
+      "next": "rubbing"
+    },
+    "rubbing": {
+      "type": "narrative",
+      "waypoint": "unremembered-gate-rubbing",
+      "text": "You press the parchment flat over the crest and rub it over with soot from an old campfire. The weathering you can't read with your eyes comes up under your hand: a ring, a line across it that might be a stroke or might be a crack, and below it the shallow scratches where a name was. It is the ring drawn in the Crown's ledger beside your family's name. Marcus will want to see it. But as you climb down, the wind through the arch sounds almost like voices, and you have the feeling the gate isn't finished with you.",
+      "next": "gate"
+    },
+    "keep-walk": {
+      "type": "check",
+      "text": "The wind drops all at once. You hold the rubbing up so the crest faces the arch, and you step onto the threshold.",
+      "skill": "resolve",
+      "dc": 13,
+      "success_text": "This time the voices don't stop. They get louder, and closer, and then the light under the arch goes grey and people start coming through it: thin, pale, with their faces turned toward something only they can see. They see you, and they see what you're holding, and they come for it.",
+      "success_next": "keepers",
+      "failure_text": "Your feet carry you around the tower again. You stand in the grass with the rubbing in your hand and your heart going hard.",
+      "failure_next": "gate"
+    },
+    "keepers": {
+      "type": "monster",
+      "text": "Restless spirits pour out of the arch, grabbing at the parchment with cold hands, as if it were the last thing they own.",
+      "monster_id": "restless-spirit",
+      "count": 6,
+      "arena": [
+        ".....###.....",
+        ".....#.#.....",
+        ".............",
+        "..,.......,..",
+        ".............",
+        "...,.....,...",
+        ".............",
+        "..,.......,..",
+        "............."
+      ],
+      "next": "warden"
+    },
+    "warden": {
+      "type": "narrative",
+      "waypoint": "unremembered-gate-warden",
+      "text": "The last of the spirits thins out to nothing. In the arch, for a moment, stands one more figure, a stooped man in an old-fashioned coat with a ring of iron keys on his belt. He looks at you for a long time, as if he knows your face from somewhere. He nods, once. Then the arch is empty, and the plain behind it is only the plain. Marcus should hear about this.",
+      "next": "gate"
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You walk back toward the road. When you look over your shoulder, it takes you a moment to find the gate again.",
+      "is_terminal": true
+    }
+  }
+}

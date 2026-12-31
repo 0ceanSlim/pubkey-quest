@@ -11,7 +11,7 @@
   "damage": "3d10",
   "damage_type": "necrotic",
   "heal": null,
-  "effect": null,
+  "effect": "Melee spell attack (touch): 3d10 necrotic.",
   "type": "Spell",
   "spell_attack": "melee",
   "save_type": null,

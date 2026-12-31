@@ -78,6 +78,8 @@
         "special": {
           "type": "pull",
           "distance": 20,
+          "ability": "strength",
+          "dc": 14,
           "description": "The target must succeed on a DC 14 Strength saving throw or be pulled up to 20 feet toward the merrow."
         }
       }

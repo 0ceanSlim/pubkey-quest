@@ -1,6 +1,6 @@
 {
   "name": "Command",
-  "description": "You speak a one-word command to a creature you can see within range. The target must succeed on a Wisdom saving throw or follow the command on its next turn. Common commands include Approach, Drop, Flee, Grovel, and Halt.",
+  "description": "You speak a one-word command to a creature you can see within range: \"Grovel!\" The target must succeed on a Wisdom saving throw or fall prone until its next turn.",
   "level": 1,
   "school": "enchantment",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": null,
   "damage_type": null,
   "heal": null,
-  "effect": "Target must follow a single-word command on its next turn (Wisdom save resists); e.g. Flee, Grovel, Drop, Halt",
+  "effect": "On a failed Wisdom save the target grovels: it falls prone until its next turn.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "wisdom",

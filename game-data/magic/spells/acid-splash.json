@@ -1,6 +1,6 @@
 {
   "name": "Acid Splash",
-  "description": "You hurl a bubble of acid. Choose one creature within range, or choose two creatures within range that are within 5 feet of each other. A target must succeed on a Dexterity saving throw or take 1d6 acid damage.",
+  "description": "You hurl a bubble of acid that bursts on a creature within range. The target and each enemy within 5 feet of it must succeed on a Dexterity saving throw or take 1d6 acid damage.",
   "level": 0,
   "school": "conjuration",
   "casting_time": "action",
@@ -11,7 +11,7 @@
   "damage": "1d6",
   "damage_type": "acid",
   "heal": null,
-  "effect": null,
+  "effect": "Your target and every enemy within 5 feet of it make a Dexterity save or take 1d6 acid.",
   "type": "Spell",
   "spell_attack": null,
   "save_type": "dexterity",
@@ -36,5 +36,9 @@
   "material_component": {
     "required": [],
     "focus_provided": ""
+  },
+  "aoe": {
+    "shape": "sphere",
+    "radius": 1
   }
 }

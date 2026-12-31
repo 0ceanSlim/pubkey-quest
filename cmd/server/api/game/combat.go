@@ -19,6 +19,7 @@ import (
 	gaminventory "pubkey-quest/cmd/server/game/inventory"
 	"pubkey-quest/cmd/server/game/poi"
 	"pubkey-quest/cmd/server/game/sfx"
+	"pubkey-quest/cmd/server/game/status"
 	"pubkey-quest/cmd/server/presence"
 	"pubkey-quest/cmd/server/session"
 	"pubkey-quest/cmd/server/social"
@@ -99,6 +100,18 @@ type CombatPlayerView struct {
 	Resource      *CombatResourceView `json:"resource,omitempty"`
 	RageTurnsLeft int                 `json:"rage_turns_left,omitempty"`
 	AbilitiesUsed []string            `json:"abilities_used,omitempty"` // limited abilities with no uses left (this fight, or today)
+	// Charged is each held item that casts from its charges (a wand), with the
+	// charges left today, for the Use Item menu.
+	Charged []CombatChargedView `json:"charged,omitempty"`
+}
+
+// CombatChargedView is a held wand or staff and its charges left.
+// swagger:model CombatChargedView
+type CombatChargedView struct {
+	ItemID string `json:"item_id" example:"wand-of-fireballs"`
+	Hand   string `json:"hand"    example:"mainhand"`
+	Left   int    `json:"left"    example:"2"`
+	Max    int    `json:"max"     example:"3"`
 }
 
 // CombatBuffView is one spell buff on the player, for the combat HUD.
@@ -339,6 +352,7 @@ func buildStateResponse(cs *types.CombatSession, save *types.SaveFile, newLog []
 		hunger, fatigue := save.Hunger, save.Fatigue
 		player.Hunger, player.Fatigue = &hunger, &fatigue
 		player.ActiveEffects = effects.EnrichActiveEffects(save.ActiveEffects, save)
+		player.Charged = chargedInHand(save)
 	}
 
 	monsters := make([]CombatMonsterView, 0, len(cs.Monsters))
@@ -1601,6 +1615,8 @@ func ApplyDeath(sess *session.GameSession) []types.LootDrop {
 	ReturnStagedSales(sess)
 	save := &sess.SaveData
 	kept := stripInventoryForDeath(save.Inventory)
+	// Death is a fresh start: life drain's lost maximum comes back too.
+	status.EndDrain(save, status.LongRestMinutes)
 	save.HP = save.MaxHP
 	save.Mana = save.MaxMana
 	save.Location = deathReturnLocation(save)
@@ -2179,4 +2195,36 @@ func CombatHelpHandler(w http.ResponseWriter, r *http.Request) {
 	cs.Log = append(cs.Log, roundLog...)
 	roundLog = append(roundLog, maybeAutoEndTurn(cs, &sess.SaveData)...)
 	writeCombatJSON(w, http.StatusOK, buildStateResponse(cs, &sess.SaveData, roundLog))
+}
+
+// chargedInHand lists the held items that cast from charges, with today's
+// charges left (dawn items are full again on a new day).
+func chargedInHand(save *types.SaveFile) []CombatChargedView {
+	gear, _ := save.Inventory["gear_slots"].(map[string]interface{})
+	var out []CombatChargedView
+	seen := map[string]bool{}
+	for _, hand := range []string{"mainhand", "offhand"} {
+		slot, _ := gear[hand].(map[string]interface{})
+		id, _ := slot["item"].(string)
+		if id == "" || seen[id] {
+			continue
+		}
+		c := condition.ChargesOf(id)
+		if c == nil || !itemCasts(id) {
+			continue
+		}
+		seen[id] = true
+		out = append(out, CombatChargedView{ItemID: id, Hand: hand, Left: condition.ChargesLeftOn(slot, save.CurrentDay), Max: c.Max})
+	}
+	return out
+}
+
+// itemCasts reports whether an item has a "casts" spell.
+func itemCasts(id string) bool {
+	item, err := gamedata.LoadItemByID(serverdb.GetDB(), id)
+	if err != nil || item == nil {
+		return false
+	}
+	casts, _ := item["casts"].(string)
+	return casts != ""
 }

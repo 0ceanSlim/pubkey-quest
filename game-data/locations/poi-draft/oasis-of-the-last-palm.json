@@ -1,0 +1,71 @@
+{
+  "id": "oasis-of-the-last-palm",
+  "name": "Oasis of the Last Palm",
+  "category": "utility",
+  "parent_environment": "sunscorch-desert",
+  "position": 0.5,
+  "description": "The one patch of shade on the Sunscorch crossing: a spring, three palms and a Dusthaven shrine-marker. Waterskins can be filled here.",
+  "discovery": {
+    "chance": 0.8,
+    "message": "Halfway across the sand the caravan track bends toward a smudge of green: three palms leaning over a spring, and a stone marker beside them. The Oasis of the Last Palm."
+  },
+  "start_node": "approach",
+  "nodes": {
+    "approach": {
+      "type": "narrative",
+      "text": "Three palms lean over a ring of worn stones, and inside the ring a spring wells up out of the sand, clear and cold. Camel droppings, old fire-pits and a scatter of broken water-jars say every caravan on the crossing stops here. Beside the spring stands a waist-high stone marker carved with Dusthaven's sign: a well with a star above it.",
+      "next": "spring"
+    },
+    "spring": {
+      "type": "choice",
+      "water": true,
+      "text": "The spring is cold and sweet, and there's plenty of it. Fill your waterskins here: drink and fill from the waterskin itself. The palms throw a little shade over the stones.",
+      "choices": [
+        {
+          "label": "Read the shrine-marker.",
+          "next": "marker"
+        },
+        {
+          "label": "Sit in the shade of the palms.",
+          "next": "palms"
+        },
+        {
+          "label": "Go back to the road.",
+          "next": "leave"
+        }
+      ]
+    },
+    "marker": {
+      "type": "choice",
+      "text": "The carving on the marker is worn by sand and by hands: travellers touch it as they pass. Under the well-and-star, words in Dusthaven's script: \"Water is owed to all who thirst. Take what you need, and leave the spring as you found it.\" A shallow dish at its foot holds a few coins and dried dates, left as offerings.",
+      "choices": [
+        {
+          "label": "Say a traveller's prayer at the marker.",
+          "next": "prayer"
+        },
+        {
+          "label": "Go back to the spring.",
+          "next": "spring"
+        }
+      ]
+    },
+    "prayer": {
+      "type": "reward",
+      "text": "You touch the marker the way the caravaners do, and say the words. Sister Nadira's people say the well-shrine hears every prayer on the crossing. Whether or not it does, you feel steadier for the road ahead.",
+      "reward": {
+        "xp": 25
+      },
+      "next": "spring"
+    },
+    "palms": {
+      "type": "narrative",
+      "text": "You sit with your back against a palm trunk while the wind hisses over the dunes. The caravaners say there were a hundred palms here once, a whole grove, and the sand took them one by one; these three are the last. Somebody has cut a line into the nearest trunk for every year it has stood. You lose count somewhere past two hundred.",
+      "next": "spring"
+    },
+    "leave": {
+      "type": "exit",
+      "text": "You shoulder your pack and head back out onto the sand.",
+      "is_terminal": true
+    }
+  }
+}
